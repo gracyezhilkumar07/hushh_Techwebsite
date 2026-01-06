@@ -19,6 +19,7 @@ import {
   saveStreamState,
   clearStreamState,
 } from './redis.ts';
+import { createCalendarEvent, formatEventResponse, CalendarEventResult } from './calendar.ts';
 
 // CORS headers
 const corsHeaders = {
@@ -282,6 +283,61 @@ serve(async (req: Request) => {
 
     // Track usage
     await trackUsage('chat_request');
+
+    // ============================================
+    // Calendar Scheduling: Check for Calendar Intent
+    // ============================================
+    if (hasCalendarIntent(message)) {
+      // Extract organizer email from userId or use default
+      // For now, we'll need the user's email from the request
+      // The user needs to be a @hushh.ai domain user
+      const organizerEmail = userId?.includes('@') ? userId : 'ankit@hushh.ai';
+      
+      console.log('Calendar intent detected! Message:', message);
+      console.log('Organizer email:', organizerEmail);
+      
+      // Create the calendar event
+      const calendarResult = await createCalendarEvent({
+        message,
+        organizerEmail,
+      });
+      
+      // Format the response
+      const calendarResponse = formatEventResponse(calendarResult);
+      
+      // Track calendar event creation
+      await trackUsage('calendar_event_created');
+      
+      // Cache the response
+      if (chatId) {
+        const updatedHistory = [
+          ...conversationHistory,
+          { role: 'user' as const, content: message },
+          { role: 'assistant' as const, content: calendarResponse },
+        ].slice(-20);
+        
+        await cacheContext(chatId, updatedHistory, 3600);
+      }
+      
+      // Return the calendar response
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(encoder.encode(calendarResponse));
+          controller.close();
+        },
+      });
+      
+      return new Response(stream, {
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Calendar-Event': calendarResult.success ? 'created' : 'failed',
+          'X-Event-Id': calendarResult.eventId || '',
+          'X-Meet-Link': calendarResult.meetLink || '',
+        },
+      });
+    }
 
     // Get access token for Vertex AI
     let accessToken: string | null = null;
