@@ -382,39 +382,8 @@ export default function HushhAIPage() {
         throw new Error('AI response failed');
       }
 
-      // Check for calendar event metadata in response headers
-
-      // Capture metadata in closure to prevent race conditions
-      const capturedMetadata: MessageMetadata | undefined = (() => {
-          try {
-            // Validate header size (prevent truncated JSON)
-              throw new Error('Invalid calendar event header size');
-            }
-
-
-            // Validate required fields
-            if (!eventData.id || !eventData.summary || !eventData.startTime || !eventData.endTime) {
-              throw new Error('Missing required calendar event fields');
-            }
-
-            // Validate date formats
-            if (isNaN(Date.parse(eventData.startTime)) || isNaN(Date.parse(eventData.endTime))) {
-              throw new Error('Invalid date format in calendar event');
-            }
-
-          } catch (e) {
-            console.error('Failed to parse calendar event data:', e);
-            toast({
-              description: 'Please check your Google Calendar directly',
-              status: 'warning',
-              duration: 5000,
-              isClosable: true,
-            });
-            return undefined;
-          }
-        }
-        return undefined;
-      })();
+      // Placeholder for future calendar event metadata handling
+      const capturedMetadata: MessageMetadata | undefined = undefined;
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
@@ -986,9 +955,6 @@ export default function HushhAIPage() {
         onClose={onCloseDeleteModal}
         onAccountDeleted={handleAccountDeleted}
       />
-
-        userEmail={userProfile?.email || ''}
-      />
     </Flex>
   );
 }
@@ -1045,11 +1011,6 @@ function MessageBubble({ message, isStreaming }: MessageBubbleProps) {
           )}
         </Text>
       </Box>
-
-      {/* Calendar Event Card */}
-        <Box mt={2} maxW="70%">
-        </Box>
-      )}
     </Flex>
   );
 }

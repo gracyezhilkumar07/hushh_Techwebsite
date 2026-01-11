@@ -4,19 +4,32 @@ import { Box, Container, Heading, Text, Spinner, Button, Flex, Icon, Alert, Aler
 import { CheckCircle, AlertTriangle } from 'lucide-react';
 import config from '../resources/config/config';
 
+// Storage key for post-auth redirect (matches googleSignIn.ts and appleSignIn.ts)
+const REDIRECT_STORAGE_KEY = 'hushh_auth_redirect';
+
 const AuthCallback: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [verificationStatus, setVerificationStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [errorMessage, setErrorMessage] = useState<string>('');
   
-  // Get custom redirect from URL param (for Hushh AI and other modules)
-  const customRedirect = searchParams.get('redirect');
+  // Get custom redirect from URL param first, then fallback to localStorage
+  const urlRedirect = searchParams.get('redirect');
+  const storedRedirect = typeof window !== 'undefined' ? localStorage.getItem(REDIRECT_STORAGE_KEY) : null;
+  const customRedirect = urlRedirect || storedRedirect;
   
-  // Helper to determine final redirect destination
+  console.info('[Hushh][AuthCallback] Redirect sources:', { urlRedirect, storedRedirect, customRedirect });
+  
+  // Helper to determine final redirect destination and clean up localStorage
   const getRedirectDestination = (hasCompletedOnboarding: boolean) => {
-    // If custom redirect is set (e.g., /hushh-ai), use it
+    // Clear localStorage after reading to avoid stale redirects
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(REDIRECT_STORAGE_KEY);
+    }
+    
+    // If custom redirect is set (e.g., /buildingwithhushh/dashboard), use it
     if (customRedirect) {
+      console.info('[Hushh][AuthCallback] Using custom redirect:', customRedirect);
       return customRedirect;
     }
     // Otherwise, default behavior: onboarding or profile

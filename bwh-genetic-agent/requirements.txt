@@ -1,0 +1,26 @@
+# FastAPI & Server
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.6
+sse-starlette>=1.8.2
+
+# LangChain & LangGraph - use compatible versions
+langchain>=0.3.0
+langgraph>=0.2.0
+
+# Google AI SDK - for Gemini models via API key
+google-generativeai>=0.8.0
+
+# Google Cloud - for Cloud Run sandbox execution
+google-cloud-run>=0.10.0
+google-cloud-storage>=2.14.0
+google-auth>=2.27.0
+
+# Supabase - latest version with modern httpx support
+supabase>=2.10.0
+
+# Playwright for screenshots
+playwright>=1.41.0
+
+# Utilities
+python-dotenv>=1.0.0

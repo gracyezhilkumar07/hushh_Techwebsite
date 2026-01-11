@@ -6,7 +6,8 @@ import React from 'react';
 import { Flex, Box, VStack } from '@chakra-ui/react';
 import { Message } from '../../domain/entities';
 import { MessageBubbleMarkdown } from './MessageBubbleMarkdown';
-import { CalendarEventCard } from '../components/CalendarEventCard';
+// TODO: CalendarEventCard feature not yet implemented
+// import { CalendarEventCard } from '../components/CalendarEventCard';
 import { THEME } from '../../core/constants';
 
 interface MessageBubbleProps {
@@ -43,12 +44,12 @@ export const MessageBubble = React.memo(({ message, isStreaming = false }: Messa
         />
       </Box>
 
-      {/* Calendar Event Card */}
-      {message.hasCalendarEvent() && message.metadata?.calendarEvent && (
+      {/* TODO: CalendarEventCard feature not yet implemented */}
+      {/* {message.hasCalendarEvent() && message.metadata?.calendarEvent && (
         <Box mt={2}>
           <CalendarEventCard event={message.metadata.calendarEvent} />
         </Box>
-      )}
+      )} */}
     </Flex>
   );
 }, (prevProps, nextProps) => {

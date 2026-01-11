@@ -1,7 +1,11 @@
 import resources from "../../resources/resources";
 
+// Storage key for post-auth redirect
+const REDIRECT_STORAGE_KEY = 'hushh_auth_redirect';
+
 // Use Supabase OAuth flow for Google sign-in.
-export default async function googleSignIn() {
+// Optional redirectPath parameter allows modules to specify where to go after auth
+export default async function googleSignIn(redirectPath?: string) {
   try {
     const supabase = resources.config.supabaseClient;
     if (!supabase) {
@@ -9,15 +13,24 @@ export default async function googleSignIn() {
       return;
     }
 
-    // Preserve redirect parameter from current URL (for Hushh AI and other modules)
-    const currentParams = new URLSearchParams(window.location.search);
-    const redirectPath = currentParams.get('redirect');
+    // Use provided redirectPath, or check URL params, or use default
+    let finalRedirectPath = redirectPath;
+    if (!finalRedirectPath) {
+      const currentParams = new URLSearchParams(window.location.search);
+      finalRedirectPath = currentParams.get('redirect') || undefined;
+    }
+    
+    // Store redirect path in localStorage (most reliable for OAuth flows)
+    if (finalRedirectPath) {
+      localStorage.setItem(REDIRECT_STORAGE_KEY, finalRedirectPath);
+      console.info('[Hushh][GoogleSignIn] Stored redirect path:', finalRedirectPath);
+    }
     
     let redirectTo = resources.config.redirect_url || `${window.location.origin}/auth/callback`;
     
-    // If there's a redirect param, append it to the callback URL
-    if (redirectPath) {
-      redirectTo = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectPath)}`;
+    // Also append to URL as backup (may not survive PKCE code exchange)
+    if (finalRedirectPath) {
+      redirectTo = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(finalRedirectPath)}`;
     }
 
     const { data, error } = await supabase.auth.signInWithOAuth({
