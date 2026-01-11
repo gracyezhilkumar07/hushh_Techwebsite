@@ -1,11 +1,7 @@
 import resources from "../../resources/resources";
 
-// Storage key for post-auth redirect
-const REDIRECT_STORAGE_KEY = 'hushh_auth_redirect';
-
 // Use Supabase OAuth flow for Google sign-in.
-// Optional redirectPath parameter allows modules to specify where to go after auth
-export default async function googleSignIn(redirectPath?: string) {
+export default async function googleSignIn() {
   try {
     const supabase = resources.config.supabaseClient;
     if (!supabase) {
@@ -13,24 +9,16 @@ export default async function googleSignIn(redirectPath?: string) {
       return;
     }
 
-    // Use provided redirectPath, or check URL params, or use default
-    let finalRedirectPath = redirectPath;
-    if (!finalRedirectPath) {
-      const currentParams = new URLSearchParams(window.location.search);
-      finalRedirectPath = currentParams.get('redirect') || undefined;
-    }
-    
-    // Store redirect path in localStorage (most reliable for OAuth flows)
-    if (finalRedirectPath) {
-      localStorage.setItem(REDIRECT_STORAGE_KEY, finalRedirectPath);
-      console.info('[Hushh][GoogleSignIn] Stored redirect path:', finalRedirectPath);
-    }
-    
-    let redirectTo = resources.config.redirect_url || `${window.location.origin}/auth/callback`;
-    
-    // Also append to URL as backup (may not survive PKCE code exchange)
-    if (finalRedirectPath) {
-      redirectTo = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(finalRedirectPath)}`;
+    // Preserve redirect parameter from current URL (for Hushh AI and other modules)
+    const currentParams = new URLSearchParams(window.location.search);
+    const redirectPath = currentParams.get('redirect');
+
+    // Force redirect to /auth/callback to ensure we handle MFA/Onboarding checks
+    let redirectTo = `${window.location.origin}/auth/callback`;
+
+    // If there's a redirect param, append it to the callback URL
+    if (redirectPath) {
+      redirectTo = `${redirectTo}?redirect=${encodeURIComponent(redirectPath)}`;
     }
 
     const { data, error } = await supabase.auth.signInWithOAuth({
