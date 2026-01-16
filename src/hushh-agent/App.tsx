@@ -74,7 +74,8 @@ const App: React.FC = () => {
     isVerifying,
     error,
     otpSent,
-    clearError 
+    clearError,
+    refreshSession, // ADD: used to force state sync after login
   } = useEmailAuth();
 
   const filteredCoaches = useMemo(() => {
@@ -101,6 +102,8 @@ const App: React.FC = () => {
         <EmailLoginModal 
           isOpen={true} 
           onClose={() => {}}
+          // Force refresh session when login succeeds to sync React state
+          onLoginSuccess={refreshSession}
           // Pass auth functions from App's hook instance to modal
           sendOTP={sendOTP}
           verifyOTP={verifyOTP}

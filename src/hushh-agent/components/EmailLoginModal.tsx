@@ -123,13 +123,19 @@ export const EmailLoginModal: React.FC<EmailLoginModalProps> = ({
     }
   };
 
-  // Handle success screen timeout and redirect
+  // Handle success screen - notify parent IMMEDIATELY to force state refresh
+  // Then show visual feedback before closing
   useEffect(() => {
     if (step === 'success') {
+      // Immediately notify parent that login succeeded
+      // This triggers refreshSession in App.tsx to sync the auth state
+      console.log('[EmailLoginModal] Success! Notifying parent immediately...');
+      onLoginSuccess?.();
+      
+      // Small delay for visual feedback, then close
       const timer = setTimeout(() => {
-        onLoginSuccess?.();
         onClose();
-      }, 2500); // Show success for 2.5 seconds
+      }, 1500);
       
       return () => clearTimeout(timer);
     }
