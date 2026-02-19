@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import config from '../../resources/config/config';
 import { upsertOnboardingData } from '../../services/onboarding/upsertOnboardingData';
-import type { AccountStructure } from '../../types/onboarding';
+import { ACCOUNT_STRUCTURE_OPTIONS } from '../../types/onboarding';
 import { useFooterVisibility } from '../../utils/useFooterVisibility';
 import { locationService } from '../../services/location';
 import { OnboardingStepProgress } from '../../components/onboarding/OnboardingStepProgress';
@@ -52,14 +52,32 @@ const PHONE_DIAL_CODES = [
   { code: '+90', label: 'Turkey (+90)' },
 ];
 
+type SelectableAccountStructure = (typeof ACCOUNT_STRUCTURE_OPTIONS)[number]['value'];
+
+const normalizeSavedAccountStructure = (value: unknown): SelectableAccountStructure | null => {
+  switch (value) {
+    case 'individual':
+    case 'joint':
+    case 'retirement':
+    case 'trust':
+      return value;
+    case 'other':
+      // Legacy value from older onboarding flows.
+      return 'trust';
+    default:
+      return null;
+  }
+};
+
 export default function OnboardingStep5() {
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
-  const [selectedStructure, setSelectedStructure] = useState<AccountStructure | null>(null);
+  const [selectedStructure, setSelectedStructure] = useState<SelectableAccountStructure | null>(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [countryCode, setCountryCode] = useState('+1');
   const [isAutoDetectingDialCode, setIsAutoDetectingDialCode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const isFooterVisible = useFooterVisibility();
 
   useEffect(() => {
@@ -86,8 +104,9 @@ export default function OnboardingStep5() {
         .eq('user_id', user.id)
         .maybeSingle();
 
-      if (onboardingData?.account_structure) {
-        setSelectedStructure(onboardingData.account_structure as AccountStructure);
+      const savedStructure = normalizeSavedAccountStructure(onboardingData?.account_structure);
+      if (savedStructure) {
+        setSelectedStructure(savedStructure);
       }
 
       if (onboardingData?.phone_number) {
@@ -157,17 +176,25 @@ export default function OnboardingStep5() {
     if (!selectedStructure || !userId || !config.supabaseClient || !isValidPhone) return;
 
     setIsLoading(true);
+    setSaveError(null);
     try {
-      await upsertOnboardingData(userId, {
+      const { error } = await upsertOnboardingData(userId, {
         account_structure: selectedStructure,
         phone_number: phoneNumber,
         phone_country_code: countryCode,
         current_step: 5,
       });
 
+      if (error) {
+        setSaveError('Could not save your selected account type. Please try again.');
+        console.error('[Step5] Failed to save account structure:', error.message);
+        return;
+      }
+
       navigate('/onboarding/step-7');
     } catch (error) {
-      console.error('Error:', error);
+      setSaveError('Could not save your selected account type. Please try again.');
+      console.error('[Step5] Unexpected save error:', error);
     } finally {
       setIsLoading(false);
     }
@@ -209,47 +236,44 @@ export default function OnboardingStep5() {
             </p>
           </div>
 
-          {/* Account Options Card */}
+          {/* Account Options */}
           <h2 className="text-slate-900 text-base font-bold mb-3">Account type</h2>
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden">
-            {/* Individual Account Option */}
-            <button
-              onClick={() => setSelectedStructure('individual')}
-              className="w-full flex items-center justify-between p-5 hover:bg-slate-50 transition-colors border-b border-gray-100"
-            >
-              <span className="text-slate-900 text-base font-medium">Individual account</span>
-              <div 
-                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-                  selectedStructure === 'individual'
-                    ? 'border-[#2b8cee] bg-[#2b8cee]'
-                    : 'border-slate-300 bg-white'
-                }`}
-              >
-                {selectedStructure === 'individual' && (
-                  <div className="w-2.5 h-2.5 rounded-full bg-white"></div>
-                )}
-              </div>
-            </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {ACCOUNT_STRUCTURE_OPTIONS.map((option) => {
+              const isSelected = selectedStructure === option.value;
 
-            {/* Other Account Type Option */}
-            <button
-              onClick={() => setSelectedStructure('other')}
-              className="w-full flex items-center justify-between p-5 hover:bg-slate-50 transition-colors"
-            >
-              <span className="text-slate-900 text-base font-medium">Other account type</span>
-              <div 
-                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-                  selectedStructure === 'other'
-                    ? 'border-[#2b8cee] bg-[#2b8cee]'
-                    : 'border-slate-300 bg-white'
-                }`}
-              >
-                {selectedStructure === 'other' && (
-                  <div className="w-2.5 h-2.5 rounded-full bg-white"></div>
-                )}
-              </div>
-            </button>
+              return (
+                <button
+                  key={option.value}
+                  onClick={() => {
+                    setSelectedStructure(option.value);
+                    setSaveError(null);
+                  }}
+                  className={`w-full flex items-center justify-between rounded-xl border p-4 transition-all text-left ${
+                    isSelected
+                      ? 'border-[#2b8cee] bg-[#F0F7FF] ring-1 ring-[#2b8cee]/20'
+                      : 'border-gray-200 bg-white hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="text-slate-900 text-sm sm:text-base font-semibold">{option.label}</span>
+                  <div
+                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ${
+                      isSelected
+                        ? 'border-[#2b8cee] bg-[#2b8cee]'
+                        : 'border-slate-300 bg-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <div className="w-2 h-2 rounded-full bg-white"></div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
+          {saveError && (
+            <p className="mt-3 text-sm font-medium text-red-600">{saveError}</p>
+          )}
 
           {/* Phone Number */}
           <div className="mt-8">
@@ -303,7 +327,7 @@ export default function OnboardingStep5() {
         {/* Fixed Footer - Hidden when main footer is visible */}
         {!isFooterVisible && (
           <div
-            className="fixed bottom-0 left-0 right-0 z-50 w-full max-w-[500px] mx-auto border-t border-slate-100 bg-white/90 backdrop-blur-md px-4 sm:px-6 pt-4 sm:pt-5 pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
+            className="fixed bottom-0 left-0 right-0 z-50 w-full max-w-[500px] mx-auto border-t border-slate-100 bg-white/90 backdrop-blur-md px-4 sm:px-6 pt-4 sm:pt-5 pb-[calc(env(safe-area-inset-bottom)+8px)] shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
             data-onboarding-footer
           >
             {/* Buttons */}

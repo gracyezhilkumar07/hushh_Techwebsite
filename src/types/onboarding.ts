@@ -20,7 +20,22 @@ export type ReferralSource =
   | 'tv_radio'
   | 'other';
 
-export type AccountStructure = 'individual' | 'other';
+export type AccountStructure = 'individual' | 'joint' | 'retirement' | 'trust' | 'other';
+
+export const ACCOUNT_STRUCTURE_OPTIONS = [
+  { value: 'individual', label: 'Individual' },
+  { value: 'joint', label: 'Joint' },
+  { value: 'retirement', label: 'Retirement' },
+  { value: 'trust', label: 'Trust' },
+] as const;
+
+export const ACCOUNT_STRUCTURE_LABELS: Record<AccountStructure, string> = {
+  individual: 'Individual',
+  joint: 'Joint',
+  retirement: 'Retirement',
+  trust: 'Trust',
+  other: 'Other',
+};
 
 // Matches onboarding_data.recurring_frequency DB constraint.
 export type RecurringFrequency = 'once_a_month' | 'twice_a_month' | 'weekly' | 'every_other_week';

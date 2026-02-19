@@ -5,6 +5,7 @@ import { upsertOnboardingData } from '../../services/onboarding/upsertOnboarding
 import { useFooterVisibility } from '../../utils/useFooterVisibility';
 import { fetchAuthNumbers } from '../../services/plaid/plaidService';
 import { OnboardingStepProgress } from '../../components/onboarding/OnboardingStepProgress';
+import { ACCOUNT_STRUCTURE_LABELS, type AccountStructure } from '../../types/onboarding';
 
 // SVG Icons
 const BackIcon = () => (
@@ -131,6 +132,21 @@ const formatCurrency = (amount: number): string => {
   return `$${amount.toLocaleString()}`;
 };
 
+const normalizeAccountStructure = (value: unknown): AccountStructure | null => {
+  switch (value) {
+    case 'individual':
+    case 'joint':
+    case 'retirement':
+    case 'trust':
+      return value;
+    case 'other':
+      // Legacy value from older onboarding flows.
+      return 'trust';
+    default:
+      return null;
+  }
+};
+
 function OnboardingStep13() {
   const navigate = useNavigate();
   const isFooterVisible = useFooterVisibility();
@@ -169,7 +185,7 @@ function OnboardingStep13() {
   const [routingNumber, setRoutingNumber] = useState('');
   const [bankCity, setBankCity] = useState('');
   const [bankCountry, setBankCountry] = useState('');
-  const [accountType, setAccountType] = useState<'checking' | 'savings'>('checking');
+  const [accountStructure, setAccountStructure] = useState<AccountStructure | null>(null);
   
   // Touched state for showing validation errors only after user interaction
   const [touched, setTouched] = useState({
@@ -204,6 +220,7 @@ function OnboardingStep13() {
 
   const totalInvestment = calculateTotalInvestment();
   const hasAnyUnits = shareUnits.class_a_units > 0 || shareUnits.class_b_units > 0 || shareUnits.class_c_units > 0;
+  const accountTypeDisplay = accountStructure ? ACCOUNT_STRUCTURE_LABELS[accountStructure] : '';
 
   // Fix 2: Cleanup on unmount - clear timeouts, mark unmounted
   useEffect(() => {
@@ -222,10 +239,6 @@ function OnboardingStep13() {
     }
     if (!userModifiedFields.current.has('routingNumber')) {
       setRoutingNumber(account.achRouting);
-    }
-    if (!userModifiedFields.current.has('accountType')) {
-      const subtype = account.subtype as 'checking' | 'savings';
-      if (subtype === 'checking' || subtype === 'savings') setAccountType(subtype);
     }
   }, []);
 
@@ -246,7 +259,8 @@ function OnboardingStep13() {
         .select(`
           class_a_units, class_b_units, class_c_units,
           legal_first_name, legal_last_name,
-          bank_name, bank_account_holder_name, bank_account_type,
+          account_structure,
+          bank_name, bank_account_holder_name,
           bank_routing_number, bank_address_city, bank_address_country
         `)
         .eq('user_id', user.id)
@@ -266,10 +280,10 @@ function OnboardingStep13() {
         if (data.legal_first_name && data.legal_last_name && !data.bank_account_holder_name) {
           setAccountHolderName(`${data.legal_first_name} ${data.legal_last_name}`);
         }
+        setAccountStructure(normalizeAccountStructure(data.account_structure));
         
         if (data.bank_name) { setBankName(data.bank_name); dbHasBankName = true; }
         if (data.bank_account_holder_name) setAccountHolderName(data.bank_account_holder_name);
-        if (data.bank_account_type) setAccountType(data.bank_account_type as 'checking' | 'savings');
         if (data.bank_routing_number) setRoutingNumber(data.bank_routing_number);
         if (data.bank_address_city) setBankCity(data.bank_address_city);
         if (data.bank_address_country) { setBankCountry(data.bank_address_country); dbHasCountry = true; }
@@ -325,10 +339,6 @@ function OnboardingStep13() {
               }
               if (!userModifiedFields.current.has('routingNumber') && firstAccount.achRouting) {
                 setRoutingNumber(firstAccount.achRouting);
-              }
-              if (!userModifiedFields.current.has('accountType')) {
-                const subtype = firstAccount.subtype as 'checking' | 'savings';
-                if (subtype === 'checking' || subtype === 'savings') setAccountType(subtype);
               }
             }
 
@@ -492,7 +502,6 @@ function OnboardingStep13() {
       bank_routing_number: routingNumber.trim(),
       bank_address_city: bankCity.trim() || null,
       bank_address_country: bankCountry,
-      bank_account_type: accountType,
       banking_info_skipped: false,
       banking_info_submitted_at: new Date().toISOString(),
       current_step: 13,
@@ -618,7 +627,6 @@ function OnboardingStep13() {
                           userModifiedFields.current.delete('accountNumber');
                           userModifiedFields.current.delete('confirmAccountNumber');
                           userModifiedFields.current.delete('routingNumber');
-                          userModifiedFields.current.delete('accountType');
                           applyAccountSelection(acct);
                         }}
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border transition-all text-left ${
@@ -748,31 +756,13 @@ function OnboardingStep13() {
 
             {/* Account Type */}
             <div className="space-y-2">
-              <label className="block text-sm font-bold text-slate-900">Account Type*</label>
-              <div className="flex rounded-xl bg-slate-100 p-1">
-                <button
-                  type="button"
-                  onClick={() => setAccountType('checking')}
-                  className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition-all ${
-                    accountType === 'checking'
-                      ? 'bg-white text-[#2b8cee] shadow-sm border border-slate-100'
-                      : 'bg-transparent text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  Checking
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAccountType('savings')}
-                  className={`flex-1 rounded-lg py-2.5 text-sm font-bold transition-all ${
-                    accountType === 'savings'
-                      ? 'bg-white text-[#2b8cee] shadow-sm border border-slate-100'
-                      : 'bg-transparent text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  Savings
-                </button>
-              </div>
+              <label className="block text-sm font-bold text-slate-900">Account Type</label>
+              <input
+                type="text"
+                value={accountTypeDisplay}
+                readOnly
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base font-medium text-slate-900 focus:outline-none"
+              />
             </div>
 
             {/* Account Number */}
@@ -931,7 +921,7 @@ function OnboardingStep13() {
         {/* Fixed Footer - matching Step3 pattern */}
         {!isFooterVisible && (
           <div
-            className="fixed bottom-0 left-0 right-0 z-50 w-full max-w-[500px] mx-auto border-t border-slate-100 bg-white/90 backdrop-blur-md px-4 sm:px-6 pt-4 sm:pt-5 pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
+            className="fixed bottom-0 left-0 right-0 z-50 w-full max-w-[500px] mx-auto border-t border-slate-100 bg-white/90 backdrop-blur-md px-4 sm:px-6 pt-4 sm:pt-5 pb-[calc(env(safe-area-inset-bottom)+8px)] shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
             data-onboarding-footer
           >
             <div className="flex flex-col gap-3 sm:gap-4">
