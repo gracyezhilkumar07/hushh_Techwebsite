@@ -66,6 +66,12 @@ async function getAccessToken(
   return (await response.json()).access_token;
 }
 
+function encodeSubject(subject: string): string {
+  if (/^[\x20-\x7E]*$/.test(subject)) return subject;
+  const encoded = btoa(unescape(encodeURIComponent(subject)));
+  return `=?UTF-8?B?${encoded}?=`;
+}
+
 function encodeBase64WithLineBreaks(content: string): string {
   const base64 = btoa(unescape(encodeURIComponent(content)));
   const lines: string[] = [];
@@ -88,7 +94,7 @@ async function sendGmailEmail(
     const rawMessage = [
       `From: Hushh Coins <${senderEmail}>`,
       `To: ${recipients.join(", ")}`,
-      `Subject: ${subject}`,
+      `Subject: ${encodeSubject(subject)}`,
       `MIME-Version: 1.0`,
       `Content-Type: text/html; charset="UTF-8"`,
       `Content-Transfer-Encoding: base64`,
