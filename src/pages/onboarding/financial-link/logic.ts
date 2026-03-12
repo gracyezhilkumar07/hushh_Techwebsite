@@ -243,6 +243,12 @@ export const useFinancialLinkLogic = () => {
     }
   }, [isDone, canProceed, plaid, navigate]);
 
+  /* Reconnect — reset Plaid and reopen Link */
+  const handleReconnect = useCallback(() => {
+    console.log('[FinancialLink] User reconnecting / changing bank');
+    plaid.retry();
+  }, [plaid]);
+
   /* Skip — let user proceed without linking bank */
   const handleSkip = useCallback(() => {
     sessionStorage.setItem('financial_link_skipped', 'true');
@@ -272,6 +278,7 @@ export const useFinancialLinkLogic = () => {
     investmentHoldings,
     /* Actions */
     handleButtonClick,
+    handleReconnect,
     handleSkip,
     openPlaidLink: plaid.openPlaidLink,
     retry: plaid.retry,
