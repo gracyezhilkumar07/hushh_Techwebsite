@@ -232,9 +232,15 @@ const loadFromDatabase = async (userId: string): Promise<PlaidLinkState | null> 
             error: data.fetch_errors?.liabilities || null,
             reason: data.fetch_errors?.liabilities ? 'error' as const : null,
           },
+          transactions: {
+            available: available.transactions || false,
+            data: data.transactions_data || null,
+            error: data.fetch_errors?.transactions || null,
+            reason: data.fetch_errors?.transactions ? 'error' as const : null,
+          },
           summary: {
             products_available: productsAvailable,
-            products_total: 9,
+            products_total: 10,
             can_proceed: productsAvailable >= 1,
           },
         },

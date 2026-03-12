@@ -115,6 +115,13 @@ export const useFinancialLinkLogic = () => {
     return plaid.financialData?.investments?.data?.securities || [];
   }, [plaid.financialData]);
 
+  /* ─── Bank transactions data ─── */
+  const transactionsData = useMemo(() => {
+    const tx = plaid.financialData?.transactions?.data;
+    if (!tx || !tx.available) return null;
+    return tx;
+  }, [plaid.financialData]);
+
   /* ─── Liabilities data ─── */
   const liabilitiesData = useMemo(() => {
     const liab = plaid.financialData?.liabilities?.data;
@@ -184,10 +191,12 @@ export const useFinancialLinkLogic = () => {
       {
         icon: 'receipt_long',
         title: 'transactions',
-        subtitle: investmentTransactions.length > 0
-          ? `${investmentTransactions.length} investment transactions`
-          : plaid.step === 'done' ? 'not available' : 'not available',
-        status: investmentTransactions.length > 0 ? 'success' as const : 'idle' as const,
+        subtitle: transactionsData
+          ? `${transactionsData.total_transactions || 0} transactions synced`
+          : investmentTransactions.length > 0
+            ? `${investmentTransactions.length} investment transactions`
+            : plaid.step === 'done' ? 'not available' : 'not available',
+        status: transactionsData || investmentTransactions.length > 0 ? 'success' as const : 'idle' as const,
       },
       {
         icon: 'credit_card',
@@ -206,7 +215,7 @@ export const useFinancialLinkLogic = () => {
         status: hasIdentity ? 'success' as const : 'idle' as const,
       },
     ];
-  }, [plaid, allAccounts, totalBalance, identityInfo, investmentHoldings, incomeData, investmentTransactions, liabilitiesData]);
+  }, [plaid, allAccounts, totalBalance, identityInfo, investmentHoldings, incomeData, investmentTransactions, transactionsData, liabilitiesData]);
 
   /* ─── Main button handler — Plaid flow ─── */
   const handleButtonClick = useCallback(() => {

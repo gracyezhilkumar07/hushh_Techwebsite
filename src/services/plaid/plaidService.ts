@@ -28,6 +28,7 @@ export interface FinancialDataResponse {
   income: ProductResult;
   investmentTransactions: ProductResult;
   liabilities: ProductResult;
+  transactions: ProductResult;
   summary: {
     products_available: number;
     products_total: number;
@@ -268,11 +269,32 @@ export const fetchLiabilities = async (accessToken: string): Promise<ProductResu
   }
 };
 
-/** Fetch all 9 products in parallel */
+/** Fetch transactions via /transactions/sync (spending history) */
+export const fetchTransactions = async (accessToken: string): Promise<ProductResult> => {
+  try {
+    const token = await getUserAccessToken();
+    const res = await fetch(`${SUPABASE_URL}/transactions-sync`, {
+      method: 'POST', headers: getHeaders(token),
+      body: JSON.stringify({ accessToken }),
+    });
+    if (!res.ok) {
+      if (res.status === 400) return { available: false, data: null, error: null, reason: 'not_supported' };
+      const err = await res.json().catch(() => ({}));
+      return { available: false, data: null, error: err.error || 'Failed', reason: 'error' };
+    }
+    const data = await res.json();
+    if (!data.available) return { available: false, data: null, error: data.error, reason: 'not_supported' };
+    return { available: true, data, error: null, reason: null };
+  } catch (e: any) {
+    return { available: false, data: null, error: e.message, reason: 'error' };
+  }
+};
+
+/** Fetch all 10 products in parallel */
 export const fetchAllFinancialData = async (
   accessToken: string, userId: string,
 ): Promise<FinancialDataResponse> => {
-  const [b, a, i, id, auth, idMatch, inc, invTx, liab] = await Promise.allSettled([
+  const [b, a, i, id, auth, idMatch, inc, invTx, liab, tx] = await Promise.allSettled([
     fetchBalance(accessToken, userId),
     fetchAssets(accessToken, userId),
     fetchInvestments(accessToken, userId),
@@ -282,6 +304,7 @@ export const fetchAllFinancialData = async (
     fetchBankIncome(accessToken),
     fetchInvestmentTransactions(accessToken),
     fetchLiabilities(accessToken),
+    fetchTransactions(accessToken),
   ]);
 
   const errResult = { available: false, data: null, error: 'Network error', reason: 'error' as const };
@@ -294,13 +317,14 @@ export const fetchAllFinancialData = async (
   const income = inc.status === 'fulfilled' ? inc.value : errResult;
   const investmentTransactions = invTx.status === 'fulfilled' ? invTx.value : errResult;
   const liabilities = liab.status === 'fulfilled' ? liab.value : errResult;
+  const transactions = tx.status === 'fulfilled' ? tx.value : errResult;
 
-  const count = [balance, assets, investments, identity, authNumbers, identityMatch, income, investmentTransactions, liabilities].filter(r => r.available).length;
+  const count = [balance, assets, investments, identity, authNumbers, identityMatch, income, investmentTransactions, liabilities, transactions].filter(r => r.available).length;
 
   return {
     status: count >= 4 ? 'complete' : count > 0 ? 'partial' : 'failed',
-    balance, assets, investments, identity, authNumbers, identityMatch, income, investmentTransactions, liabilities,
-    summary: { products_available: count, products_total: 9, can_proceed: count >= 1 },
+    balance, assets, investments, identity, authNumbers, identityMatch, income, investmentTransactions, liabilities, transactions,
+    summary: { products_available: count, products_total: 10, can_proceed: count >= 1 },
   };
 };
 
@@ -520,8 +544,10 @@ export const saveFinancialDataToSupabase = async (
         identity: data.identity?.available || false,
         auth: data.authNumbers?.available || false,
         identity_match: data.identityMatch?.available || false,
+        transactions: data.transactions?.available || false,
       },
       status: data.status,
+      transactions_data: data.transactions?.available ? data.transactions.data : null,
       fetch_errors: Object.keys(errors).length > 0 ? errors : null,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' });
