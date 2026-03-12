@@ -105,6 +105,25 @@ export const useFinancialLinkLogic = () => {
     return plaid.financialData?.investments?.data?.holdings || [];
   }, [plaid.financialData]);
 
+  /* ─── Investment transactions ─── */
+  const investmentTransactions = useMemo(() => {
+    return plaid.financialData?.investmentTransactions?.data?.investment_transactions || [];
+  }, [plaid.financialData]);
+
+  /* ─── Investment securities ─── */
+  const investmentSecurities = useMemo(() => {
+    return plaid.financialData?.investments?.data?.securities || [];
+  }, [plaid.financialData]);
+
+  /* ─── Income data ─── */
+  const incomeData = useMemo(() => {
+    const income = plaid.financialData?.income?.data;
+    if (!income || !income.available) return null;
+    const bankIncome = income.bank_income || income.bank_income_summary;
+    if (!bankIncome) return null;
+    return bankIncome;
+  }, [plaid.financialData]);
+
   /* ─── UI state derived from Plaid ─── */
   const isProcessing = ['creating_token', 'exchanging', 'fetching'].includes(plaid.step);
   const isInitializing = plaid.step === 'idle' || plaid.step === 'creating_token';
@@ -148,6 +167,22 @@ export const useFinancialLinkLogic = () => {
         status: investmentsStatus,
       },
       {
+        icon: 'paid',
+        title: 'income',
+        subtitle: incomeData
+          ? `income data available`
+          : plaid.step === 'done' ? 'not available' : 'not available',
+        status: incomeData ? 'success' as const : 'idle' as const,
+      },
+      {
+        icon: 'receipt_long',
+        title: 'transactions',
+        subtitle: investmentTransactions.length > 0
+          ? `${investmentTransactions.length} investment transactions`
+          : plaid.step === 'done' ? 'not available' : 'not available',
+        status: investmentTransactions.length > 0 ? 'success' as const : 'idle' as const,
+      },
+      {
         icon: 'badge',
         title: 'identity',
         subtitle: hasIdentity
@@ -156,7 +191,7 @@ export const useFinancialLinkLogic = () => {
         status: hasIdentity ? 'success' as const : 'idle' as const,
       },
     ];
-  }, [plaid, allAccounts, totalBalance, identityInfo, investmentHoldings]);
+  }, [plaid, allAccounts, totalBalance, identityInfo, investmentHoldings, incomeData, investmentTransactions]);
 
   /* ─── Main button handler — Plaid flow ─── */
   const handleButtonClick = useCallback(() => {
