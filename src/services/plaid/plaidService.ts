@@ -523,8 +523,12 @@ export const saveFinancialDataToSupabase = async (
     if (data.identity?.error) errors.identity = data.identity.error;
     if (data.authNumbers?.error) errors.auth = data.authNumbers.error;
     if (data.identityMatch?.error) errors.identity_match = data.identityMatch.error;
+    if (data.income?.error) errors.income = data.income.error;
+    if (data.investmentTransactions?.error) errors.investment_transactions = data.investmentTransactions.error;
+    if (data.liabilities?.error) errors.liabilities = data.liabilities.error;
+    if (data.transactions?.error) errors.transactions = data.transactions.error;
 
-    await supabase.from('user_financial_data').upsert({
+    const { error: upsertError } = await supabase.from('user_financial_data').upsert({
       user_id: userId,
       plaid_item_id: itemId || null,
       plaid_access_token: accessToken || null,
@@ -537,6 +541,10 @@ export const saveFinancialDataToSupabase = async (
       identity_data: data.identity?.available ? data.identity.data : null,
       auth_numbers: data.authNumbers?.available ? data.authNumbers.data : null,
       identity_match: data.identityMatch?.available ? data.identityMatch.data : null,
+      income_data: data.income?.available ? data.income.data : null,
+      investment_transactions: data.investmentTransactions?.available ? data.investmentTransactions.data : null,
+      liabilities_data: data.liabilities?.available ? data.liabilities.data : null,
+      transactions_data: data.transactions?.available ? data.transactions.data : null,
       available_products: {
         balance: data.balance.available,
         assets: data.assets.available,
@@ -544,15 +552,21 @@ export const saveFinancialDataToSupabase = async (
         identity: data.identity?.available || false,
         auth: data.authNumbers?.available || false,
         identity_match: data.identityMatch?.available || false,
+        income: data.income?.available || false,
+        investment_transactions: data.investmentTransactions?.available || false,
+        liabilities: data.liabilities?.available || false,
         transactions: data.transactions?.available || false,
       },
       status: data.status,
-      transactions_data: data.transactions?.available ? data.transactions.data : null,
       fetch_errors: Object.keys(errors).length > 0 ? errors : null,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' });
 
-    console.log('[Plaid] ✅ Data saved to Supabase');
+    if (upsertError) {
+      console.error('[Plaid] ❌ Upsert error:', upsertError.message, upsertError.details);
+    } else {
+      console.log('[Plaid] ✅ Data saved to Supabase');
+    }
   } catch (err) {
     console.warn('[Plaid] Save failed:', err);
   }
