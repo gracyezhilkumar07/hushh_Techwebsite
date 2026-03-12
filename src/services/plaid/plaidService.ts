@@ -27,6 +27,7 @@ export interface FinancialDataResponse {
   identityMatch: ProductResult;
   income: ProductResult;
   investmentTransactions: ProductResult;
+  liabilities: ProductResult;
   summary: {
     products_available: number;
     products_total: number;
@@ -246,11 +247,32 @@ const fetchAuth = async (accessToken: string): Promise<ProductResult> => {
   }
 };
 
-/** Fetch all 8 products in parallel */
+/** Fetch liabilities (credit cards, student loans, mortgages) */
+export const fetchLiabilities = async (accessToken: string): Promise<ProductResult> => {
+  try {
+    const token = await getUserAccessToken();
+    const res = await fetch(`${SUPABASE_URL}/liabilities`, {
+      method: 'POST', headers: getHeaders(token),
+      body: JSON.stringify({ accessToken }),
+    });
+    if (!res.ok) {
+      if (res.status === 400) return { available: false, data: null, error: null, reason: 'not_supported' };
+      const err = await res.json().catch(() => ({}));
+      return { available: false, data: null, error: err.error || 'Failed', reason: 'error' };
+    }
+    const data = await res.json();
+    if (!data.available) return { available: false, data: null, error: data.error, reason: 'not_supported' };
+    return { available: true, data, error: null, reason: null };
+  } catch (e: any) {
+    return { available: false, data: null, error: e.message, reason: 'error' };
+  }
+};
+
+/** Fetch all 9 products in parallel */
 export const fetchAllFinancialData = async (
   accessToken: string, userId: string,
 ): Promise<FinancialDataResponse> => {
-  const [b, a, i, id, auth, idMatch, inc, invTx] = await Promise.allSettled([
+  const [b, a, i, id, auth, idMatch, inc, invTx, liab] = await Promise.allSettled([
     fetchBalance(accessToken, userId),
     fetchAssets(accessToken, userId),
     fetchInvestments(accessToken, userId),
@@ -259,6 +281,7 @@ export const fetchAllFinancialData = async (
     fetchIdentityMatch(accessToken),
     fetchBankIncome(accessToken),
     fetchInvestmentTransactions(accessToken),
+    fetchLiabilities(accessToken),
   ]);
 
   const errResult = { available: false, data: null, error: 'Network error', reason: 'error' as const };
@@ -270,13 +293,14 @@ export const fetchAllFinancialData = async (
   const identityMatch = idMatch.status === 'fulfilled' ? idMatch.value : errResult;
   const income = inc.status === 'fulfilled' ? inc.value : errResult;
   const investmentTransactions = invTx.status === 'fulfilled' ? invTx.value : errResult;
+  const liabilities = liab.status === 'fulfilled' ? liab.value : errResult;
 
-  const count = [balance, assets, investments, identity, authNumbers, identityMatch, income, investmentTransactions].filter(r => r.available).length;
+  const count = [balance, assets, investments, identity, authNumbers, identityMatch, income, investmentTransactions, liabilities].filter(r => r.available).length;
 
   return {
     status: count >= 4 ? 'complete' : count > 0 ? 'partial' : 'failed',
-    balance, assets, investments, identity, authNumbers, identityMatch, income, investmentTransactions,
-    summary: { products_available: count, products_total: 8, can_proceed: count >= 1 },
+    balance, assets, investments, identity, authNumbers, identityMatch, income, investmentTransactions, liabilities,
+    summary: { products_available: count, products_total: 9, can_proceed: count >= 1 },
   };
 };
 

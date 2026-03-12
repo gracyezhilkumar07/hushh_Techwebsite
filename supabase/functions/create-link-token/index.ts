@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
       client_name: 'Hushh',
       products: ['auth'],
       required_if_supported_products: ['identity', 'investments'],
-      additional_consented_products: ['signal', 'assets', 'income_verification'],
+      additional_consented_products: ['signal', 'assets', 'income_verification', 'liabilities'],
       country_codes: ['US'],
       language: 'en',
     };
