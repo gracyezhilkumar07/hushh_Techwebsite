@@ -32,4 +32,9 @@ vertex-ai-key.json
 *.p8
 private_keys/
 .pre-commit-cache/
-.gitleaks-report.json
+# Compiled API routes
+api/career-application.js
+api/delete-account.js
+api/send-email-notification.js
+api/shared/api-helper.js
+

@@ -49,6 +49,9 @@ ARG VITE_VOICE_AGENT_URL
 # Run build (skips tests in Docker — tests run in CI before Docker build)
 RUN npx vite build && node scripts/generate-sitemap.js && node scripts/generate-robots.js
 
+# Compile API routes to JS for production runtime
+RUN npx tsc api/*.ts --module esnext --target es2020 --esModuleInterop --skipLibCheck --moduleResolution node
+
 # ---------------------------------------------------------------------------
 # Stage 2: Production runtime
 # ---------------------------------------------------------------------------

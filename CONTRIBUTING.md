@@ -4,7 +4,7 @@ Thanks for contributing to Hushh Tech Website.
 
 ## Before you start
 
-- Read [README.md](/Users/ankitkumarsingh/hushhTech/README.md) for the repo layout.
+- Read [README.md](./README.md) for the repo layout.
 - Do not commit secrets, keys, `.env` files, `.p8` files, or service-account JSON.
 - Treat GCP Secret Manager as the production source of truth for sensitive values.
 - Assume this repo is a public wrapper around production systems, not the source of truth for private infrastructure state.
@@ -51,4 +51,4 @@ At minimum, run the narrowest relevant checks for your change. Examples:
 
 ## Security issues
 
-Do not file public issues for vulnerabilities. Follow [SECURITY.md](/Users/ankitkumarsingh/hushhTech/SECURITY.md).
+Do not file public issues for vulnerabilities. Follow [SECURITY.md](./SECURITY.md).

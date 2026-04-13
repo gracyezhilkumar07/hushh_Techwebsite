@@ -47,11 +47,11 @@ npm run security:gitleaks
 
 See:
 
-- [CONTRIBUTING.md](/Users/ankitkumarsingh/hushhTech/CONTRIBUTING.md)
-- [SECURITY.md](/Users/ankitkumarsingh/hushhTech/SECURITY.md)
-- [CODE_OF_CONDUCT.md](/Users/ankitkumarsingh/hushhTech/CODE_OF_CONDUCT.md)
-- [SUPPORT.md](/Users/ankitkumarsingh/hushhTech/SUPPORT.md)
-- [LICENSE](/Users/ankitkumarsingh/hushhTech/LICENSE)
+- [CONTRIBUTING.md](./CONTRIBUTING.md)
+- [SECURITY.md](./SECURITY.md)
+- [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
+- [SUPPORT.md](./SUPPORT.md)
+- [LICENSE](./LICENSE)
 
 ## Project layout
 
