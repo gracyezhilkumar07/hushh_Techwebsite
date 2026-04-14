@@ -30,9 +30,6 @@ body:
         - [ ] Preference persists across page refreshes
     validations:
       required: true
-  - type: textarea
-    id: alternatives
-    attributes:
       label: Alternatives considered
   - type: textarea
     id: context

@@ -15,7 +15,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: |
+     description: |
         Include exact routes, commands, or API calls when possible.
         Example:
         1. Navigate to /discover-fund-a
