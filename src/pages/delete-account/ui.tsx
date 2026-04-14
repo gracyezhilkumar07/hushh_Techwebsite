@@ -10,7 +10,7 @@ import HushhTechHeader from "../../components/hushh-tech-header/HushhTechHeader"
 import HushhTechFooter from "../../components/hushh-tech-footer/HushhTechFooter";
 import HushhTechCta, { HushhTechCtaVariant } from "../../components/hushh-tech-cta/HushhTechCta";
 import DeleteAccountModal from "../../components/DeleteAccountModal";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import { DELETE_ACCOUNT_ACCORDION_SECTIONS } from "./content";
 
 /* ── Playfair heading style ── */

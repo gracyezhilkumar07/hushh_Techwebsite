@@ -23,7 +23,7 @@ interface NDARecord {
   nda_pdf_url: string | null;
 }
 
-const ADMIN_PASSWORD = '123456';
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'default_fallback_changeme';
 const NDA_ADMIN_FETCH_URL = `${config.SUPABASE_URL}/functions/v1/nda-admin-fetch`;
 
 const NDAAdminPage: React.FC = () => {

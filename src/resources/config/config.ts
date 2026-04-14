@@ -14,6 +14,7 @@ interface Config {
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   redirect_url: string;
+  isSupabaseConfigured: boolean;
   supabaseClient?: SupabaseClient;
 }
 
@@ -22,7 +23,10 @@ function readClientEnv(value: string | undefined, name: string, fallback = ""): 
     return value.trim();
   }
 
-  console.error(`[Config] Missing required client environment variable: ${name}`);
+  // Only log in development to avoid console spam
+  if (import.meta.env.DEV) {
+    console.error(`[Config] Missing client environment variable: ${name}`);
+  }
   return fallback;
 }
 
@@ -30,6 +34,9 @@ export function buildClientConfig(
   env: ClientEnvConfig,
   fallbackRedirectUrl = getOAuthRedirectUrl()
 ): Omit<Config, "supabaseClient"> {
+  const hasUrl = typeof env.VITE_SUPABASE_URL === "string" && env.VITE_SUPABASE_URL.trim().length > 0;
+  const hasAnonKey =
+    typeof env.VITE_SUPABASE_ANON_KEY === "string" && env.VITE_SUPABASE_ANON_KEY.trim().length > 0;
   return {
     SUPABASE_URL: readClientEnv(env.VITE_SUPABASE_URL, "VITE_SUPABASE_URL"),
     SUPABASE_ANON_KEY: readClientEnv(
@@ -40,13 +47,24 @@ export function buildClientConfig(
       env.VITE_SUPABASE_REDIRECT_URL,
       fallbackRedirectUrl
     ),
+    isSupabaseConfigured: hasUrl && hasAnonKey,
   };
 }
 
 export function createSupabaseClient(
   baseConfig: Pick<Config, "SUPABASE_URL" | "SUPABASE_ANON_KEY">
 ): SupabaseClient | undefined {
+  // Validate URL format before creating client
   if (!baseConfig.SUPABASE_URL || !baseConfig.SUPABASE_ANON_KEY) {
+    return undefined;
+  }
+
+  // Check for valid HTTP/HTTPS URL format
+  const urlPattern = /^https?:\/\/.+/i;
+  if (!urlPattern.test(baseConfig.SUPABASE_URL)) {
+    if (import.meta.env.DEV) {
+      console.warn(`[Config] Invalid Supabase URL format: ${baseConfig.SUPABASE_URL}`);
+    }
     return undefined;
   }
 

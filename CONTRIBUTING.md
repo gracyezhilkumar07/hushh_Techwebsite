@@ -52,3 +52,7 @@ At minimum, run the narrowest relevant checks for your change. Examples:
 ## Security issues
 
 Do not file public issues for vulnerabilities. Follow [SECURITY.md](/Users/ankitkumarsingh/hushhTech/SECURITY.md).
+
+## What NOT to file as GitHub Issues
+
+Marketing and content tasks (e.g., blog posts, email sequences, landing page copy, social media content) should not be filed as GitHub Issues. These are managed through separate workflows and do not belong in the issue tracker.

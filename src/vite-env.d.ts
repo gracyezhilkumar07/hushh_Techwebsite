@@ -24,6 +24,9 @@ interface ImportMetaEnv {
   // n8n Webhook
   readonly VITE_N8N_WEBHOOK_URL?: string;
 
+  // NDA Admin
+  readonly VITE_ADMIN_PASSWORD?: string;
+
   // Voice Agent
   readonly VITE_VOICE_AGENT_URL?: string;
 

@@ -6,3 +6,21 @@ repos:
         entry: bash scripts/security/run-gitleaks.sh
         language: system
         pass_filenames: false
+
+      - id: typecheck
+        name: TypeScript type check
+        entry: npx tsc --noEmit
+        language: system
+        pass_filenames: false
+
+      - id: eslint
+        name: ESLint
+        entry: npx eslint src --ext .ts,.tsx --max-warnings 0
+        language: system
+        pass_filenames: false
+
+      - id: prettier
+        name: Prettier format check
+        entry: npx prettier --check src
+        language: system
+        pass_filenames: false

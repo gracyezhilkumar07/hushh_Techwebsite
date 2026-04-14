@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Get version
+        id: version
+        run: echo "VERSION=$(node -p \"require('./package.json').version\")" >> $GITHUB_OUTPUT
+        shell: bash
+
+      - name: Get previous tag
+        id: prev_tag
+        run: |
+          tags=$(git tag --sort=-v:refname | head -n 1)
+          if [ -z "$tags" ]; then
+            echo "prev_tag=v0.0.0" >> $GITHUB_OUTPUT
+          else
+            echo "prev_tag=$tags" >> $GITHUB_OUTPUT
+          fi
+        shell: bash
+
+      - name: Generate changelog
+        id: changelog
+        run: |
+          changelog=$(git log ${{ steps.prev_tag.outputs.prev_tag }}..HEAD --oneline --format="- %s" 2>/dev/null || echo "- No changes since last release")
+          echo "changelog<<EOF" >> $GITHUB_OUTPUT
+          echo "$changelog" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+        shell: bash
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.VERSION }}
+          name: Release v${{ steps.version.outputs.VERSION }}
+          body: |
+            ## Changelog
+
+            ${{ steps.changelog.outputs.changelog }}
+
+            ## Summary
+
+            Version: **${{ steps.version.outputs.VERSION }}**
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create git tag
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git tag -a v${{ steps.version.outputs.VERSION }} -m "Release v${{ steps.version.outputs.VERSION }}"
+          git push origin v${{ steps.version.outputs.VERSION }}
+        shell: bash

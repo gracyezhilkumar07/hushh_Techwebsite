@@ -16,6 +16,7 @@ import HushhTechCta, {
 import HushhTechFooter, {
   HushhFooterTab,
 } from "../../components/hushh-tech-footer/HushhTechFooter";
+import FundPerformanceChart from "../../components/FundPerformanceChart";
 
 /* ── settings-style row (same as profile page) ── */
 const FieldRow = ({
@@ -207,6 +208,11 @@ const FundA = () => {
               </p>
             </div>
           </div>
+        </section>
+
+        {/* ── Fund Performance Chart ── */}
+        <section className="mb-8">
+          <FundPerformanceChart />
         </section>
 
         {/* ── Investment Philosophy ── */}

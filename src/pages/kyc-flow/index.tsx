@@ -19,7 +19,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Box, Center, Spinner, Text, VStack } from '@chakra-ui/react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import KycFlowContainer from '../../components/kyc/screens/KycFlowContainer';
 import { KycCheckResponse } from '../../types/kyc';
 import HushhTechHeader from '../../components/hushh-tech-header/HushhTechHeader';

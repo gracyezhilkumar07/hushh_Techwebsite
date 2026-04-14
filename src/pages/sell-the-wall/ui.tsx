@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box } from "@chakra-ui/react";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import { useSellTheWallLogic } from "./logic";
 
 const SellTheWallPage = () => {

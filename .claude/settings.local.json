@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm uninstall:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx eslint:*)",
+      "Bash(npx vite:*)",
+      "Bash(ls -la src/theme*)",
+      "Bash(ls:*)",
+      "Bash(npx vitest:*)",
+      "Bash(dir \"C:\\\\Users\\\\rsury\\\\OneDrive\\\\Desktop\\\\hushh_Tech_website\\\\src\")",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(npx storybook:*)",
+      "Bash(curl -s http://localhost:5173/)",
+      "Bash(curl -s http://localhost:5173/src/main.tsx)"
+    ]
+  }
+}

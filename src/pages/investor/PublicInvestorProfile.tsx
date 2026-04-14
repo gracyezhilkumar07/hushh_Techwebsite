@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import { useToast, useClipboard, Spinner } from "@chakra-ui/react";
 import { 
   ArrowLeft, Share2, Link, Copy, Check, ExternalLink, 

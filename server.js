@@ -10,6 +10,10 @@
  */
 
 import express from 'express';
+import rateLimit from 'express-rate-limit';
+import mongoSanitize from 'express-mongo-sanitize';
+import xss from 'xss-clean';
+import hpp from 'hpp';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -24,9 +28,38 @@ const DIST_DIR = join(__dirname, 'dist');
 // Middleware
 // ---------------------------------------------------------------------------
 
-// Parse JSON & URL-encoded bodies
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
+// Parse JSON & URL-encoded bodies with stricter limit (1mb)
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+
+// Data sanitization against NoSQL query injection
+app.use(mongoSanitize());
+
+// Data sanitization against XSS
+app.use(xss());
+
+// Prevent HTTP Parameter Pollution
+app.use(hpp());
+
+// Global API Rate Limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { error: 'Too many requests from this IP, please try again after 15 minutes' }
+});
+
+// Strict Rate Limiting for Auth/Sensitive routes (Max 5 per 15 min)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: { error: 'Too many attempts from this IP, please try again after 15 minutes' }
+});
+
+// Apply rate limiters to routes
+app.use('/api/', apiLimiter);
+app.use('/api/delete-account', authLimiter); // Sensitive route example
+app.use('/api/gemini-ephemeral-token', authLimiter); // Protect token issuance
+
 
 // Global security headers for Cloud Run. This file is the authoritative runtime config.
 app.use((_req, res, next) => {

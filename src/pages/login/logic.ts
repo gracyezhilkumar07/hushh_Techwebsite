@@ -33,6 +33,19 @@ export interface LoginLogic {
 /* ─── Constants ─── */
 const BOOT_TIMEOUT_MS = 4000;
 const MAX_LOADING_TIMEOUT_MS = 5000;
+const COOKIE_CONSENT_KEY = "cookie-consent";
+const COOKIE_CONSENT_VERSION_KEY = "cookie-consent-version";
+const COOKIE_CONSENT_VERSION = "2";
+
+function hasAcceptedCookieConsent() {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  return (
+    window.localStorage.getItem(COOKIE_CONSENT_KEY) === "accepted" &&
+    window.localStorage.getItem(COOKIE_CONSENT_VERSION_KEY) === COOKIE_CONSENT_VERSION
+  );
+}
 
 /* ─── Main Hook ─── */
 export const useLoginLogic = (): LoginLogic => {
@@ -185,6 +198,13 @@ export const useLoginLogic = (): LoginLogic => {
   /* Apple OAuth — prevent double-clicks */
   const handleAppleSignIn = useCallback(async () => {
     if (isSigningIn) return;
+    const hasCookieConsent = hasAcceptedCookieConsent();
+    if (!hasCookieConsent) {
+      window.dispatchEvent(new CustomEvent("hushh:cookie-consent:open"));
+      setOAuthError("Please accept cookies to personalize your sign-in experience.");
+      setOAuthFallbackUrl(null);
+      return;
+    }
     setIsSigningIn(true);
     setOAuthError(null);
     setOAuthFallbackUrl(null);
@@ -197,6 +217,13 @@ export const useLoginLogic = (): LoginLogic => {
   /* Google OAuth — prevent double-clicks */
   const handleGoogleSignIn = useCallback(async () => {
     if (isSigningIn) return;
+    const hasCookieConsent = hasAcceptedCookieConsent();
+    if (!hasCookieConsent) {
+      window.dispatchEvent(new CustomEvent("hushh:cookie-consent:open"));
+      setOAuthError("Please accept cookies to personalize your sign-in experience.");
+      setOAuthFallbackUrl(null);
+      return;
+    }
     setIsSigningIn(true);
     setOAuthError(null);
     setOAuthFallbackUrl(null);

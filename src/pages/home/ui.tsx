@@ -14,6 +14,7 @@
  * Logic stays in logic.ts — zero changes there.
  */
 import { useHomeLogic } from "./logic";
+import { useState } from "react";
 import HushhTechHeader from "../../components/hushh-tech-header/HushhTechHeader";
 import HushhTechFooter, {
   HushhFooterTab,
@@ -27,6 +28,28 @@ const playfair = { fontFamily: "'Playfair Display', serif" };
 
 export default function HomePage() {
   const { session, primaryCTA, onNavigate } = useHomeLogic();
+  const [lens, setLens] = useState<"growth" | "balanced" | "defensive">("balanced");
+
+  const lensConfig = {
+    growth: {
+      label: "Growth",
+      note: "Prioritizes upside and higher-volatility opportunities.",
+      cta: "Explore high-growth setups",
+      path: "/discover-fund-a",
+    },
+    balanced: {
+      label: "Balanced",
+      note: "Blends growth potential with controlled risk.",
+      cta: "Review balanced strategy",
+      path: "/investor-guide",
+    },
+    defensive: {
+      label: "Defensive",
+      note: "Focuses on stability, downside protection, and consistency.",
+      cta: "Open risk-aware guidance",
+      path: "/community",
+    },
+  } as const;
 
   return (
     <div
@@ -37,10 +60,10 @@ export default function HomePage() {
       <HushhTechHeader />
 
       {/* ═══ Main Content — max-w-md centered like all other pages ═══ */}
-      <main className="flex-1 px-6 pb-32 flex flex-col gap-12 pt-4 max-w-md mx-auto w-full">
+      <main className="flex-1 px-6 lg:px-8 pb-32 lg:pb-20 flex flex-col gap-12 pt-4 lg:pt-8 max-w-md lg:max-w-6xl mx-auto w-full">
 
         {/* ── Hero ── */}
-        <section className="py-4">
+        <section className="py-4 lg:py-8 text-left">
           <div className="inline-block px-3 py-1 mb-5 border border-hushh-blue/20 rounded-full bg-hushh-blue/5">
             <span className="text-[10px] tracking-widest uppercase font-medium text-hushh-blue flex items-center gap-1">
               <span className="w-1.5 h-1.5 bg-hushh-blue rounded-full" />
@@ -58,10 +81,13 @@ export default function HomePage() {
             The world's first AI-powered Berkshire Hathaway. Merging rigorous
             data science with human wisdom.
           </p>
+          <div className="home-signature-accent mt-4">
+            Built to think long-term.
+          </div>
         </section>
 
         {/* ── Feature Cards (AI-Powered / Human-Led) ── */}
-        <section className="grid grid-cols-2 gap-4">
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-ios-gray-bg p-5 rounded-2xl border border-gray-200/60 flex flex-col justify-between min-h-[180px] hover:border-hushh-blue/30 transition-colors">
             <span className="material-symbols-outlined thin-icon text-3xl mb-4 text-hushh-blue">
               neurology
@@ -96,6 +122,52 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ── Personalized Investment Lens (useful + aesthetic) ── */}
+        <section className="bg-ios-gray-bg border border-gray-200/70 rounded-2xl p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-medium">Personalized Utility</p>
+              <h3 className="text-xl font-medium font-serif tracking-tight text-black" style={playfair}>
+                My Investment Lens
+              </h3>
+            </div>
+            <span className="text-[11px] font-medium text-hushh-blue bg-hushh-blue/10 px-2.5 py-1 rounded-full">
+              Curated by You
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-4">
+            {(["growth", "balanced", "defensive"] as const).map((option) => {
+              const active = lens === option;
+              return (
+                <button
+                  key={option}
+                  onClick={() => setLens(option)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-hushh-blue text-white"
+                      : "bg-white text-gray-600 border border-gray-200 hover:border-hushh-blue/40"
+                  }`}
+                >
+                  {lensConfig[option].label}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="text-sm text-gray-600 leading-relaxed mb-4">
+            {lensConfig[lens].note}
+          </p>
+
+          <button
+            onClick={() => onNavigate(lensConfig[lens].path)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-black text-white px-4 py-2.5 text-sm font-semibold hover:bg-gray-900 transition-colors"
+          >
+            {lensConfig[lens].cta}
+            <span className="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </section>
+
         {/* ── Primary CTAs ── */}
         <section className="flex flex-col gap-3">
           <HushhTechCta
@@ -115,7 +187,7 @@ export default function HomePage() {
         </section>
 
         {/* ── Trust strip ── */}
-        <section className="border-t border-b border-gray-100 py-5 flex justify-center items-center gap-6">
+        <section className="border-t border-b border-gray-100 py-5 flex justify-center lg:justify-between items-center gap-6">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined thin-icon text-lg text-ios-green">
               verified_user
@@ -144,7 +216,7 @@ export default function HomePage() {
           >
             The Hushh Advantage
           </h2>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
             {[
               { icon: "analytics", color: "text-hushh-blue", bg: "bg-hushh-blue/10", title: "Data Driven", desc: "Decisions based on facts, not emotions." },
               { icon: "savings", color: "text-ios-green", bg: "bg-ios-green/10", title: "Low Fees", desc: "More of your returns stay in your pocket." },

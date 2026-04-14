@@ -6,6 +6,7 @@ import { ChakraProvider } from "@chakra-ui/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HelmetProvider } from "react-helmet-async";
 
 import theme from "../src/theme";
 
@@ -81,15 +82,19 @@ describe("PublicInvestorProfilePage", () => {
           ChakraProvider,
           { theme },
           React.createElement(
-            MemoryRouter,
-            { initialEntries: [`/investor/${slug}`] },
+            HelmetProvider,
+            null,
             React.createElement(
-              Routes,
-              null,
-              React.createElement(Route, {
-                path: "/investor/:slug",
-                element: React.createElement(PublicInvestorProfilePage),
-              })
+              MemoryRouter,
+              { initialEntries: [`/investor/${slug}`] },
+              React.createElement(
+                Routes,
+                null,
+                React.createElement(Route, {
+                  path: "/investor/:slug",
+                  element: React.createElement(PublicInvestorProfilePage),
+                })
+              )
             )
           )
         )

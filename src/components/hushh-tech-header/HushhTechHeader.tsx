@@ -10,6 +10,7 @@ import React, { useState } from "react";
 import hushhLogo from "../images/Hushhogo.png";
 import HushhTechNavDrawer from "../hushh-tech-nav-drawer/HushhTechNavDrawer";
 import { useStockQuotes, StockQuote } from "../../hooks/useStockQuotes";
+import ThemeModeSelector from "../ThemeModeSelector";
 
 /* ── Chip-based ticker component — matches Navbar design ── */
 const TickerChip = ({ quote, isLoading }: { quote: StockQuote; isLoading?: boolean }) => (
@@ -58,6 +59,7 @@ const HushhTechHeader: React.FC<HushhTechHeaderProps> = ({
   className = "",
 }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   // Fetch real-time stock quotes (refreshes every 2 minutes)
   const { quotes, loading: quotesLoading, lastUpdated } = useStockQuotes(120000);
@@ -66,40 +68,67 @@ const HushhTechHeader: React.FC<HushhTechHeaderProps> = ({
     <>
       {/* Fixed header — always pinned to top */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 bg-white shadow-sm ${className}`}
+        className={`fixed top-0 left-0 right-0 z-50 bg-transparent ${className}`}
       >
         {/* ── Top bar: Logo + Hamburger ── */}
-        <div className="px-6 py-4 flex justify-between items-center">
+        <div
+          className="mx-auto mt-3 max-w-6xl px-6 py-3 flex justify-between items-center rounded-2xl border shadow-sm backdrop-blur-md transition-colors"
+          style={{
+            backgroundColor: "var(--app-surface)",
+            borderColor: "var(--app-border)",
+          }}
+        >
           {/* Logo + Brand */}
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
-              <img
-                src={hushhLogo}
-                alt="Hushh Logo"
-                className="w-11 h-11 object-contain"
-              />
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border"
+              style={{ borderColor: "var(--app-border)", backgroundColor: "var(--app-bg)" }}
+            >
+              {!logoFailed ? (
+                <img
+                  src={hushhLogo}
+                  alt="Hushh Logo"
+                  className="w-11 h-11 object-contain"
+                  onError={() => setLogoFailed(true)}
+                />
+              ) : (
+                <span className="text-base font-bold" style={{ color: "var(--app-accent)" }}>
+                  H
+                </span>
+              )}
             </div>
             <div className="flex flex-col">
-              <span className="text-[18px] font-bold tracking-tight text-gray-900">
+              <span className="text-[18px] font-bold tracking-tight" style={{ color: "var(--app-text)" }}>
                 hushh
               </span>
-              <span className="text-[11px] font-medium tracking-[0.08em] text-gray-400 uppercase">
+              <span className="text-[11px] font-medium tracking-[0.08em] uppercase" style={{ color: "var(--app-text-soft)" }}>
                 Technologies
               </span>
             </div>
           </div>
 
-          {/* Hamburger menu button */}
-          <button
-            onClick={() => setIsDrawerOpen(true)}
-            className="w-10 h-10 rounded-full bg-black flex items-center justify-center hover:bg-black/80 transition-colors"
-            aria-label="Open menu"
-            tabIndex={0}
-          >
-            <span className="material-symbols-outlined text-white !text-[1.2rem]">
-              menu
-            </span>
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://kai.hushh.ai"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden sm:inline-flex h-9 items-center rounded-full bg-black px-3 text-xs font-semibold text-white hover:bg-black/85 transition-colors"
+              aria-label="Open Kai on kai.hushh.ai"
+            >
+              Open Kai
+            </a>
+            <ThemeModeSelector compact />
+            {/* Hamburger menu button */}
+            <button
+              onClick={() => setIsDrawerOpen(true)}
+              className="w-10 h-10 rounded-full bg-black flex items-center justify-center hover:bg-black/80 transition-colors"
+              aria-label="Open menu"
+              tabIndex={0}
+            >
+              <span className="material-symbols-outlined text-white !text-[1.2rem]">
+                menu
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* ── Stock Ticker Strip — below header nav ── */}

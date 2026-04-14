@@ -8,7 +8,7 @@
  *     onTabChange={(tab) => navigate(tab)}
  *   />
  */
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuthSession } from "../../auth/AuthSessionProvider";
 import {
@@ -77,6 +77,10 @@ const HushhTechFooter: React.FC<HushhTechFooterProps> = ({
   const location = useLocation();
   const { status } = useAuthSession();
   const isAuthenticated = status === "authenticated";
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
+  const isVisibleRef = useRef(true);
+  const tickingRef = useRef(false);
 
   const tabs: FooterTabConfig[] = [
     { ...STATIC_TABS[0], path: "/" },
@@ -97,6 +101,71 @@ const HushhTechFooter: React.FC<HushhTechFooterProps> = ({
     (!isAuthenticated && isGuestAuthRoute(location.pathname)
       ? HushhFooterTab.PROFILE
       : undefined);
+
+  useEffect(() => {
+    const readScrollY = () =>
+      window.scrollY ||
+      document.documentElement.scrollTop ||
+      document.body.scrollTop ||
+      0;
+
+    const updateVisibility = (delta: number, currentY: number, source: "scroll" | "wheel") => {
+      const threshold = 8;
+      // Keep visible near top only for true scroll-position updates.
+      // On Windows, wheel events can happen while an inner container scrolls
+      // and window scrollY stays at 0.
+      if (source === "scroll" && currentY <= 32) {
+        if (!isVisibleRef.current) {
+          isVisibleRef.current = true;
+          setIsVisible(true);
+        }
+        return;
+      }
+
+      if (delta > threshold && isVisibleRef.current) {
+        isVisibleRef.current = false;
+        setIsVisible(false);
+      } else if (delta < -threshold && !isVisibleRef.current) {
+        isVisibleRef.current = true;
+        setIsVisible(true);
+      }
+    };
+
+    const evaluateScroll = () => {
+      const currentY = readScrollY();
+      const delta = currentY - lastScrollYRef.current;
+      updateVisibility(delta, currentY, "scroll");
+      lastScrollYRef.current = currentY;
+      tickingRef.current = false;
+    };
+
+    const handleScroll = () => {
+      if (tickingRef.current) return;
+      tickingRef.current = true;
+      window.requestAnimationFrame(evaluateScroll);
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      const currentY = readScrollY();
+      updateVisibility(event.deltaY, currentY, "wheel");
+      lastScrollYRef.current = currentY;
+    };
+
+    lastScrollYRef.current = readScrollY();
+    isVisibleRef.current = true;
+    setIsVisible(true);
+    tickingRef.current = false;
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("wheel", handleWheel, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("wheel", handleWheel);
+    };
+  }, [location.pathname]);
 
   /** Handle tab click — use parent callback if provided, else navigate */
   const handleTabClick = (tab: FooterTabConfig) => {
@@ -148,7 +217,9 @@ const HushhTechFooter: React.FC<HushhTechFooterProps> = ({
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pt-4 pointer-events-none ${className}`}
+      className={`fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pt-4 pointer-events-none transition-transform duration-200 ease-out ${
+        isVisible ? "translate-y-0" : "translate-y-[115%]"
+      } ${className}`}
     >
       <div className="relative max-w-md mx-auto pointer-events-auto">
         <div className="h-[72px] bg-[#050505] rounded-[2rem] flex items-center px-5 relative shadow-2xl">

@@ -41,44 +41,54 @@ const HushhTechBackHeader: React.FC<HushhTechBackHeaderProps> = ({
   return (
     <>
       <header
-        className={`px-6 py-6 flex justify-between items-center sticky top-0 bg-white/95 backdrop-blur-md z-40 max-w-5xl mx-auto w-full ${className}`}
+        className={`sticky top-0 z-40 px-4 pt-3 ${className}`}
       >
-        {/* Back button */}
-        <button
-          onClick={onBackClick}
-          className="w-10 h-10 border border-black flex items-center justify-center hover:bg-gray-50 transition-colors"
-          aria-label="Go back"
-          tabIndex={0}
+        <div
+          className="max-w-5xl mx-auto w-full px-4 py-3 flex justify-between items-center rounded-2xl border shadow-sm backdrop-blur-md transition-colors"
+          style={{
+            backgroundColor: "var(--app-surface)",
+            borderColor: "var(--app-border)",
+          }}
         >
-          <span className="material-symbols-outlined text-gray-900 text-[20px] font-light">
-            west
-          </span>
-        </button>
-
-        {/* Right action button */}
-        {showRightButton && rightType === "hamburger" && (
+          {/* Back button */}
           <button
-            onClick={() => setIsDrawerOpen(true)}
-            className="w-10 h-10 rounded-full bg-black flex items-center justify-center hover:bg-black/80 transition-colors"
-            aria-label="Open menu"
+            onClick={onBackClick}
+            className="w-10 h-10 border flex items-center justify-center hover:opacity-85 transition-colors"
+            style={{ borderColor: "var(--app-border)", backgroundColor: "var(--app-bg)" }}
+            aria-label="Go back"
             tabIndex={0}
           >
-            <span className="material-symbols-outlined text-white !text-[1.2rem]">
-              menu
+            <span className="material-symbols-outlined text-[20px] font-light" style={{ color: "var(--app-text)" }}>
+              west
             </span>
           </button>
-        )}
 
-        {showRightButton && rightType === "label" && (
-          <button
-            onClick={onRightClick ?? (rightLabel?.toLowerCase() === "faqs" ? () => setIsFaqOpen(true) : undefined)}
-            className="h-10 px-5 border border-black text-[11px] font-bold tracking-widest uppercase text-gray-900 hover:bg-black hover:text-white transition-colors flex items-center justify-center"
-            aria-label={rightLabel}
-            tabIndex={0}
-          >
-            {rightLabel}
-          </button>
-        )}
+          {/* Right action button */}
+          {showRightButton && rightType === "hamburger" && (
+            <button
+              onClick={() => setIsDrawerOpen(true)}
+              className="w-10 h-10 rounded-full bg-black flex items-center justify-center hover:bg-black/80 transition-colors"
+              aria-label="Open menu"
+              tabIndex={0}
+            >
+              <span className="material-symbols-outlined text-white !text-[1.2rem]">
+                menu
+              </span>
+            </button>
+          )}
+
+          {showRightButton && rightType === "label" && (
+            <button
+              onClick={onRightClick ?? (rightLabel?.toLowerCase() === "faqs" ? () => setIsFaqOpen(true) : undefined)}
+              className="h-10 px-5 border text-[11px] font-bold tracking-widest uppercase hover:bg-black hover:text-white transition-colors flex items-center justify-center"
+              style={{ borderColor: "var(--app-border)", color: "var(--app-text)" }}
+              aria-label={rightLabel}
+              tabIndex={0}
+            >
+              {rightLabel}
+            </button>
+          )}
+        </div>
       </header>
 
       {/* Nav Drawer — only rendered when hamburger type */}

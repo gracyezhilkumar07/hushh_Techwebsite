@@ -54,6 +54,11 @@ const HushhUserProfilePage: React.FC = () => {
   } = useHushhUserProfileLogic();
 
   const firstName = form.name?.split(" ")[0] || "Investor";
+  const openCookiePreferences = () => {
+    window.localStorage.removeItem("cookie-consent");
+    window.localStorage.removeItem("cookie-consent-version");
+    window.dispatchEvent(new CustomEvent("hushh:cookie-consent:open"));
+  };
 
   return (
     <div className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white">
@@ -441,6 +446,14 @@ const HushhUserProfilePage: React.FC = () => {
 
         {/* ── Bottom CTA ── */}
         <section className="pb-12">
+          <button
+            type="button"
+            onClick={openCookiePreferences}
+            className="w-full mb-3 border border-gray-200 rounded-2xl py-3 px-4 flex items-center justify-center gap-2 hover:border-hushh-blue/30 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[1rem] text-gray-500">cookie</span>
+            <span className="text-xs font-medium text-gray-700">Manage Cookie Preferences</span>
+          </button>
           <HushhTechCta variant={HushhTechCtaVariant.WHITE} onClick={() => navigate("/")}>
             Go to Home
           </HushhTechCta>

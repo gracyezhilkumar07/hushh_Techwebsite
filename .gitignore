@@ -33,3 +33,6 @@ vertex-ai-key.json
 private_keys/
 .pre-commit-cache/
 .gitleaks-report.json
+
+*storybook.log
+storybook-static

@@ -9,6 +9,7 @@ import DeleteAccountModal from "./DeleteAccountModal";
 import { useStockQuotes, StockQuote, STOCK_LOGOS } from "../hooks/useStockQuotes";
 import config from "../resources/config/config";
 import { useAuthSession } from "../auth/AuthSessionProvider";
+import ThemeModeSelector from "./ThemeModeSelector";
 
 const WELCOME_TOAST_PENDING_KEY = "showWelcomeToast";
 const WELCOME_TOAST_USER_KEY = "showWelcomeToastUserId";
@@ -252,8 +253,20 @@ export default function Navbar() {
 
           {/* Right: Utilities */}
           <div className="flex items-center gap-3">
+            {/* Dark Mode Toggle */}
+            <ThemeModeSelector compact />
+
             {/* Language Selector */}
             <LanguageSwitcher variant="light" />
+
+            <a
+              href="https://kai.hushh.ai"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center justify-center rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              Kai Live
+            </a>
 
             {/* Desktop Utility Actions */}
             {isDesktop && (
