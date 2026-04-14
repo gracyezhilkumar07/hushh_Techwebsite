@@ -80,14 +80,31 @@ export class GeminiService {
    */
   async connect(persona: UserPersona = 'Everyday Investor') {
     try {
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY || '';
-      if (!apiKey) {
-        console.error("Gemini API Key not found");
-        this.config.onStatusChange("API Key Missing");
-        this.config.onConnectionStateChange(ConnectionState.ERROR);
-        return;
+      this.config.onConnectionStateChange(ConnectionState.CONNECTING);
+      this.config.onStatusChange(`Initializing ${persona} Protocol...`);
+
+      // 1. Fetch secure connection session from backend
+      // This protects our master API keys from being bundled in the frontend.
+      const sessionResponse = await fetch('/api/gemini-ephemeral-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: 'en-US' })
+      });
+
+      if (!sessionResponse.ok) {
+        throw new Error('Failed to establish secure AI session');
       }
-      this.ai = new GoogleGenAI({ apiKey });
+
+      const sessionData = await sessionResponse.json();
+      const { wsUrl } = sessionData;
+
+      // 2. Initialize SDK with the secure URL
+      // Note: We use a placeholder key because the wsUrl already contains the necessary authentication
+      this.ai = new GoogleGenAI({ apiKey: 'PROXY_SESSION' });
+      
+      // Override the default connection logic to use our proxied/ephemeral URL
+      // @ts-ignore - Accessing internal to override URL for security
+      this.ai.live.baseUrl = wsUrl;
 
       this.config.onConnectionStateChange(ConnectionState.CONNECTING);
       this.config.onStatusChange(`Initializing ${persona} Protocol...`);

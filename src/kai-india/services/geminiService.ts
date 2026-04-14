@@ -23,53 +23,14 @@ const isValidMarketItem = (item: MarketItem): boolean => {
   return true;
 };
 
-let aiClient: GoogleGenAI | null = null;
+import { generateText } from '@/services/geminiService';
 
-const getAiClient = (): GoogleGenAI => {
-  if (aiClient) {
-    return aiClient;
-  }
-
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    throw new Error("Kai India is unavailable because VITE_GEMINI_API_KEY is not configured.");
-  }
-
-  aiClient = new GoogleGenAI({ apiKey });
-  return aiClient;
-};
-
-// Retry wrapper for API calls with exponential backoff
-const generateWithRetry = async (model: string, prompt: string, tools?: any[]) => {
-  let retries = 3;
-  let delay = 2000;
-  const ai = getAiClient();
-
-  while (true) {
-    try {
-      return await ai.models.generateContent({
-        model,
-        contents: prompt,
-        config: tools ? { tools } : undefined
-      });
-    } catch (error: any) {
-      const isQuotaError = error?.status === 429 || 
-                           error?.code === 429 || 
-                           error?.message?.includes('429') || 
-                           error?.message?.includes('quota') ||
-                           error?.message?.includes('RESOURCE_EXHAUSTED');
-
-      if (isQuotaError && retries > 0) {
-        console.warn(`Quota limit hit (429). Retrying in ${delay}ms... (${retries} attempts left)`);
-        await new Promise(resolve => setTimeout(resolve, delay));
-        retries--;
-        delay *= 2;
-        continue;
-      }
-      
-      throw error;
-    }
-  }
+/**
+ * Gemini API Proxy caller for Kai India
+ * Redirects all requests to the secure server-side proxy to protect API keys.
+ */
+const generateWithRetry = async (model: string, prompt: string) => {
+   return await generateText(prompt, model);
 };
 
 export const fetchMarketOverview = async (): Promise<MarketData> => {

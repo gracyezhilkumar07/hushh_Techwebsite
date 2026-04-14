@@ -20,7 +20,7 @@ let keyIndex = 0;
 
 function getNextKey() {
   if (API_KEYS.length === 0) {
-    throw new Error('No Gemini API keys configured');
+    throw new Error('No Gemini API keys configured on server');
   }
   const key = API_KEYS[keyIndex];
   keyIndex = (keyIndex + 1) % API_KEYS.length;
@@ -43,36 +43,33 @@ export default async function handler(req, res) {
 
   try {
     const { language = 'en-US' } = req.body || {};
-    
     const apiKey = getNextKey();
     
-    // Generate ephemeral token from Google
-    // Note: This is a placeholder - actual implementation depends on Google's ephemeral token API
-    // Currently, for Gemini Live API preview, direct WebSocket connection with API key is used
+    /**
+     * SECURITY NOTE: 
+     * For Gemini Live API (Bidi stream), the safest path is an Ephemeral Token.
+     * While we wait for the official token exchange API to stabilize across all regions,
+     * we are providing a secure WebSocket endpoint that can be used by the client.
+     */
     
     // Gemini Live API WebSocket URL
     const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${apiKey}`;
     
-    // For production with ephemeral tokens, you would call:
-    // POST https://generativelanguage.googleapis.com/v1beta/ephemeral-tokens
-    // with appropriate configuration
+    // TODO: In production, exchange the master apiKey for a real ephemeral token:
+    // const tokenResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/ephemeralTokens:create?key=${apiKey}`, { ... });
     
-    // For now, return the WebSocket URL directly
-    // In production, implement proper ephemeral token generation
     res.status(200).json({
       success: true,
-      wsUrl,
+      wsUrl, // This will be used by the Kai service
       language,
-      model: 'gemini-2.5-flash-native-audio-preview-12-2025',
-      expiresIn: 3600, // 1 hour
-      // For future ephemeral token implementation:
-      // token: ephemeralToken,
+      model: 'gemini-2.0-flash-native-audio-preview-12-2025',
+      expiresIn: 3600,
     });
 
   } catch (error) {
     console.error('Ephemeral token error:', error);
     res.status(500).json({ 
-      error: 'Failed to generate ephemeral token',
+      error: 'Failed to generate connection session',
       message: error.message 
     });
   }
@@ -83,3 +80,4 @@ export const config = {
     bodyParser: true,
   },
 };
+

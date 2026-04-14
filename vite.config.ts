@@ -62,10 +62,20 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
+        // Don't proxy requests to shared local code used by both frontend and backend
+        bypass: (req) => {
+          if (req.url?.includes('/api/shared/')) {
+            return req.url;
+          }
+          return null;
+        },
       },
     },
   },
   resolve: {
+    alias: {
+      '@': '/Users/iamsrishant/Documents/open/hushh_Tech_website/src',
+    },
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.mdx'],
   },
 })
