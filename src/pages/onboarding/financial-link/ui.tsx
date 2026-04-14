@@ -62,7 +62,7 @@ export default function OnboardingFinancialLink() {
       />
 
       {/* Main Content */}
-      <main className="px-6 mt-8 flex-grow max-w-md mx-auto w-full pb-48">
+      <main className="px-6 mt-8 flex-grow max-w-md md:max-w-2xl lg:max-w-3xl mx-auto w-full pb-48">
         {/* Title Section */}
         <section className="space-y-6 mb-12">
           <h2

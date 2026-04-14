@@ -85,6 +85,7 @@ body {
 .gradient {
   background: linear-gradient(to right, #7a7a7e, #ffffff);
   -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
 }
 
@@ -96,12 +97,14 @@ body {
 .color-gradient {
   background: linear-gradient(to right, #e54d60, #a342ff);
   -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
 }
 
 .hushh-gradient {
   background: linear-gradient(265.3deg, #e54d60 8.81%, #a342ff 94.26%);
   -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
   border-color: linear-gradient(265.3deg, #e54d60 8.81%, #a342ff 94.26%);
 }
@@ -364,7 +367,7 @@ body.onboarding-page-scroll {
 .onboarding-shell {
   --onboarding-primary: #2b8cee;
   --onboarding-primary-deep: #2070c0;
-  --onboarding-shell-max-width: 500px;
+  --onboarding-shell-max-width: 550px;
   --onboarding-top-space: 7rem;
   --onboarding-footer-space: calc(10rem + env(safe-area-inset-bottom, 0px));
   --onboarding-border-color: rgba(15, 23, 42, 0.08);

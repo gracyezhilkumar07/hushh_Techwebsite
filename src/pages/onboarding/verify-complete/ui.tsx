@@ -44,7 +44,7 @@ function VerifyCompletePage() {
     <div className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white">
       <HushhTechBackHeader onBackClick={handleContinue} rightLabel="FAQs" />
 
-      <main className="px-6 flex-grow max-w-md mx-auto w-full flex flex-col items-center justify-center text-center pb-16">
+      <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-3xl mx-auto w-full flex flex-col items-center justify-center text-center pb-16">
         {/* Status icon */}
         <div className={`w-20 h-20 rounded-full ${cfg.bg} ${cfg.border} flex items-center justify-center mb-6 ${result === 'loading' ? 'animate-spin' : ''}`}>
           <span

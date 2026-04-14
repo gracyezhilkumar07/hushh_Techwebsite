@@ -52,7 +52,7 @@ function MeetCeoPage() {
     <div className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white">
       <HushhTechBackHeader onBackClick={handleBack} rightLabel="FAQs" />
 
-      <main className="px-6 flex-grow max-w-md mx-auto w-full pb-48">
+      <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-3xl mx-auto w-full pb-48">
         {/* Title */}
         <section className="py-8">
           <h3 className="text-[10px] tracking-[0.2em] text-gray-400 uppercase mb-4 font-medium">Verification</h3>

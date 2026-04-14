@@ -1,14 +1,15 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FiMenu, FiX, FiChevronDown, FiUser, FiTrash2, FiChevronDown as FiArrowDown } from "react-icons/fi";
+import { FiMenu, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Image, useToast, useBreakpointValue, useDisclosure } from "@chakra-ui/react";
 import hushhLogo from "../components/images/Hushhogo.png";
 import LanguageSwitcher from "./LanguageSwitcher";
 import DeleteAccountModal from "./DeleteAccountModal";
-import { useStockQuotes, StockQuote, STOCK_LOGOS } from "../hooks/useStockQuotes";
+import { useStockQuotes, StockQuote } from "../hooks/useStockQuotes";
 import config from "../resources/config/config";
 import { useAuthSession } from "../auth/AuthSessionProvider";
+import { APP_ROUTES } from "../routes/config";
 
 const WELCOME_TOAST_PENDING_KEY = "showWelcomeToast";
 const WELCOME_TOAST_USER_KEY = "showWelcomeToastUserId";
@@ -46,31 +47,26 @@ const TickerChip = ({ quote, isLoading }: { quote: StockQuote; isLoading?: boole
 };
 
 export default function Navbar() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [toastShown, setToastShown] = useState(false);
   const previousUserIdRef = useRef<string | null>(null);
-  const [careerDropdownOpen, setCareerDropdownOpen] = useState(false);
-  const [mobileCareerDropdownOpen, setMobileCareerDropdownOpen] = useState(false);
-  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const { isOpen: isDeleteModalOpen, onOpen: onDeleteModalOpen, onClose: onDeleteModalClose } = useDisclosure();
   const navigate = useNavigate();
   const location = useLocation();
   const drawerRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const careerDropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
-  const [showScrollIndicator, setShowScrollIndicator] = useState(true);
   const [hushhCoins, setHushhCoins] = useState<number | null>(null);
   const toast = useToast();
   const isMobile = useBreakpointValue({ base: true, lg: false });
   const isDesktop = isMobile === false;
   const { session, user, status, signOut } = useAuthSession();
 
-  // Hide ticker strip on onboarding & profile pages to keep UX clean
-  const isOnboarding = location.pathname.startsWith('/onboarding');
-  const isProfilePage = location.pathname.startsWith('/hushh-user-profile');
-  const hideTicker = isOnboarding || isProfilePage;
+  // Hide ticker strip based on route config
+  const currentRoute = APP_ROUTES.find(r => r.path === location.pathname) || 
+                       APP_ROUTES.find(r => r.path.endsWith('/*') && location.pathname.startsWith(r.path.slice(0, -2)));
+  const hideTicker = currentRoute?.showTicker === false;
 
   // Fetch real-time stock quotes (refreshes every 2 minutes for 27 stocks)
   const { quotes, loading: quotesLoading, lastUpdated } = useStockQuotes(120000);
@@ -162,10 +158,10 @@ export default function Navbar() {
   const isActive = (path: string) => location.pathname === path;
 
   useEffect(() => {
-    // Handle click outside to close profile dropdown
+    // Handle click outside to close potential dropdowns
     const handleClickOutside = (event: MouseEvent) => {
       if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target as Node)) {
-        setProfileDropdownOpen(false);
+        // Dropdown closing logic would go here if we kept it
       }
     };
 
@@ -175,9 +171,7 @@ export default function Navbar() {
     };
   }, []);
 
-  const toggleProfileDropdown = () => {
-    setProfileDropdownOpen((prev) => !prev);
-  };
+
 
   const handleAccountDeleted = () => {
     // Reset states immediately for proper UI update
@@ -191,19 +185,12 @@ export default function Navbar() {
     }, 100);
   };
 
-  // Handle scroll to check if user reached bottom of menu
-  const handleMenuScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLDivElement;
-    const isNearBottom = target.scrollHeight - target.scrollTop - target.clientHeight < 50;
-    setShowScrollIndicator(!isNearBottom);
-  }, []);
+
 
   // Check if menu needs scroll indicator when drawer opens
   useEffect(() => {
     if (isOpen && scrollContainerRef.current) {
-      const container = scrollContainerRef.current;
-      const needsScroll = container.scrollHeight > container.clientHeight;
-      setShowScrollIndicator(needsScroll);
+      // Any scroll-related checks for the open drawer would go here
     }
   }, [isOpen]);
 
