@@ -38,7 +38,7 @@ app.use((_req, res, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.plaid.com https://*.plaid.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.plaid.com https://*.plaid.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://www.recaptcha.net",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.plaid.com",
       "font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com data:",
       "img-src 'self' data: blob: https: http:",
@@ -52,9 +52,9 @@ app.use((_req, res, next) => {
   );
   res.setHeader(
     'Permissions-Policy',
-    'camera=*, microphone=(), geolocation=(self), encrypted-media=*, accelerometer=*'
+    'camera=(self), microphone=(), geolocation=(self), encrypted-media=*, accelerometer=*'
   );
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   res.setHeader('X-DNS-Prefetch-Control', 'on');
   next();
 });
