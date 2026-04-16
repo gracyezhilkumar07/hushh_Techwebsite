@@ -23,8 +23,9 @@ export default function SignupPage() {
   const {
     isLoading,
     isSigningIn,
-    oauthError,
-    oauthFallbackUrl,
+    authError,
+    authFallbackUrl,
+    authSuccessMessage,
     handleAppleSignIn,
     handleGoogleSignIn,
     email,
@@ -128,12 +129,18 @@ export default function SignupPage() {
           </HushhTechCta>
         </form>
 
-        {oauthError ? (
+        {authSuccessMessage && (
+          <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 mb-8 text-center">
+            <p className="font-medium">{authSuccessMessage}</p>
+          </div>
+        )}
+
+        {authError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 mb-8">
-            <p>{oauthError}</p>
-            {oauthFallbackUrl ? (
+            <p>{authError}</p>
+            {authFallbackUrl ? (
               <a
-                href={oauthFallbackUrl}
+                href={authFallbackUrl}
                 className="mt-2 inline-flex font-medium underline underline-offset-2"
               >
                 Continue on the supported sign-up host

@@ -22,8 +22,9 @@ import { normalizeLegacyOnboardingRedirectTarget } from "../../services/onboardi
 export interface SignupLogic {
   isLoading: boolean;
   isSigningIn: boolean;
-  oauthError: string | null;
-  oauthFallbackUrl: string | null;
+  authError: string | null;
+  authFallbackUrl: string | null;
+  authSuccessMessage: string | null;
   email: string;
   setEmail: (val: string) => void;
   password: string;
@@ -39,8 +40,9 @@ export interface SignupLogic {
 export const useSignupLogic = (): SignupLogic => {
   const navigate = useNavigate();
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const [oauthError, setOAuthError] = useState<string | null>(null);
-  const [oauthFallbackUrl, setOAuthFallbackUrl] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authFallbackUrl, setAuthFallbackUrl] = useState<string | null>(null);
+  const [authSuccessMessage, setAuthSuccessMessage] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -161,58 +163,64 @@ export const useSignupLogic = (): SignupLogic => {
       if (isSigningIn) return;
 
       if (!email || !password || !confirmPassword) {
-        setOAuthError("Please fill in all fields.");
-        return;
-      }
+          setAuthError("Please fill in all fields.");
+          setAuthFallbackUrl(null);
+          return;
+        }
 
       if (password !== confirmPassword) {
-        setOAuthError("Passwords do not match.");
-        return;
-      }
+          setAuthError("Passwords do not match.");
+          setAuthFallbackUrl(null);
+          return;
+        }
 
       setIsSigningIn(true);
-      setOAuthError(null);
-      setOAuthFallbackUrl(null);
+      setAuthError(null);
+      setAuthFallbackUrl(null);
 
       const supabase = config.supabaseClient;
       if (!supabase) {
-        setOAuthError("Authentication is not configured correctly.");
+        setAuthError("Authentication is not configured correctly.");
         setIsSigningIn(false);
         return;
       }
 
       try {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
-          },
-        });
+          const { error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: `${window.location.origin}/auth/callback`,
+            },
+          });
 
-        if (error) {
-          setOAuthError(error.message);
+          if (error) {
+            setAuthError(error.message);
+          } else {
+            // No error – assume email confirmation flow; show success hint
+            setAuthSuccessMessage("Check your inbox to confirm your email.");
+          }
+        } finally {
+          setIsSigningIn(false);
         }
-      } finally {
-        setIsSigningIn(false);
-      }
     },
     [email, password, confirmPassword, isSigningIn]
   );
 
   return {
-    isLoading: status === "booting" || shouldRedirectToSupportedHost,
-    isSigningIn,
-    oauthError,
-    oauthFallbackUrl,
-    handleAppleSignIn,
-    handleGoogleSignIn,
-    email,
-    setEmail,
-    password,
-    setPassword,
-    confirmPassword,
-    setConfirmPassword,
-    handleEmailSignup,
-  };
+      isLoading: status === "booting" || shouldRedirectToSupportedHost,
+      isSigningIn,
+      authError,
+      authFallbackUrl,
+      authSuccessMessage,
+      handleAppleSignIn,
+      handleGoogleSignIn,
+      email,
+      setEmail,
+      password,
+      setPassword,
+      confirmPassword,
+      setConfirmPassword,
+      handleEmailSignup,
+    };
 };
