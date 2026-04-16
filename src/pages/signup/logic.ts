@@ -200,6 +200,13 @@ export const useSignupLogic = (): SignupLogic => {
             // No error – assume email confirmation flow; show success hint
             setAuthSuccessMessage("Check your inbox to confirm your email.");
           }
+        } catch (error) {
+          console.error("Email signup failed:", error);
+          setAuthError(
+            error instanceof Error
+              ? error.message
+              : "Unable to sign up right now. Please try again."
+          );
         } finally {
           setIsSigningIn(false);
         }

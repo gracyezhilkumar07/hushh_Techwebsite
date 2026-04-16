@@ -244,6 +244,13 @@ export const useLoginLogic = (): LoginLogic => {
         if (error) {
           setAuthError(error.message);
         }
+      } catch (error) {
+        console.error("Email login failed:", error);
+        setAuthError(
+          error instanceof Error
+            ? error.message
+            : "Unable to sign in. Please try again."
+        );
       } finally {
         setIsSigningIn(false);
       }
