@@ -10,6 +10,7 @@
  */
 
 import express from 'express';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -27,6 +28,26 @@ const DIST_DIR = join(__dirname, 'dist');
 // Parse JSON & URL-encoded bodies
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Request logging middleware
+app.use((req, res, next) => {
+  const start = Date.now();
+
+  // unique request id
+  const requestId = crypto.randomUUID();
+  req.requestId = requestId;
+  res.setHeader('X-Request-Id', requestId);
+
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+
+    console.log(
+      `[REQUEST] id=${requestId} ${req.method} ${req.originalUrl} ${res.statusCode} - ${duration}ms`
+    );
+  });
+
+  next();
+});
 
 // Global security headers for Cloud Run. This file is the authoritative runtime config.
 app.use((_req, res, next) => {
@@ -60,6 +81,21 @@ app.use((_req, res, next) => {
 });
 
 // ---------------------------------------------------------------------------
+// Error helper
+// ---------------------------------------------------------------------------
+const sendError = (res, err) => {
+  const status = err?.statusCode || err?.status || 500;
+
+  res.status(status).json({
+    success: false,
+    error: {
+      message: err?.message || 'Internal server error',
+      type: err?.name || 'ServerError',
+    },
+  });
+};
+
+// ---------------------------------------------------------------------------
 // API Routes — adapt Vercel handler(req, res) → Express route
 // ---------------------------------------------------------------------------
 
@@ -69,9 +105,13 @@ const wrapHandler = (handlerModule) => async (req, res) => {
     const handler = handlerModule.default || handlerModule;
     await handler(req, res);
   } catch (err) {
-    console.error('API route error:', err);
+    console.error(`[API ERROR] id=${req.requestId} ${req.method} ${req.url}`, {
+      message: err.message,
+      stack: err.stack,
+    });
+
     if (!res.headersSent) {
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, err);
     }
   }
 };
@@ -89,6 +129,17 @@ app.all('/api/public-investor-profile', async (req, res) => wrapHandler(await lo
 app.all('/api/send-email-notification', async (req, res) => wrapHandler(await loadApi('send-email-notification'))(req, res));
 app.all('/api/wallet-pass', async (req, res) => wrapHandler(await loadApi('wallet-pass'))(req, res));
 app.all('/api/google-wallet-pass', async (req, res) => wrapHandler(await loadApi('google-wallet-pass'))(req, res));
+
+// ---------------------------------------------------------------------------
+// Health check endpoint for GCP Cloud Run
+// ---------------------------------------------------------------------------
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+  });
+});
 
 // ---------------------------------------------------------------------------
 // .well-known routes (Apple App Site Association, etc.)
