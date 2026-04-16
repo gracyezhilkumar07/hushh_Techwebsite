@@ -201,7 +201,7 @@ export default function Footer() {
 
         {/* Copyright */}
         <p className="text-gray-400 text-sm font-normal mb-4">
-          © 2025 Hushh All Rights Reserved.
+          © {new Date().getFullYear()} Hushh All Rights Reserved.
         </p>
 
         {/* Disclaimer */}
