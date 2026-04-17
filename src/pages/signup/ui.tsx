@@ -23,18 +23,10 @@ export default function SignupPage() {
   const {
     isLoading,
     isSigningIn,
-    authError,
-    authFallbackUrl,
-    authSuccessMessage,
+    oauthError,
+    oauthFallbackUrl,
     handleAppleSignIn,
     handleGoogleSignIn,
-    email,
-    setEmail,
-    password,
-    setPassword,
-    confirmPassword,
-    setConfirmPassword,
-    handleEmailSignup,
   } = useSignupLogic();
 
   if (isLoading) {
@@ -79,119 +71,39 @@ export default function SignupPage() {
           </p>
         </section>
 
-        {/* ── Sign-up Form ── */}
-        <form onSubmit={handleEmailSignup} className="space-y-5 mb-8">
-          <div className="space-y-1.5">
-            <label
-              htmlFor="signup-email"
-              className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest ml-1"
-            >
-              Email Address
-            </label>
-            <input
-              id="signup-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200/60 rounded-xl focus:bg-white focus:border-hushh-blue focus:ring-4 focus:ring-hushh-blue/5 outline-none transition-all text-[15px] placeholder:text-gray-300"
-              placeholder="name@email.com"
-              autoComplete="email"
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label
-              htmlFor="signup-password"
-              className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest ml-1"
-            >
-              Password
-            </label>
-            <input
-              id="signup-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200/60 rounded-xl focus:bg-white focus:border-hushh-blue focus:ring-4 focus:ring-hushh-blue/5 outline-none transition-all text-[15px] placeholder:text-gray-300"
-              placeholder="••••••••"
-              autoComplete="new-password"
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label
-              htmlFor="signup-confirm-password"
-              className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest ml-1"
-            >
-              Confirm Password
-            </label>
-            <input
-              id="signup-confirm-password"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200/60 rounded-xl focus:bg-white focus:border-hushh-blue focus:ring-4 focus:ring-hushh-blue/5 outline-none transition-all text-[15px] placeholder:text-gray-300"
-              placeholder="••••••••"
-              autoComplete="new-password"
-              required
-            />
-          </div>
+        {/* ── Sign-up Buttons ── */}
+        <section className="space-y-3 mb-10">
           <HushhTechCta
             variant={HushhTechCtaVariant.BLACK}
-            type="submit"
-            disabled={isSigningIn}
-          >
-            {isSigningIn ? "Creating Account..." : "Create Account"}
-          </HushhTechCta>
-        </form>
-
-        {authSuccessMessage && (
-          <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 mb-8 text-center">
-            <p className="font-medium">{authSuccessMessage}</p>
-          </div>
-        )}
-
-        {authError ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 mb-8">
-            <p>{authError}</p>
-            {authFallbackUrl ? (
-              <a
-                href={authFallbackUrl}
-                className="mt-2 inline-flex font-medium underline underline-offset-2"
-              >
-                Continue on the supported sign-up host
-              </a>
-            ) : null}
-          </div>
-        ) : null}
-
-        {/* ── Divider ── */}
-        <div className="flex items-center gap-4 mb-8">
-          <div className="h-[1px] flex-1 bg-gray-100" />
-          <span className="text-[11px] font-semibold text-gray-300 uppercase tracking-[0.2em]">
-            Or Continue With
-          </span>
-          <div className="h-[1px] flex-1 bg-gray-100" />
-        </div>
-
-        {/* ── OAuth Buttons ── */}
-        <section className="flex flex-col gap-3 mb-10">
-          <button
             onClick={handleAppleSignIn}
             disabled={isSigningIn}
-            className="flex items-center justify-center gap-3 w-full py-3.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50"
           >
-            <FaApple className="text-[1.2rem]" />
-            <span className="text-sm font-semibold">Continue with Apple</span>
-          </button>
+            <FaApple className="text-lg" />
+            <span>Continue with Apple</span>
+          </HushhTechCta>
 
-          <button
+          <HushhTechCta
+            variant={HushhTechCtaVariant.WHITE}
             onClick={handleGoogleSignIn}
             disabled={isSigningIn}
-            className="flex items-center justify-center gap-3 w-full py-3.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50"
           >
-            <FcGoogle className="text-[1.1rem]" />
-            <span className="text-sm font-semibold">Continue with Google</span>
-          </button>
+            <FcGoogle className="text-lg" />
+            <span>Continue with Google</span>
+          </HushhTechCta>
+
+          {oauthError ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <p>{oauthError}</p>
+              {oauthFallbackUrl ? (
+                <a
+                  href={oauthFallbackUrl}
+                  className="mt-2 inline-flex font-medium underline underline-offset-2"
+                >
+                  Continue on the supported sign-up host
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </section>
 
         {/* ── Login link ── */}

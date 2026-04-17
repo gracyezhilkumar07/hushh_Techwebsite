@@ -24,15 +24,10 @@ export interface LoginLogic {
   isLoading: boolean;
   isSigningIn: boolean;
   bootTimedOut: boolean;
-  authError: string | null;
-  authFallbackUrl: string | null;
-  email: string;
-  setEmail: (val: string) => void;
-  password: string;
-  setPassword: (val: string) => void;
+  oauthError: string | null;
+  oauthFallbackUrl: string | null;
   handleAppleSignIn: () => Promise<void>;
   handleGoogleSignIn: () => Promise<void>;
-  handleEmailLogin: (e: React.FormEvent) => Promise<void>;
 }
 
 /* ─── Constants ─── */
@@ -45,10 +40,8 @@ export const useLoginLogic = (): LoginLogic => {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [bootTimedOut, setBootTimedOut] = useState(false);
   const [maxLoadingTimedOut, setMaxLoadingTimedOut] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [authFallbackUrl, setAuthFallbackUrl] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [oauthError, setOAuthError] = useState<string | null>(null);
+  const [oauthFallbackUrl, setOAuthFallbackUrl] = useState<string | null>(null);
   const { status, startOAuth } = useAuthSession();
   const hasLoggedRedirectRef = useRef(false);
 
@@ -183,8 +176,8 @@ export const useLoginLogic = (): LoginLogic => {
         return;
       }
 
-      setAuthError(result.message);
-      setAuthFallbackUrl(result.redirectTo || null);
+      setOAuthError(result.message);
+      setOAuthFallbackUrl(result.redirectTo || null);
     },
     []
   );
@@ -193,8 +186,8 @@ export const useLoginLogic = (): LoginLogic => {
   const handleAppleSignIn = useCallback(async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
-    setAuthError(null);
-    setAuthFallbackUrl(null);
+    setOAuthError(null);
+    setOAuthFallbackUrl(null);
     const result = await startOAuth("apple");
     if (!result.ok) {
       handleOAuthFailure(result);
@@ -205,58 +198,13 @@ export const useLoginLogic = (): LoginLogic => {
   const handleGoogleSignIn = useCallback(async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
-    setAuthError(null);
-    setAuthFallbackUrl(null);
+    setOAuthError(null);
+    setOAuthFallbackUrl(null);
     const result = await startOAuth("google");
     if (!result.ok) {
       handleOAuthFailure(result);
     }
   }, [handleOAuthFailure, isSigningIn, startOAuth]);
-
-  const handleEmailLogin = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (isSigningIn) return;
-
-      if (!email || !password) {
-        setAuthError("Please enter both email and password.");
-        setAuthFallbackUrl(null);
-        return;
-      }
-
-      setIsSigningIn(true);
-      setAuthError(null);
-      setAuthFallbackUrl(null);
-
-      const supabase = config.supabaseClient;
-      if (!supabase) {
-        setAuthError("Authentication is not configured correctly.");
-        setIsSigningIn(false);
-        return;
-      }
-
-      try {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          setAuthError(error.message);
-        }
-      } catch (error) {
-        console.error("Email login failed:", error);
-        setAuthError(
-          error instanceof Error
-            ? error.message
-            : "Unable to sign in. Please try again."
-        );
-      } finally {
-        setIsSigningIn(false);
-      }
-    },
-    [email, password, isSigningIn]
-  );
 
   // Compute isLoading: allow boot timeout OR absolute max timeout to force-show buttons.
   // The maxLoadingTimedOut acts as an absolute safety net — no matter what, after 5s
@@ -269,14 +217,9 @@ export const useLoginLogic = (): LoginLogic => {
     isLoading,
     isSigningIn,
     bootTimedOut,
-    authError,
-    authFallbackUrl,
+    oauthError,
+    oauthFallbackUrl,
     handleAppleSignIn,
     handleGoogleSignIn,
-    email,
-    setEmail,
-    password,
-    setPassword,
-    handleEmailLogin,
   };
 };

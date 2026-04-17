@@ -22,30 +22,18 @@ import { normalizeLegacyOnboardingRedirectTarget } from "../../services/onboardi
 export interface SignupLogic {
   isLoading: boolean;
   isSigningIn: boolean;
-  authError: string | null;
-  authFallbackUrl: string | null;
-  authSuccessMessage: string | null;
-  email: string;
-  setEmail: (val: string) => void;
-  password: string;
-  setPassword: (val: string) => void;
-  confirmPassword: string;
-  setConfirmPassword: (val: string) => void;
+  oauthError: string | null;
+  oauthFallbackUrl: string | null;
   handleAppleSignIn: () => Promise<void>;
   handleGoogleSignIn: () => Promise<void>;
-  handleEmailSignup: (e: React.FormEvent) => Promise<void>;
 }
 
 /* ─── Main Hook ─── */
 export const useSignupLogic = (): SignupLogic => {
   const navigate = useNavigate();
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [authFallbackUrl, setAuthFallbackUrl] = useState<string | null>(null);
-  const [authSuccessMessage, setAuthSuccessMessage] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [oauthError, setOAuthError] = useState<string | null>(null);
+  const [oauthFallbackUrl, setOAuthFallbackUrl] = useState<string | null>(null);
   const { status, startOAuth } = useAuthSession();
 
   const hostResolution = useMemo(
@@ -157,77 +145,12 @@ export const useSignupLogic = (): SignupLogic => {
     }
   }, [handleOAuthFailure, isSigningIn, startOAuth]);
 
-  const handleEmailSignup = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (isSigningIn) return;
-
-      if (!email || !password || !confirmPassword) {
-          setAuthError("Please fill in all fields.");
-          setAuthFallbackUrl(null);
-          return;
-        }
-
-      if (password !== confirmPassword) {
-          setAuthError("Passwords do not match.");
-          setAuthFallbackUrl(null);
-          return;
-        }
-
-      setIsSigningIn(true);
-      setAuthError(null);
-      setAuthFallbackUrl(null);
-
-      const supabase = config.supabaseClient;
-      if (!supabase) {
-        setAuthError("Authentication is not configured correctly.");
-        setIsSigningIn(false);
-        return;
-      }
-
-      try {
-          const { error } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: `${window.location.origin}/auth/callback`,
-            },
-          });
-
-          if (error) {
-            setAuthError(error.message);
-          } else {
-            // No error – assume email confirmation flow; show success hint
-            setAuthSuccessMessage("Check your inbox to confirm your email.");
-          }
-        } catch (error) {
-          console.error("Email signup failed:", error);
-          setAuthError(
-            error instanceof Error
-              ? error.message
-              : "Unable to sign up right now. Please try again."
-          );
-        } finally {
-          setIsSigningIn(false);
-        }
-    },
-    [email, password, confirmPassword, isSigningIn]
-  );
-
   return {
-      isLoading: status === "booting" || shouldRedirectToSupportedHost,
-      isSigningIn,
-      authError,
-      authFallbackUrl,
-      authSuccessMessage,
-      handleAppleSignIn,
-      handleGoogleSignIn,
-      email,
-      setEmail,
-      password,
-      setPassword,
-      confirmPassword,
-      setConfirmPassword,
-      handleEmailSignup,
-    };
+    isLoading: status === "booting" || shouldRedirectToSupportedHost,
+    isSigningIn,
+    oauthError,
+    oauthFallbackUrl,
+    handleAppleSignIn,
+    handleGoogleSignIn,
+  };
 };
