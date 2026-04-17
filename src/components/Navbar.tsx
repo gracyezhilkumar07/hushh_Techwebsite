@@ -274,12 +274,20 @@ export default function Navbar() {
                     </button>
                   </>
                 ) : (
-                  <button
-                    onClick={() => navigate('/Login')}
-                    className="inline-flex items-center justify-center rounded-full bg-[#2F80ED] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1f6cc7] transition-colors"
-                  >
-                    {t('nav.login')}
-                  </button>
+                  <>
+                    <button
+                      onClick={() => navigate('/Login')}
+                      className="text-sm font-medium text-gray-600 hover:text-black transition-colors px-2"
+                    >
+                      {t('nav.login')}
+                    </button>
+                    <button
+                      onClick={() => navigate('/Signup')}
+                      className="px-4 py-2 bg-black text-white text-sm font-medium rounded-full hover:bg-black/80 transition-colors"
+                    >
+                      {t('nav.signUp', 'Sign Up')}
+                    </button>
+                  </>
                 )}
               </>
             )}
@@ -288,7 +296,7 @@ export default function Navbar() {
             {!isDesktop && (
               <button
                 onClick={toggleDrawer}
-                className="flex items-center justify-center w-11 h-11 rounded-full bg-[#2F80ED] text-white active:scale-95 transition-transform shadow-lg shadow-blue-500/30 hover:bg-blue-600"
+                className="w-10 h-10 rounded-full bg-black flex items-center justify-center hover:bg-black/80 transition-colors"
                 aria-label="Toggle menu"
               >
                 <FiMenu className="w-5 h-5" />

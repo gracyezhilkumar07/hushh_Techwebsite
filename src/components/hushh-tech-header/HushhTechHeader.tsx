@@ -7,7 +7,7 @@
  * Below: Scrolling stock ticker with live quotes (Google, Apple, etc.)
  */
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import hushhLogo from "../images/Hushhogo.png";
 import HushhTechNavDrawer from "../hushh-tech-nav-drawer/HushhTechNavDrawer";
 import { useStockQuotes, StockQuote } from "../../hooks/useStockQuotes";
@@ -61,8 +61,21 @@ const HushhTechHeader: React.FC<HushhTechHeaderProps> = ({
 }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { status } = useAuthSession();
   const isAuthenticated = status === "authenticated";
+
+  const navLinks = [
+    { path: "/", label: "Home" },
+    { path: "/about/leadership", label: "Our Philosophy" },
+    { path: "/discover-fund-a", label: "Fund A" },
+    { path: "/community", label: "Community" },
+    { path: "/a2a-playground", label: "KYC Studio" },
+    { path: "/Contact", label: "Contact" },
+    { path: "/faq", label: "FAQ" },
+  ];
+
+  const isActive = (path: string) => location.pathname === path;
 
   // Fetch real-time stock quotes (refreshes every 2 minutes)
   const { quotes, loading: quotesLoading, lastUpdated } = useStockQuotes(120000);
@@ -76,7 +89,7 @@ const HushhTechHeader: React.FC<HushhTechHeaderProps> = ({
         {/* ── Top bar: Logo + Hamburger ── */}
         <div className="px-6 py-4 flex justify-between items-center">
           {/* Logo + Brand */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate("/")}>
             <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
               <img
                 src={hushhLogo}
@@ -92,6 +105,23 @@ const HushhTechHeader: React.FC<HushhTechHeaderProps> = ({
                 Technologies
               </span>
             </div>
+          </div>
+
+          {/* Desktop Nav Links */}
+          <div className="hidden lg:flex items-center gap-1">
+            {navLinks.map(({ path, label }) => (
+              <button
+                key={path}
+                onClick={() => navigate(path)}
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  isActive(path)
+                    ? 'bg-black/10 text-black'
+                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           {/* Right section: Auth + Hamburger */}
