@@ -8,7 +8,7 @@
  */
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import hushhLogo from "../images/Hushhogo.png";
+import HushhLogo from "../brand/HushhLogo";
 import HushhTechNavDrawer from "../hushh-tech-nav-drawer/HushhTechNavDrawer";
 import { useStockQuotes, StockQuote } from "../../hooks/useStockQuotes";
 import { useAuthSession } from "../../auth/AuthSessionProvider";
@@ -89,23 +89,7 @@ const HushhTechHeader: React.FC<HushhTechHeaderProps> = ({
         {/* ── Top bar: Logo + Hamburger ── */}
         <div className="px-6 py-4 flex justify-between items-center">
           {/* Logo + Brand */}
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate("/")}>
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
-              <img
-                src={hushhLogo}
-                alt="Hushh Logo"
-                className="w-11 h-11 object-contain"
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[18px] font-bold tracking-tight text-gray-900">
-                hushh
-              </span>
-              <span className="text-[11px] font-medium tracking-[0.08em] text-gray-400 uppercase">
-                Technologies
-              </span>
-            </div>
-          </div>
+            <HushhLogo onClick={() => navigate("/")} />
 
           {/* Desktop Nav Links */}
           <div className="hidden lg:flex items-center gap-1">
