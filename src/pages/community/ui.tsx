@@ -50,7 +50,7 @@ export default function CommunityPage() {
       />
 
       {/* ═══ Main ═══ */}
-      <main className="px-6 flex-grow max-w-md mx-auto w-full pb-32">
+      <main className="px-6 flex-grow mx-auto w-full max-w-7xl pb-32 md:px-12 lg:px-24">
         {/* ── Hero ── */}
         <section className="pt-6 pb-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-hushh-blue/20 rounded-full mb-6">
@@ -67,7 +67,7 @@ export default function CommunityPage() {
             Latest <br />
             <span className="text-gray-400 italic font-light">Updates.</span>
           </h1>
-          <p className="text-[13px] text-gray-400 font-light mt-4 leading-relaxed max-w-xs">
+          <p className="text-[13px] md:text-base text-gray-400 font-light mt-4 leading-relaxed max-w-xs md:max-w-2xl">
             Insights, news, and privacy technology updates from Hushh Technologies.
           </p>
         </section>
@@ -114,20 +114,14 @@ export default function CommunityPage() {
             <div className="w-8 h-8 border-2 border-gray-200 border-t-hushh-blue rounded-full animate-spin" />
           </div>
         ) : filteredContent.length > 0 ? (
-          <div className="space-y-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredContent.map((post, index) => (
               <Link
                 key={post.id}
                 to={getPostUrl(post)}
-                className="block group"
+                className="block group h-full"
               >
-                <article
-                  className={`py-6 ${
-                    index < filteredContent.length - 1
-                      ? "border-b border-gray-200"
-                      : ""
-                  }`}
-                >
+                <article className="flex flex-col h-full border border-gray-200 rounded-3xl p-6 hover:border-hushh-blue/40 hover:shadow-sm transition-all bg-white hover:bg-hushh-blue/[0.02]">
                   {/* date pill */}
                   <div className="flex items-center gap-2 mb-3">
                     <span className="text-[10px] tracking-[0.15em] uppercase font-medium text-gray-400">
@@ -152,7 +146,7 @@ export default function CommunityPage() {
                   </p>
 
                   {/* read more */}
-                  <div className="flex items-center gap-1 text-hushh-blue">
+                  <div className="mt-auto pt-4 flex items-center gap-1 text-hushh-blue">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.1em]">
                       Read More
                     </span>
@@ -188,7 +182,9 @@ export default function CommunityPage() {
       </main>
 
       {/* ═══ Footer Nav ═══ */}
-      <HushhTechFooter activeTab={HushhFooterTab.COMMUNITY} />
+      <div className="block md:hidden">
+        <HushhTechFooter activeTab={HushhFooterTab.COMMUNITY} />
+      </div>
 
       {/* ═══ NDA Modals ═══ */}
       <NDARequestModal

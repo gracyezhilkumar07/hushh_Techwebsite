@@ -160,7 +160,7 @@ const FundA = () => {
       />
 
       {/* ═══ Main ═══ */}
-      <main className="px-6 flex-grow max-w-md mx-auto w-full pb-32">
+      <main className="px-6 flex-grow mx-auto w-full max-w-7xl pb-32 md:px-12 lg:px-24">
         {/* ── Hero ── */}
         <section className="pt-6 pb-8">
           {/* pill badge */}
@@ -179,7 +179,7 @@ const FundA = () => {
             <span className="text-gray-400 italic font-light">{heroSubtitle}</span>
           </h1>
 
-          <p className="text-[13px] text-gray-400 font-light mt-4 leading-relaxed max-w-xs">
+          <p className="text-[13px] md:text-base text-gray-400 font-light mt-4 leading-relaxed max-w-xs md:max-w-2xl">
             {heroDescription}
           </p>
         </section>
@@ -211,7 +211,7 @@ const FundA = () => {
 
         {/* ── Investment Philosophy ── */}
         <SectionLabel>{philosophySectionTitle}</SectionLabel>
-        <div className="space-y-3 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-2">
           {philosophyCards.map((card) => (
             <FeatureCard
               key={card.title}
@@ -236,7 +236,7 @@ const FundA = () => {
           </a>{" "}
           Framework
         </SectionLabel>
-        <div className="space-y-3 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-2">
           {edgeCards.map((card) => (
             <FeatureCard
               key={card.title}
@@ -253,7 +253,7 @@ const FundA = () => {
         <p className="text-[11px] text-gray-400 font-light leading-relaxed mb-4">
           {assetFocusDescription}
         </p>
-        <div className="space-y-3 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
           {assetPillars.map((pillar) => (
             <FeatureCard
               key={pillar.title}
@@ -275,7 +275,7 @@ const FundA = () => {
             row.isTotalRow ? (
               <div
                 key={row.label}
-                className="flex items-center justify-between bg-ios-dark text-white rounded-2xl px-6 py-4 mt-3"
+                className="flex items-center justify-between bg-ios-dark text-white rounded-2xl px-6 py-4 mt-3 col-span-1 md:col-span-full"
               >
                 <span className="text-sm font-semibold">
                   {row.label}
@@ -299,7 +299,7 @@ const FundA = () => {
 
         {/* ── Risk Management ── */}
         <SectionLabel>{riskSectionTitle}</SectionLabel>
-        <div className="space-y-3 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-2">
           {riskCards.map((card) => (
             <FeatureCard
               key={card.title}
@@ -318,7 +318,7 @@ const FundA = () => {
         </p>
 
         {/* First terms as FieldRows */}
-        <div className="mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 mb-4">
           {keyTerms.slice(0, 2).map((term) => (
             <FieldRow key={term.title} label={term.title}>
               <span className="text-[12px] font-medium text-black max-w-[180px] text-right leading-snug">
@@ -330,7 +330,7 @@ const FundA = () => {
 
         {/* Share Classes (compact cards) */}
         <SectionLabel>Share Classes</SectionLabel>
-        <div className="space-y-3 mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
           {shareClasses.map((sc) => (
             <div
               key={sc.shareClass}
@@ -382,7 +382,7 @@ const FundA = () => {
         </div>
 
         {/* Remaining terms */}
-        <div className="mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 mb-6">
           {keyTerms.slice(2).map((term) => (
             <FieldRow key={term.title} label={term.title}>
               <span className="text-[12px] font-medium text-black max-w-[180px] text-right leading-snug">
@@ -435,7 +435,9 @@ const FundA = () => {
       </main>
 
       {/* ═══ Footer Nav ═══ */}
-      <HushhTechFooter activeTab={HushhFooterTab.FUND_A} />
+      <div className="block md:hidden">
+        <HushhTechFooter activeTab={HushhFooterTab.FUND_A} />
+      </div>
     </div>
   );
 };

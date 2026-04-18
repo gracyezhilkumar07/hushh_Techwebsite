@@ -36,8 +36,8 @@ export default function HomePage() {
       {/* ═══ Header (fixed to top with ticker) ═══ */}
       <HushhTechHeader />
 
-      {/* ═══ Main Content — max-w-md centered like all other pages ═══ */}
-      <main className="flex-1 px-6 pb-32 flex flex-col gap-12 pt-4 max-w-md mx-auto w-full">
+      {/* ═══ Main Content — Desktop responsive layout ═══ */}
+      <main className="flex-1 px-6 md:px-12 lg:px-24 pb-32 flex flex-col gap-12 pt-4 max-w-7xl mx-auto w-full">
 
         {/* ── Hero ── */}
         <section className="py-4">
@@ -54,7 +54,7 @@ export default function HomePage() {
             Investing in <br /> the{" "}
             <span className="text-gray-400 italic font-light">Future.</span>
           </h1>
-          <p className="text-gray-500 text-sm font-light mt-3 leading-relaxed max-w-sm">
+          <p className="text-gray-500 text-sm md:text-base font-light mt-3 md:mt-6 leading-relaxed max-w-sm md:max-w-xl">
             The world's first AI-powered Berkshire Hathaway. Merging rigorous
             data science with human wisdom.
           </p>
@@ -144,7 +144,7 @@ export default function HomePage() {
           >
             The Hushh Advantage
           </h2>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-10">
             {[
               { icon: "analytics", color: "text-hushh-blue", bg: "bg-hushh-blue/10", title: "Data Driven", desc: "Decisions based on facts, not emotions." },
               { icon: "savings", color: "text-ios-green", bg: "bg-ios-green/10", title: "Low Fees", desc: "More of your returns stay in your pocket." },
@@ -225,7 +225,7 @@ export default function HomePage() {
 
         {/* ── Feature Grid ── */}
         <section>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { icon: "rocket_launch", color: "text-hushh-blue", title: "High Growth", desc: "Accelerated returns strategy" },
               { icon: "pie_chart", color: "text-ios-yellow", title: "Diversified", desc: "Multi-sector allocation" },
@@ -276,7 +276,9 @@ export default function HomePage() {
       </main>
 
       {/* ═══ Footer Nav ═══ */}
-      <HushhTechFooter activeTab={HushhFooterTab.HOME} />
+      <div className="block md:hidden">
+        <HushhTechFooter activeTab={HushhFooterTab.HOME} />
+      </div>
     </div>
   );
 }
