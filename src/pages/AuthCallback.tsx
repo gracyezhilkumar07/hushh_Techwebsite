@@ -76,14 +76,27 @@ const AuthCallback: React.FC = () => {
         // Always exchange an OAuth code when present. A stale cached session must not
         // block the new Apple/Google identity from becoming the active session.
         if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          const { error: exchangeError } =
+            await supabase.auth.exchangeCodeForSession(code);
           if (exchangeError) {
-            setVerificationStatus('error');
-            setErrorMessage(exchangeError.message);
-            console.error('[Hushh][AuthCallback] Code exchange failed', exchangeError);
-            return;
+            // React 18 Strict Mode runs effects twice in dev; the second exchange
+            // fails because the auth code is single-use. Recover if a session exists.
+            const {
+              data: { session: recovered },
+            } = await supabase.auth.getSession();
+            if (!recovered?.access_token) {
+              setVerificationStatus('error');
+              setErrorMessage(exchangeError.message);
+              console.error('[Hushh][AuthCallback] Code exchange failed', exchangeError);
+              return;
+            }
+            console.warn(
+              '[Hushh][AuthCallback] Code exchange error but session present; continuing',
+              exchangeError.message
+            );
+          } else {
+            console.info('[Hushh][AuthCallback] Code exchange succeeded, session created');
           }
-          console.info('[Hushh][AuthCallback] Code exchange succeeded, session created');
 
           // Clean the URL to avoid re-exchanging the same code on refresh
           const cleanUrl = window.location.origin + window.location.pathname;
