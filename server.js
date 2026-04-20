@@ -28,6 +28,44 @@ const DIST_DIR = join(__dirname, 'dist');
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// ---------------------------------------------------------------------------
+// SEC-5 FIX: Basic in-memory rate limiting for API routes
+// Prevents abuse, credit burning, and spam. For production at scale,
+// consider express-rate-limit or a Redis-backed solution.
+// ---------------------------------------------------------------------------
+const rateLimitStore = new Map();
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const RATE_LIMIT_MAX_REQUESTS = 60;            // max requests per window per IP
+
+app.use('/api', (req, res, next) => {
+  const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const entry = rateLimitStore.get(ip);
+
+  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+    rateLimitStore.set(ip, { windowStart: now, count: 1 });
+    return next();
+  }
+
+  entry.count++;
+  if (entry.count > RATE_LIMIT_MAX_REQUESTS) {
+    res.setHeader('Retry-After', Math.ceil((RATE_LIMIT_WINDOW_MS - (now - entry.windowStart)) / 1000));
+    return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+  }
+
+  return next();
+});
+
+// Periodically clean up expired entries (every 30 minutes)
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of rateLimitStore) {
+    if (now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+      rateLimitStore.delete(ip);
+    }
+  }
+}, 30 * 60 * 1000);
+
 // Global security headers for Cloud Run. This file is the authoritative runtime config.
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -44,7 +82,7 @@ app.use((_req, res, next) => {
       "img-src 'self' data: blob: https: http:",
       // Wallet upstream traffic must stay behind same-origin /api proxies to avoid CSP regressions.
       "connect-src 'self' https://*.plaid.com https://*.supabase.co wss://*.supabase.co https://www.google.com https://www.gstatic.com https://www.google-analytics.com https://www.googletagmanager.com https://api.emailjs.com https://generativelanguage.googleapis.com https://*.googleapis.com https://www.walletlink.org wss://www.walletlink.org wss://mainnet.infura.io wss://*.infura.io https://*.seondnsresolve.com https://www.recaptcha.net https://hushhtech-nda-generation-53407187172.us-central1.run.app",
-      "frame-src 'self' https://cdn.plaid.com https://*.plaid.com https://www.google.com https://www.gstatic.com https://calendly.com https://www.recaptcha.net https://lookerstudio.google.com https://datastudio.google.com",
+      "frame-src 'self' https://cdn.plaid.com https://*.plaid.com https://www.google.com https://www.gstatic.com https://calendly.com https://www.recaptcha.net",
       "media-src 'self' blob: data:",
       "worker-src 'self' blob:",
       "child-src 'self' blob: https://cdn.plaid.com https://*.plaid.com",
@@ -81,13 +119,10 @@ const loadApi = async (name) => import(`./api/${name}.js`);
 
 app.all('/api/career-application', async (req, res) => wrapHandler(await loadApi('career-application'))(req, res));
 app.all('/api/enrich-preferences', async (req, res) => wrapHandler(await loadApi('enrich-preferences'))(req, res));
-app.all('/api/gemini-chat', async (req, res) => wrapHandler(await loadApi('gemini-chat'))(req, res));
+// BUG-1 FIX: Removed /api/gemini-chat route — no gemini-chat.js file exists in api/
 app.all('/api/gemini-ephemeral-token', async (req, res) => wrapHandler(await loadApi('gemini-ephemeral-token'))(req, res));
 app.all('/api/generate-investor-profile', async (req, res) => wrapHandler(await loadApi('generate-investor-profile'))(req, res));
 app.all('/api/delete-account', async (req, res) => wrapHandler(await loadApi('delete-account'))(req, res));
-app.all('/api/analytics/realtime', async (req, res) => wrapHandler(await loadApi('analytics/realtime'))(req, res));
-app.all('/api/metrics/summary', async (req, res) => wrapHandler(await loadApi('metrics/summary'))(req, res));
-app.all('/api/metrics/send-report', async (req, res) => wrapHandler(await loadApi('metrics/send-report'))(req, res));
 app.all('/api/public-investor-profile', async (req, res) => wrapHandler(await loadApi('public-investor-profile'))(req, res));
 app.all('/api/send-email-notification', async (req, res) => wrapHandler(await loadApi('send-email-notification'))(req, res));
 app.all('/api/wallet-pass', async (req, res) => wrapHandler(await loadApi('wallet-pass'))(req, res));
@@ -129,12 +164,8 @@ app.use(express.static(DIST_DIR, {
 // No-cache pages (auth, profile, onboarding, etc.)
 const NO_CACHE_PATHS = [
   '/login', '/signup', '/onboarding', '/hushh-user-profile',
-  '/discover-fund-a', '/profile', '/community', '/delete-account', '/sign-nda', '/metric', '/metrics',
+  '/discover-fund-a', '/profile', '/community', '/delete-account', '/sign-nda',
 ];
-
-app.get('/metric', (_req, res) => {
-  res.redirect(302, '/metrics');
-});
 
 app.get('*', (req, res) => {
   // Set no-cache for dynamic pages
@@ -143,14 +174,6 @@ app.get('*', (req, res) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
-  }
-  if (
-    req.path === '/metric' ||
-    req.path.startsWith('/metric/') ||
-    req.path === '/metrics' ||
-    req.path.startsWith('/metrics/')
-  ) {
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
 
   res.sendFile(join(DIST_DIR, 'index.html'));

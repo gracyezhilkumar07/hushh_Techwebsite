@@ -41,7 +41,8 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: false,
     target: 'es2017',
-    chunkSizeWarningLimit: 5000,
+    // PERF-3 FIX: Lowered from 5000 (which masked bloat). Code splitting (React.lazy) keeps chunks small.
+    chunkSizeWarningLimit: 1000,
     // Security: Strip ALL console statements in production builds
     // Prevents exposure of tokens, financial data, and internal logs
     minify: 'terser',
@@ -53,6 +54,18 @@ export default defineConfig({
       },
       format: {
         comments: false,        // Remove all comments from output
+      },
+    },
+    // PERF-3 FIX: Split large vendor dependencies into separate cacheable chunks
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-ui': ['@chakra-ui/react', '@emotion/react', '@emotion/styled', 'framer-motion'],
+          'vendor-charts': ['recharts'],
+          'vendor-forms': ['react-hook-form', 'react-select', 'react-phone-input-2'],
+          'vendor-i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
+        },
       },
     },
   },
