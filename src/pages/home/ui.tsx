@@ -1,3 +1,18 @@
+/**
+ * Home Page — UI / Presentation
+ * Follows the same design language as onboarding steps 1-8,
+ * profile page, login/signup — Playfair Display headings,
+ * font-medium weight, max-w-md centered layout.
+ *
+ * Apple iOS Core App Colors:
+ * - System Blue (#0066CC) for interactive elements
+ * - System Green (#34C759) for success/verified
+ * - Athens Gray (#F5F5F7) for card backgrounds
+ * - Shark (#1D1D1F) for dark surfaces
+ *
+ * Typography: Proper English capitalization (sentence/title case).
+ * Logic stays in logic.ts — zero changes there.
+ */
 import { useHomeLogic } from "./logic";
 import HushhTechHeader from "../../components/hushh-tech-header/HushhTechHeader";
 import HushhTechFooter, {
@@ -6,90 +21,87 @@ import HushhTechFooter, {
 import HushhTechCta, {
   HushhTechCtaVariant,
 } from "../../components/hushh-tech-cta/HushhTechCta";
+import { useEffect, useState } from "react";
 
+/* ── Consistent heading style (same as onboarding/profile) ── */
 const playfair = { fontFamily: "'Playfair Display', serif" };
+const rotatingFrames = [
+  {
+    eyebrow: "Privacy-First AI",
+    title: "Ethical intelligence at scale",
+    body: "Hushh combines machine learning with explicit user consent and transparent data controls.",
+    icon: "shield_with_house",
+  },
+  {
+    eyebrow: "Fund Intelligence",
+    title: "Signals turned into conviction",
+    body: "Institutional analytics and human oversight work together to shape disciplined investing decisions.",
+    icon: "finance_mode",
+  },
+  {
+    eyebrow: "Community + Product",
+    title: "Built for real users",
+    body: "From onboarding to profile controls, every flow is designed to be secure, clear, and measurable.",
+    icon: "groups",
+  },
+];
 
 export default function HomePage() {
   const { primaryCTA, onNavigate } = useHomeLogic();
+  const [activeFrameIndex, setActiveFrameIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveFrameIndex((prev) => (prev + 1) % rotatingFrames.length);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const activeFrame = rotatingFrames[activeFrameIndex];
 
   return (
     <div
       data-page="home"
       className="bg-white antialiased text-gray-900 min-h-screen flex flex-col relative selection:bg-hushh-blue selection:text-white"
     >
+      {/* ═══ Header (fixed to top with ticker) ═══ */}
       <HushhTechHeader />
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-32 lg:pb-12 pt-4">
-        <div className="flex flex-col gap-12 lg:gap-16">
-          <section className="lg:grid lg:grid-cols-12 lg:gap-10 lg:items-start">
-            <div className="py-4 lg:col-span-5 xl:col-span-4">
-              <div className="inline-block px-3 py-1 mb-5 border border-hushh-blue/20 rounded-full bg-hushh-blue/5">
-                <span className="text-[10px] tracking-widest uppercase font-medium text-hushh-blue flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-hushh-blue rounded-full" />
-                  AI-Powered Investing
-                </span>
-              </div>
-              <h1
-                className="text-[2.75rem] leading-[1.1] font-normal text-black tracking-tight font-serif sm:text-[3.25rem] lg:text-[4rem]"
-                style={playfair}
-              >
-                Investing in <br /> the{" "}
-                <span className="text-gray-400 italic font-light">Future.</span>
-              </h1>
-              <p className="text-gray-500 text-sm font-light mt-3 leading-relaxed max-w-sm sm:text-base lg:max-w-md">
-                The world's first AI-powered Berkshire Hathaway. Merging rigorous
-                data science with human wisdom.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:col-span-7 xl:col-span-8 lg:pt-10">
-              <div className="bg-ios-gray-bg p-5 rounded-2xl border border-gray-200/60 flex flex-col justify-between min-h-[180px] sm:min-h-[220px] hover:border-hushh-blue/30 transition-colors">
-                <span className="material-symbols-outlined thin-icon text-3xl mb-4 text-hushh-blue">
-                  neurology
-                </span>
-                <div>
-                  <h3
-                    className="text-lg font-medium mb-1 font-serif"
-                    style={playfair}
-                  >
-                    AI-Powered
-                  </h3>
-                  <p className="text-xs text-gray-500 font-light leading-relaxed sm:text-sm">
-                    Institutional analytics processing millions of signals.
-                  </p>
+      {/* ═══ Main Content — desktop hero + frame, rest below ═══ */}
+      <main className="flex-1 px-6 pb-32 pt-4 max-w-md mx-auto w-full lg:max-w-7xl lg:px-10 lg:pt-10 xl:px-16">
+        <div className="flex flex-col gap-12">
+          <section className="lg:grid lg:grid-cols-2 lg:gap-20 lg:items-center">
+            <div className="flex flex-col gap-8 lg:gap-10 lg:min-h-[calc(100vh-220px)] lg:justify-center">
+              {/* ── Hero ── */}
+              <section className="py-2 lg:max-w-xl">
+                <div className="inline-block px-3 py-1 mb-5 border border-hushh-blue/20 rounded-full bg-hushh-blue/5">
+                  <span className="text-[10px] tracking-widest uppercase font-medium text-hushh-blue flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 bg-hushh-blue rounded-full" />
+                    AI-Powered Investing
+                  </span>
                 </div>
-              </div>
-              <div className="bg-ios-gray-bg p-5 rounded-2xl border border-gray-200/60 flex flex-col justify-between min-h-[180px] sm:min-h-[220px] hover:border-hushh-blue/30 transition-colors">
-                <span className="material-symbols-outlined thin-icon text-3xl mb-4 text-ios-dark">
-                  supervised_user_circle
-                </span>
-                <div>
-                  <h3
-                    className="text-lg font-medium mb-1 font-serif"
-                    style={playfair}
-                  >
-                    Human-Led
-                  </h3>
-                  <p className="text-xs text-gray-500 font-light leading-relaxed sm:text-sm">
-                    Seasoned oversight ensuring long-term strategic vision.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
+                <h1
+                  className="text-[2.75rem] leading-[1.1] font-normal text-black tracking-tight font-serif lg:text-[3.25rem]"
+                  style={playfair}
+                >
+                  Investing in <br /> the{" "}
+                  <span className="text-gray-400 italic font-light">Future.</span>
+                </h1>
+                <p className="text-gray-500 text-sm font-light mt-3 leading-relaxed max-w-sm lg:max-w-lg">
+                  The world's first AI-powered Berkshire Hathaway. Merging rigorous
+                  data science with human wisdom.
+                </p>
+              </section>
 
-          <section className="lg:grid lg:grid-cols-12 lg:gap-10 lg:items-start">
-            <div className="flex flex-col gap-6 lg:col-span-4 xl:col-span-3">
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              {/* ── Primary CTAs ── */}
+              <section className="flex flex-col gap-3 lg:flex-row lg:items-center">
                 <HushhTechCta
                   onClick={primaryCTA.action}
                   disabled={primaryCTA.loading}
                   variant={HushhTechCtaVariant.BLACK}
                 >
                   {primaryCTA.text}
-                  <span className="material-symbols-outlined thin-icon text-lg">
-                    arrow_forward
-                  </span>
+                  <span className="material-symbols-outlined thin-icon text-lg">arrow_forward</span>
                 </HushhTechCta>
                 <HushhTechCta
                   onClick={() => onNavigate("/discover-fund-a")}
@@ -97,9 +109,10 @@ export default function HomePage() {
                 >
                   Discover Fund A
                 </HushhTechCta>
-              </div>
+              </section>
 
-              <div className="border-t border-b border-gray-100 py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start">
+              {/* ── Trust strip ── */}
+              <section className="border-t border-b border-gray-100 py-5 flex justify-center items-center gap-6">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined thin-icon text-lg text-ios-green">
                     verified_user
@@ -108,7 +121,7 @@ export default function HomePage() {
                     SEC Registered
                   </span>
                 </div>
-                <div className="hidden sm:block w-1 h-1 bg-gray-300 rounded-full lg:hidden" />
+                <div className="w-1 h-1 bg-gray-300 rounded-full" />
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined thin-icon text-lg text-hushh-blue">
                     lock
@@ -117,213 +130,212 @@ export default function HomePage() {
                     Bank Level Security
                   </span>
                 </div>
-              </div>
+              </section>
             </div>
 
-            <div className="relative mt-4 lg:mt-0 lg:col-span-8 xl:col-span-9">
-              <div className="bg-ios-dark text-white p-8 sm:p-10 lg:p-12 rounded-2xl relative overflow-hidden shadow-2xl">
-                <div className="absolute -top-10 -right-10 w-40 h-40 bg-hushh-blue/15 rounded-full blur-3xl" />
-                <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-hushh-blue/5 to-transparent" />
-
-                <div className="relative z-10 flex flex-col gap-6">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <span className="text-[10px] font-medium tracking-widest uppercase text-white/50 mb-1 block">
-                        Flagship Product
-                      </span>
-                      <h2
-                        className="text-3xl font-medium font-serif sm:text-4xl"
-                        style={playfair}
-                      >
-                        Fund A
-                      </h2>
-                    </div>
-                    <span className="self-start bg-hushh-blue/20 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-medium uppercase tracking-wider border border-hushh-blue/30 text-hushh-blue">
-                      High Growth
-                    </span>
+            {/* ── Changing frame (desktop) ── */}
+            <div className="hidden lg:block">
+              <div className="group rounded-3xl border border-gray-200/70 bg-gradient-to-b from-white to-ios-gray-bg p-6 shadow-xl transition-transform duration-500 ease-out hover:-rotate-[6deg]">
+                <div className="rounded-2xl bg-ios-dark text-white p-8 min-h-[360px] flex flex-col justify-between relative overflow-hidden transition-colors duration-700">
+                  <div className="absolute inset-0 bg-ios-gray-bg/90 opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100" />
+                  <div className="absolute top-0 right-0 w-44 h-44 bg-hushh-blue/20 rounded-full blur-3xl" />
+                  <div className="relative z-10 transition-colors duration-700 group-hover:text-ios-dark">
+                    <p className="text-[10px] tracking-[0.22em] uppercase text-white/70 group-hover:text-gray-500 mb-4 transition-colors duration-700">
+                      {activeFrame.eyebrow}
+                    </p>
+                    <h3 className="text-3xl tracking-tight font-serif mb-3" style={playfair}>
+                      {activeFrame.title}
+                    </h3>
+                    <p className="text-sm text-white/80 group-hover:text-gray-600 leading-relaxed max-w-sm transition-colors duration-700">
+                      {activeFrame.body}
+                    </p>
                   </div>
-
-                  <div className="space-y-4 my-2 sm:grid sm:grid-cols-2 sm:gap-8 sm:space-y-0">
-                    <div>
-                      <span className="text-xs text-white/50 block mb-1">
-                        Target Net IRR
-                      </span>
-                      <span
-                        className="text-[48px] font-serif font-light tracking-tighter text-ios-green leading-none sm:text-[56px]"
-                        style={playfair}
-                      >
-                        18-23%
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-xs text-white/50 block mb-1">
-                        Inception Year
-                      </span>
-                      <span
-                        className="font-serif text-[36px] leading-none sm:text-[44px]"
-                        style={playfair}
-                      >
-                        2024
-                      </span>
-                    </div>
-                  </div>
-
-                  <div
-                    className="pt-4 border-t border-white/10 flex items-center justify-between group cursor-pointer"
-                    onClick={() => onNavigate("/discover-fund-a")}
-                    role="button"
-                    tabIndex={0}
-                    aria-label="View performance details"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") onNavigate("/discover-fund-a");
-                    }}
-                  >
-                    <span className="text-xs font-medium tracking-wide uppercase text-hushh-blue">
-                      Performance Details
+                  <div className="relative z-10 flex items-end justify-between">
+                    <span className="material-symbols-outlined thin-icon text-5xl text-hushh-blue/90">
+                      {activeFrame.icon}
                     </span>
-                    <span className="material-symbols-outlined thin-icon text-sm text-hushh-blue group-hover:translate-x-1 transition-transform">
-                      arrow_forward
-                    </span>
+                    <div className="flex gap-2">
+                      {rotatingFrames.map((frame, idx) => (
+                        <button
+                          key={frame.title}
+                          type="button"
+                          aria-label={`Show ${frame.title}`}
+                          onClick={() => setActiveFrameIndex(idx)}
+                          className={`h-2 rounded-full transition-all ${
+                            idx === activeFrameIndex ? "w-8 bg-hushh-blue" : "w-2 bg-white/40"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </section>
 
-          <section className="lg:grid lg:grid-cols-12 lg:gap-10 lg:items-start">
-            <div className="lg:col-span-7 xl:col-span-8">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 mb-2 font-medium">
-                Why Hushh
-              </p>
-              <h2
-                className="text-2xl font-medium mb-8 tracking-tight font-serif sm:text-3xl"
-                style={playfair}
-              >
-                The Hushh Advantage
-              </h2>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-                {[
-                  {
-                    icon: "analytics",
-                    color: "text-hushh-blue",
-                    bg: "bg-hushh-blue/10",
-                    title: "Data Driven",
-                    desc: "Decisions based on facts, not emotions.",
-                  },
-                  {
-                    icon: "savings",
-                    color: "text-ios-green",
-                    bg: "bg-ios-green/10",
-                    title: "Low Fees",
-                    desc: "More of your returns stay in your pocket.",
-                  },
-                  {
-                    icon: "workspace_premium",
-                    color: "text-ios-yellow",
-                    bg: "bg-ios-yellow/10",
-                    title: "Expert Vetted",
-                    desc: "Top-tier financial minds at work.",
-                  },
-                  {
-                    icon: "autorenew",
-                    color: "text-hushh-blue",
-                    bg: "bg-hushh-blue/10",
-                    title: "Automated",
-                    desc: "Set it and forget it peace of mind.",
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.icon}
-                    className="flex flex-col items-center text-center gap-3"
-                  >
-                    <div
-                      className={`w-12 h-12 rounded-full border border-gray-200/60 flex items-center justify-center ${item.bg}`}
-                    >
-                      <span
-                        className={`material-symbols-outlined thin-icon ${item.color}`}
-                      >
-                        {item.icon}
-                      </span>
-                    </div>
-                    <div>
-                      <h4 className="font-medium text-sm mb-1">{item.title}</h4>
-                      <p className="text-[11px] text-gray-500 font-light max-w-[180px] mx-auto">
-                        {item.desc}
-                      </p>
-                    </div>
+          {/* ── Why Hushh ── */}
+          <section>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 mb-2 font-medium">Why Hushh</p>
+            <h2
+              className="text-2xl font-medium mb-8 tracking-tight font-serif"
+              style={playfair}
+            >
+              The Hushh Advantage
+            </h2>
+            <div className="grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-4">
+              {[
+                { icon: "analytics", color: "text-hushh-blue", bg: "bg-hushh-blue/10", title: "Data Driven", desc: "Decisions based on facts, not emotions." },
+                { icon: "savings", color: "text-ios-green", bg: "bg-ios-green/10", title: "Low Fees", desc: "More of your returns stay in your pocket." },
+                { icon: "workspace_premium", color: "text-ios-yellow", bg: "bg-ios-yellow/10", title: "Expert Vetted", desc: "Top-tier financial minds at work." },
+                { icon: "autorenew", color: "text-hushh-blue", bg: "bg-hushh-blue/10", title: "Automated", desc: "Set it and forget it peace of mind." },
+              ].map((item) => (
+                <div key={item.icon} className="flex flex-col items-center text-center gap-3">
+                  <div className={`w-12 h-12 rounded-full border border-gray-200/60 flex items-center justify-center ${item.bg}`}>
+                    <span className={`material-symbols-outlined thin-icon ${item.color}`}>{item.icon}</span>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-10 flex flex-col gap-8 lg:col-span-5 xl:col-span-4 lg:mt-0">
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2">
-                {[
-                  {
-                    icon: "rocket_launch",
-                    color: "text-hushh-blue",
-                    title: "High Growth",
-                    desc: "Accelerated returns strategy",
-                  },
-                  {
-                    icon: "pie_chart",
-                    color: "text-ios-yellow",
-                    title: "Diversified",
-                    desc: "Multi-sector allocation",
-                  },
-                  {
-                    icon: "trending_up",
-                    color: "text-ios-green",
-                    title: "Liquid",
-                    desc: "Quarterly redemption windows",
-                  },
-                  {
-                    icon: "security",
-                    color: "text-hushh-blue",
-                    title: "Secure",
-                    desc: "Regulated custodian assets",
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.icon}
-                    className="bg-ios-gray-bg border border-gray-200/60 p-4 rounded-2xl hover:border-hushh-blue/30 transition-colors"
-                  >
-                    <span
-                      className={`material-symbols-outlined thin-icon ${item.color} mb-2`}
-                    >
-                      {item.icon}
-                    </span>
-                    <h5 className="font-medium text-sm">{item.title}</h5>
-                    <p className="text-[10px] text-gray-500 font-light">
+                  <div>
+                    <h4 className="font-medium text-sm mb-1">{item.title}</h4>
+                    <p className="text-[11px] text-gray-500 font-light max-w-[150px] mx-auto">
                       {item.desc}
                     </p>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
+            </div>
+          </section>
 
-              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-                <HushhTechCta
-                  onClick={() => onNavigate("/discover-fund-a")}
-                  variant={HushhTechCtaVariant.BLACK}
+          {/* ── Feature Cards ── */}
+          <section className="grid grid-cols-2 gap-4">
+            <div className="bg-ios-gray-bg p-5 rounded-2xl border border-gray-200/60 flex flex-col justify-between min-h-[170px] hover:border-hushh-blue/30 transition-colors">
+              <span className="material-symbols-outlined thin-icon text-3xl mb-4 text-hushh-blue">
+                neurology
+              </span>
+              <div>
+                <h3
+                  className="text-lg font-medium mb-1 font-serif"
+                  style={playfair}
                 >
-                  Explore Our Approach
-                  <span className="material-symbols-outlined thin-icon text-lg">
-                    arrow_right_alt
-                  </span>
-                </HushhTechCta>
-                <HushhTechCta
-                  onClick={() => onNavigate("/community")}
-                  variant={HushhTechCtaVariant.WHITE}
+                  AI-Powered
+                </h3>
+                <p className="text-xs text-gray-500 font-light leading-relaxed">
+                  Institutional analytics processing millions of signals.
+                </p>
+              </div>
+            </div>
+            <div className="bg-ios-gray-bg p-5 rounded-2xl border border-gray-200/60 flex flex-col justify-between min-h-[170px] hover:border-hushh-blue/30 transition-colors">
+              <span className="material-symbols-outlined thin-icon text-3xl mb-4 text-ios-dark">
+                supervised_user_circle
+              </span>
+              <div>
+                <h3
+                  className="text-lg font-medium mb-1 font-serif"
+                  style={playfair}
                 >
-                  Learn More
-                </HushhTechCta>
+                  Human-Led
+                </h3>
+                <p className="text-xs text-gray-500 font-light leading-relaxed">
+                  Seasoned oversight ensuring long-term strategic vision.
+                </p>
               </div>
             </div>
           </section>
 
-          <footer className="pb-8">
+          {/* ── Fund A Card ── */}
+          <section className="relative mt-4">
+            <div className="group bg-ios-dark text-white p-8 rounded-2xl relative overflow-hidden shadow-2xl transition-colors duration-700">
+              <div className="absolute inset-0 bg-ios-gray-bg/90 opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100" />
+              <div className="absolute -top-10 -right-10 w-40 h-40 bg-hushh-blue/15 rounded-full blur-3xl" />
+              <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-hushh-blue/5 to-transparent" />
+              <div className="relative z-10 flex flex-col gap-6">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <span className="text-[10px] font-medium tracking-widest uppercase text-white/50 group-hover:text-gray-500 mb-1 block transition-colors duration-700">
+                      Flagship Product
+                    </span>
+                    <h2 className="text-3xl font-medium font-serif" style={playfair}>
+                      Fund A
+                    </h2>
+                  </div>
+                    <span className="bg-hushh-blue/20 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-medium uppercase tracking-wider border border-hushh-blue/30 text-hushh-blue">
+                    High Growth
+                  </span>
+                </div>
+                <div className="space-y-4 my-2">
+                  <div>
+                    <span className="text-xs text-white/50 group-hover:text-gray-500 block mb-1 transition-colors duration-700">Target Net IRR</span>
+                    <span className="text-[48px] font-serif font-light tracking-tighter text-ios-green leading-none" style={playfair}>
+                      18-23%
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-white/50 group-hover:text-gray-500 block mb-1 transition-colors duration-700">Inception Year</span>
+                    <span className="font-serif text-[36px] leading-none" style={playfair}>2024</span>
+                  </div>
+                </div>
+                <div
+                  className="pt-4 border-t border-white/10 flex items-center justify-between group cursor-pointer"
+                  onClick={() => onNavigate("/discover-fund-a")}
+                  role="button"
+                  tabIndex={0}
+                  aria-label="View performance details"
+                  onKeyDown={(e) => { if (e.key === "Enter") onNavigate("/discover-fund-a"); }}
+                >
+                  <span className="text-xs font-medium tracking-wide uppercase text-hushh-blue">
+                    Performance Details
+                  </span>
+                  <span className="material-symbols-outlined thin-icon text-sm text-hushh-blue group-hover:translate-x-1 transition-transform">
+                    arrow_forward
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ── Feature Grid ── */}
+          <section>
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                { icon: "rocket_launch", color: "text-hushh-blue", title: "High Growth", desc: "Accelerated returns strategy" },
+                { icon: "pie_chart", color: "text-ios-yellow", title: "Diversified", desc: "Multi-sector allocation" },
+                { icon: "trending_up", color: "text-ios-green", title: "Liquid", desc: "Quarterly redemption windows" },
+                { icon: "security", color: "text-hushh-blue", title: "Secure", desc: "Regulated custodian assets" },
+              ].map((item) => (
+                <div key={item.icon} className="bg-ios-gray-bg border border-gray-200/60 p-4 rounded-2xl hover:border-hushh-blue/30 transition-colors">
+                  <span className={`material-symbols-outlined thin-icon ${item.color} mb-2`}>
+                    {item.icon}
+                  </span>
+                  <h5 className="font-medium text-sm">{item.title}</h5>
+                  <p className="text-[10px] text-gray-500 font-light">
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ── Bottom CTAs ── */}
+          <section className="flex flex-row gap-3 py-2">
+            <HushhTechCta
+              onClick={() => onNavigate("/discover-fund-a")}
+              variant={HushhTechCtaVariant.BLACK}
+              className="flex-1 !w-auto"
+            >
+              Explore Our Approach
+              <span className="material-symbols-outlined thin-icon text-lg">arrow_right_alt</span>
+            </HushhTechCta>
+            <HushhTechCta
+              onClick={() => onNavigate("/community")}
+              variant={HushhTechCtaVariant.WHITE}
+              className="flex-1 !w-auto"
+            >
+              Learn More
+            </HushhTechCta>
+          </section>
+
+          {/* ── Disclaimer ── */}
+          <footer className="mb-8">
             <p
-              className="text-[10px] text-gray-400 text-center leading-relaxed italic max-w-xs sm:max-w-lg lg:max-w-3xl mx-auto font-serif"
+              className="text-[10px] text-gray-400 text-center leading-relaxed italic max-w-xs mx-auto font-serif"
               style={playfair}
             >
               Investing involves risk, including possible loss of principal. Past
@@ -334,9 +346,8 @@ export default function HomePage() {
         </div>
       </main>
 
-      <div className="lg:hidden">
-        <HushhTechFooter activeTab={HushhFooterTab.HOME} />
-      </div>
+      {/* ═══ Footer Nav ═══ */}
+      <HushhTechFooter activeTab={HushhFooterTab.HOME} />
     </div>
   );
 }
