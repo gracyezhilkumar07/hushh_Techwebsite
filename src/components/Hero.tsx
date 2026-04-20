@@ -491,10 +491,11 @@ export default function Hero() {
 
         {/* Bottom CTAs */}
         <Box px={4} mb={8}>
+          <Flex gap={3}>
           <Box
-            as="button" w="100%" bg={IOS.blue} color="white"
+            as="button" flex={1} bg={IOS.blue} color="white"
             fontWeight="600" fontSize="17px" py="14px" borderRadius="14px"
-            textAlign="center" cursor="pointer" mb={3}
+            textAlign="center" cursor="pointer"
             _active={{ bg: IOS.blueActive, transform: "scale(0.96)", opacity: 0.8 }}
             transition="all 0.15s ease-out"
             onClick={() => navigate("/discover-fund-a")}
@@ -503,7 +504,7 @@ export default function Hero() {
           </Box>
 
           <Box
-            as="button" w="100%" bg={IOS.fillGray} color={IOS.blue}
+            as="button" flex={1} bg={IOS.fillGray} color={IOS.blue}
             fontWeight="600" fontSize="17px" py="14px" borderRadius="14px"
             textAlign="center" cursor="pointer"
             _active={{ bg: "#E5E5EA", transform: "scale(0.96)", opacity: 0.8 }}
@@ -512,6 +513,7 @@ export default function Hero() {
           >
             Learn More
           </Box>
+          </Flex>
 
           <Text fontSize="11px" textAlign="center" color="rgba(60,60,67,0.6)" mt={6} px={4} lineHeight="13px">
             *Past performance is not indicative of future results. Investment involves risk including possible loss of principal.
