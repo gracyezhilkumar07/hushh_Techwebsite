@@ -109,9 +109,12 @@ const ContentWrapper = ({ children }: { children: ReactNode }) => {
   const isProfile = location.pathname === '/profile';
   const isHushhHackathon = location.pathname === '/hushh-hackathon';
   const isMetrics = location.pathname === '/metrics' || location.pathname === '/metric';
+  const isFaq = location.pathname === '/faq' || location.pathname === '/FAQ';
+  const isContact = location.pathname === '/Contact' || location.pathname === '/contact';
+  const isLeadership = location.pathname === '/about/leadership';
 
   return (
-    <div className={`${isHomePage || isAuthCallback || isUserRegistration || isOnboarding || isKycFlow || isKycDemo || isA2APlayground || isInvestorGuide || isHushhAI || isKai || isStudio || isHushhUserProfile || isSignNda || isDocumentViewer || isInvestorProfile || isPublicInvestorProfile || isDiscoverFundA || isCommunity || isDeleteAccount || isLogin || isSignup || isProfile || isHushhHackathon || isMetrics ? '' : 'mt-20'}`}>
+    <div className={`${isHomePage || isAuthCallback || isUserRegistration || isOnboarding || isKycFlow || isKycDemo || isA2APlayground || isInvestorGuide || isHushhAI || isKai || isStudio || isHushhUserProfile || isSignNda || isDocumentViewer || isInvestorProfile || isPublicInvestorProfile || isDiscoverFundA || isCommunity || isDeleteAccount || isLogin || isSignup || isProfile || isHushhHackathon || isMetrics || isFaq || isContact || isLeadership ? '' : 'mt-20'}`}>
       {children}
     </div>
   );
@@ -142,7 +145,33 @@ const useLayoutVisibility = () => {
   const isPublicInvestorProfile = location.pathname.startsWith('/investor/');
   const isHushhHackathon = location.pathname === '/hushh-hackathon';
   const isMetrics = location.pathname === '/metrics' || location.pathname === '/metric';
-  const hideOld = isHushhAI || isKai || isStudio || isHomePage || isOnboarding || isProfile || isFundA || isCommunity || isDeleteAccount || isLogin || isSignup || isSignNda || isDocumentViewer || isHushhUserProfile || isKycFlow || isKycDemo || isA2APlayground || isPublicInvestorProfile || isHushhHackathon || isMetrics;
+  const isFaq = location.pathname === '/faq' || location.pathname === '/FAQ';
+  const isContact = location.pathname === '/Contact' || location.pathname === '/contact';
+  const isLeadership = location.pathname === '/about/leadership';
+  const hideOld =
+    isHushhAI ||
+    isKai ||
+    isStudio ||
+    isHomePage ||
+    isOnboarding ||
+    isProfile ||
+    isFundA ||
+    isCommunity ||
+    isDeleteAccount ||
+    isLogin ||
+    isSignup ||
+    isSignNda ||
+    isDocumentViewer ||
+    isHushhUserProfile ||
+    isKycFlow ||
+    isKycDemo ||
+    isA2APlayground ||
+    isPublicInvestorProfile ||
+    isHushhHackathon ||
+    isMetrics ||
+    isFaq ||
+    isContact ||
+    isLeadership;
   return {
     showNavbar: !hideOld,
     showFooter: !hideOld,
@@ -166,6 +195,7 @@ function App() {
             <Route path="/about/philosophy" element={<Philosophy />} />
             <Route path="/Login" element={<LoginPage />} />
             <Route path="/Contact" element={<Contact />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/benefits" element={<BenefitsPage />} />
             <Route path='/services/consumers' element={<Consumers />} />
             <Route path='/services/business' element={<Business />} />
