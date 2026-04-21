@@ -18,10 +18,10 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { icon: "home", label: "Home", path: "/" },
-  { icon: "menu_book", label: "Our Philosophy", path: "/philosophy" },
+  { icon: "menu_book", label: "Our Philosophy", path: "/about/leadership" },
   { icon: "pie_chart", label: "Fund A", path: "/discover-fund-a" },
   { icon: "groups", label: "Community", path: "/community" },
-  { icon: "verified_user", label: "KYC Studio Alpha", path: "/kyc" },
+  { icon: "verified_user", label: "KYC Studio Alpha", path: "/a2a-playground" },
 ];
 
 const HIGHLIGHT_ITEM: NavItem = {
@@ -76,7 +76,7 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-white flex flex-col selection:bg-hushh-blue selection:text-white">
+    <div className="fixed inset-0 z-[1100] bg-white flex flex-col selection:bg-hushh-blue selection:text-white">
       {/* ── Header ── */}
       <div className="px-6 py-6 flex justify-between items-center">
         <div className="flex items-center gap-4">
@@ -193,16 +193,18 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
               </div>
             </>
           ) : (
-            <div className="flex flex-col gap-4 pl-[3.25rem]">
+            <div className="flex flex-row flex-wrap items-center gap-x-6 gap-y-2 pl-[3.25rem]">
               <button
+                type="button"
                 onClick={() => handleNavigate("/login")}
-                className="text-left text-[0.85rem] font-medium text-gray-500 hover:text-hushh-blue transition-colors tracking-wide"
+                className="text-left text-[0.85rem] font-medium text-gray-500 hover:text-hushh-blue transition-colors tracking-wide whitespace-nowrap"
               >
                 Log In
               </button>
               <button
+                type="button"
                 onClick={() => handleNavigate("/signup")}
-                className="text-left text-[0.85rem] font-medium text-gray-400 hover:text-hushh-blue transition-colors tracking-wide"
+                className="text-left text-[0.85rem] font-medium text-gray-400 hover:text-hushh-blue transition-colors tracking-wide whitespace-nowrap"
               >
                 Sign Up
               </button>
