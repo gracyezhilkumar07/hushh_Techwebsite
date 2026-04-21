@@ -66,10 +66,11 @@ import A2APlaygroundPage from './pages/a2a-playground';
 import ReceiptGeneratorPage from './pages/receipt-generator';
 import DeveloperDocsPage from './pages/developer-docs';
 import MobileBottomNav from './components/MobileBottomNav';
-import HushhAIPage from './hushh-ai/pages';
 import { LoginPage as HushhAILoginPage, SignupPage as HushhAISignupPage } from './hushh-ai/presentation/pages';
-import KaiApp from './kai/pages';
-import HushhStudioApp from './hushh-studio/pages';
+
+const HushhAIPage = React.lazy(() => import('./hushh-ai/pages'));
+const KaiApp = React.lazy(() => import('./kai/pages'));
+const HushhStudioApp = React.lazy(() => import('./hushh-studio/pages'));
 import GlobalNDAGate from './components/GlobalNDAGate';
 import SignNDAPage from './pages/sign-nda';
 import DocumentViewerPage from './pages/document-viewer';
@@ -159,8 +160,13 @@ function App() {
       <div className="min-h-screen flex flex-col">
         {showNavbar && <Navbar />}
         <ContentWrapper>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
+          <Suspense fallback={
+            <div className="min-h-screen flex items-center justify-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+            </div>
+          }>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
             <Route path="/about/leadership" element={<Leadership />} />
             <Route path="/about/philosophy" element={<Philosophy />} />
             <Route path="/Login" element={<LoginPage />} />
@@ -382,7 +388,8 @@ function App() {
             <Route path='/document-viewer' element={<DocumentViewerPage />} />
             {/* NDA Admin Page - Password protected view of all NDA agreements */}
             <Route path='/nda-admin' element={<NDAAdminPage />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </ContentWrapper>
         {showFooter && <Footer />}
         {showMobileNav && <MobileBottomNav />}

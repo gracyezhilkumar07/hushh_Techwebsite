@@ -41,7 +41,17 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: false,
     target: 'es2017',
-    chunkSizeWarningLimit: 5000,
+    chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          ui: ['@chakra-ui/react', 'framer-motion', 'antd'],
+          icons: ['react-icons', 'lucide-react', '@ant-design/icons'],
+          supabase: ['@supabase/supabase-js'],
+        },
+      },
+    },
     // Security: Strip ALL console statements in production builds
     // Prevents exposure of tokens, financial data, and internal logs
     minify: 'terser',
