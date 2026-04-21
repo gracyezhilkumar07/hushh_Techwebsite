@@ -1,28 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import emailjs from "@emailjs/browser";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import {
-  Container,
-  Box,
-  Heading,
-  Text,
-  VStack,
-  HStack,
-  Grid,
-  GridItem,
-  Input,
-  Textarea,
-  Select,
-  Button,
-  FormControl,
-  FormLabel,
-  Icon,
-  Flex,
-  Link as ChakraLink,
-} from "@chakra-ui/react";
 import { MapPin, Phone, Clock } from "lucide-react";
+import HushhTechHeader from '../components/hushh-tech-header/HushhTechHeader';
+import HushhTechFooter from '../components/hushh-tech-footer/HushhTechFooter';
+import HushhTechCta, { HushhTechCtaVariant } from '../components/hushh-tech-cta/HushhTechCta';
+
+const playfair = { fontFamily: "'Playfair Display', serif" };
 
 const reasonOptions = [
   "Infrastructure Consultation",
@@ -30,6 +16,9 @@ const reasonOptions = [
   "Technical Support",
   "Other"
 ];
+
+const inputClass =
+  'w-full h-12 px-4 rounded-2xl border border-gray-200 bg-white text-[13px] text-black placeholder:text-gray-400 font-light focus:outline-none focus:border-hushh-blue transition-colors';
 
 emailjs.init("_TMzDc8Bfy6riSfzq");
 
@@ -51,8 +40,6 @@ export default function Contact() {
     message: '',
     captcha: ''
   });
-
-  
 
   const [captchaError, setCaptchaError] = useState<string>('');
   const navigate = useNavigate();
@@ -114,273 +101,191 @@ export default function Contact() {
   };
 
   return (
-    <Container maxW="container.xl" py={12} px={{ base: 4, md: 6 }}>
-      {/* Main Header */}
-      <Box textAlign="center" mb={8}>
-        <Heading 
-          as="h1" 
-          size={{ base: "2xl", md: "3xl" }} 
-          mb={4}
-          letterSpacing="tight"
-          fontWeight="500"
-        >
-          <Text as="span" color="black">Get in </Text>
-          <Text 
-            as="span" 
-            sx={{
-              WebkitBackgroundClip: "text",
-              backgroundClip: "text",
-              color: "transparent",
-              display: "inline",
-              backgroundImage: "linear-gradient(to right, #00A9E0, #6DD3EF)"
-            }}
+    <div className="bg-white antialiased text-gray-900 min-h-screen flex flex-col selection:bg-hushh-blue selection:text-white">
+      <HushhTechHeader />
+      <main className="flex-1 w-full max-w-md mx-auto px-6 pb-28 pt-4 lg:max-w-7xl lg:px-10 xl:px-16 lg:pt-10 lg:pb-32">
+        <div className="text-center mb-8 lg:mb-10">
+          <h1
+            className="text-[2.5rem] leading-[1.1] font-normal text-black tracking-tight lg:text-[3.25rem] mb-4"
+            style={playfair}
           >
-            Touch
-          </Text>
-        </Heading>
-        
-        <Text 
-          fontSize={{ base: "md", md: "lg" }} 
-          maxW="3xl" 
-          mx="auto" 
-          color="gray.600"
-        >
-          Ready to transform your investment strategy? We'd love to hear from you.
-        </Text>
-        
-        <Text mt={4} fontSize={{ base: "md", md: "md" }} color="gray.600">
-          For career-related inquiries, please visit our{' '}
-          <ChakraLink
-            href="/career"
-            // target="_blank"
-            rel="noopener noreferrer"
-            color="#0AADBC"
-            fontWeight="medium"
-            _hover={{ textDecoration: 'underline' }}
-          >
-            Jobs page
-          </ChakraLink>. 
-          For all other inquiries, please submit the form below.
-        </Text>
-      </Box>
+            Get in <span className="text-gray-400 italic font-light">Touch</span>
+          </h1>
+          <p className="text-gray-500 text-sm font-light leading-relaxed max-w-3xl mx-auto lg:text-base">
+            Ready to transform your investment strategy? We'd love to hear from you.
+          </p>
+          <p className="text-gray-500 text-sm font-light mt-4 leading-relaxed max-w-3xl mx-auto">
+            For career-related inquiries, please visit our{' '}
+            <a
+              href="/career"
+              rel="noopener noreferrer"
+              className="font-medium text-hushh-blue hover:underline underline-offset-2"
+            >
+              Jobs page
+            </a>. 
+            For all other inquiries, please submit the form below.
+          </p>
+        </div>
 
-      {/* Contact Form and Information */}
-      <Grid 
-        templateColumns={{ base: "1fr", md: "1fr 1fr" }} 
-        gap={8} 
-        mt={10}
-        maxW="container.lg"
-        mx="auto"
-      >
-        {/* Contact Form */}
-        <GridItem 
-          as={Box} 
-          p={8} 
-          borderWidth="1px" 
-          borderRadius="lg" 
-          borderColor="gray.200" 
-          bg="white"
-          boxShadow="sm"
-        >
-          <Heading as="h2" size="lg" mb={6}>
-            Send us a Message
-          </Heading>
-          
-          <form ref={form} onSubmit={handleSubmit}>
-            <VStack spacing={4} align="stretch">
-              <FormControl isRequired>
-                <FormLabel fontWeight="medium">Full Name</FormLabel>
-                <Input 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10 max-w-5xl mx-auto mt-6 lg:mt-10">
+          <div className="rounded-3xl border border-gray-200/80 bg-gradient-to-b from-white to-ios-gray-bg p-6 md:p-8 shadow-sm">
+            <h2 className="text-lg font-medium text-black mb-6 font-serif" style={playfair}>
+              Send us a Message
+            </h2>
+            <form ref={form} onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div>
+                <label className="block text-[11px] text-gray-500 font-medium mb-2">Full Name</label>
+                <input
                   name="name"
                   placeholder="Enter your full name"
                   value={formData.name}
                   onChange={handleChange}
-                  size="md"
-                  borderColor="gray.300"
-                  _hover={{ borderColor: "gray.400" }}
+                  required
+                  className={inputClass}
                 />
-              </FormControl>
-              
-              <FormControl>
-                <FormLabel fontWeight="medium">Company</FormLabel>
-                <Input 
+              </div>
+              <div>
+                <label className="block text-[11px] text-gray-500 font-medium mb-2">Company</label>
+                <input
                   name="company"
                   placeholder="Enter your company name (optional)"
                   value={formData.company}
                   onChange={handleChange}
-                  size="md"
-                  borderColor="gray.300"
-                  _hover={{ borderColor: "gray.400" }}
+                  className={inputClass}
                 />
-              </FormControl>
-              
-              <FormControl isRequired>
-                <FormLabel fontWeight="medium">Email Address</FormLabel>
-                <Input 
+              </div>
+              <div>
+                <label className="block text-[11px] text-gray-500 font-medium mb-2">Email Address</label>
+                <input
                   name="email"
                   type="email"
                   placeholder="Enter your email address"
                   value={formData.email}
                   onChange={handleChange}
-                  size="md"
-                  borderColor="gray.300"
-                  _hover={{ borderColor: "gray.400" }}
+                  required
+                  className={inputClass}
                 />
-              </FormControl>
-              
-              <FormControl>
-                <FormLabel fontWeight="medium">Phone Number</FormLabel>
-                <Input 
+              </div>
+              <div>
+                <label className="block text-[11px] text-gray-500 font-medium mb-2">Phone Number</label>
+                <input
                   name="phone"
                   placeholder="Enter your phone number (optional)"
                   value={formData.phone}
                   onChange={handleChange}
-                  size="md"
-                  borderColor="gray.300"
-                  _hover={{ borderColor: "gray.400" }}
+                  className={inputClass}
                 />
-              </FormControl>
-              
-              <FormControl isRequired>
-                <FormLabel fontWeight="medium">Reason for Contact</FormLabel>
-                <Select 
+              </div>
+              <div>
+                <label className="block text-[11px] text-gray-500 font-medium mb-2">Reason for Contact</label>
+                <select
                   name="reason"
-                  placeholder="Select a reason"
                   value={formData.reason}
                   onChange={handleChange}
-                  size="md"
-                  borderColor="gray.300"
-                  _hover={{ borderColor: "gray.400" }}
+                  required
+                  className={inputClass}
                 >
+                  <option value="">Select a reason</option>
                   {reasonOptions.map((option) => (
                     <option key={option} value={option}>
                       {option}
                     </option>
                   ))}
-                </Select>
-              </FormControl>
-              
-              <FormControl isRequired>
-                <FormLabel fontWeight="medium">Message</FormLabel>
-                <Textarea 
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-gray-500 font-medium mb-2">Message</label>
+                <textarea
                   name="message"
                   placeholder="Tell us how we can help you..."
                   value={formData.message}
                   onChange={handleChange}
-                  size="md"
-                  borderColor="gray.300"
-                  _hover={{ borderColor: "gray.400" }}
+                  required
                   rows={4}
+                  className={`${inputClass} min-h-[120px] py-3 resize-y`}
                 />
-              </FormControl>
-              
-              <FormControl isRequired>
-                <FormLabel fontWeight="medium">What is the sum of {num1} and {num2}?</FormLabel>
-                <Input 
+              </div>
+              <div>
+                <label className="block text-[11px] text-gray-500 font-medium mb-2">What is the sum of {num1} and {num2}?</label>
+                <input
                   name="captcha"
                   placeholder="Enter the answer"
                   value={formData.captcha}
                   onChange={handleChange}
-                  size="md"
-                  borderColor="gray.300"
-                  _hover={{ borderColor: "gray.400" }}
+                  required
+                  className={inputClass}
                 />
                 {captchaError && (
-                  <Text color="red.500" fontSize="sm" mt={1}>
-                    {captchaError}
-                  </Text>
+                  <p className="text-red-600 text-sm mt-1 font-light">{captchaError}</p>
                 )}
-              </FormControl>
-              
-              <Box pt={2}>
-                <Button 
-                  type="submit"
-                  bg="linear-gradient(to right, #00A9E0, #6DD3EF)"
-                  color="white"
-                  size="md"
-                  px={8}
-                  _hover={{ bg: "cyan.500" }}
-                  width="full"
-                >
+              </div>
+              <div className="pt-2">
+                <HushhTechCta type="submit" variant={HushhTechCtaVariant.BLACK}>
                   Submit Message
-                </Button>
-              </Box>
-            </VStack>
-          </form>
-        </GridItem>
-        
-        {/* Contact Information */}
-        <GridItem>
-          <Box 
-            p={8} 
-            borderWidth="1px" 
-            borderRadius="lg" 
-            borderColor="gray.200" 
-            bg="white"
-            boxShadow="sm"
-            mb={8}
-          >
-            <Heading as="h2" size="lg" mb={6}>
-              Contact Information
-            </Heading>
-            
-            <VStack spacing={6} align="start">
-              <HStack spacing={4} align="flex-start">
-                <Icon as={MapPin} color="red.400" boxSize={5} mt={1} />
-                <Box>
-                  <Text fontWeight="medium">Address</Text>
-                  <Text color="gray.600">1021 5th St W</Text>
-                  <Text color="gray.600">Kirkland, WA 98033</Text>
-                </Box>
-              </HStack>
-              
-              <HStack spacing={4} align="flex-start">
-                <Icon as={Phone} color="red.400" boxSize={5} mt={1} />
-                <Box>
-                  <Text fontWeight="medium">Phone</Text>
-                  <Text color="gray.600">(888) 462-1726</Text>
-                </Box>
-              </HStack>
-              
-              <HStack spacing={4} align="flex-start">
-                <Icon as={Clock} color="red.400" boxSize={5} mt={1} />
-                <Box>
-                  <Text fontWeight="medium">Office Hours</Text>
-                  <Text color="gray.600">Monday - Friday</Text>
-                  <Text color="gray.600">9:00 AM - 6:00 PM PST</Text>
-                </Box>
-              </HStack>
-            </VStack>
-          </Box>
-          
-          <Box 
-            p={8} 
-            borderRadius="lg" 
-            bgGradient="linear(to-r, #2A3B47, #1D2D35)"
-            color="white"
-            boxShadow="md"
-          >
-            <Heading as="h3" size="lg" mb={4}>
-              Ready to Invest?
-            </Heading>
-            <Text mb={6}>
-              Join forward-thinking investors who are already benefiting from our 
-              AI-driven approach to wealth creation.
-            </Text>
-            <Button
-              bg="linear-gradient(to right, #00A9E0, #6DD3EF)"
-              color="white"
-              _hover={{ bg: "cyan.500" }}
-              size="md"
-              onClick={() => navigate('/about/leadership')}
-            >
-              Learn About Our Strategy
-            </Button>
-          </Box>
-        </GridItem>
-      </Grid>
-      
-      <ToastContainer />
-    </Container>
+                  <span className="material-symbols-outlined thin-icon text-lg">send</span>
+                </HushhTechCta>
+              </div>
+            </form>
+          </div>
+
+          <div className="flex flex-col gap-8">
+            <div className="rounded-3xl border border-gray-200/80 bg-gradient-to-b from-white to-ios-gray-bg p-6 md:p-8 shadow-sm">
+              <h2 className="text-lg font-medium text-black mb-6 font-serif" style={playfair}>
+                Contact Information
+              </h2>
+              <div className="flex flex-col gap-6">
+                <div className="flex gap-4 items-start">
+                  <MapPin className="w-5 h-5 text-hushh-blue shrink-0 mt-0.5" aria-hidden />
+                  <div>
+                    <p className="text-sm font-medium text-black">Address</p>
+                    <p className="text-sm text-gray-600 font-light">1021 5th St W</p>
+                    <p className="text-sm text-gray-600 font-light">Kirkland, WA 98033</p>
+                  </div>
+                </div>
+                <div className="flex gap-4 items-start">
+                  <Phone className="w-5 h-5 text-hushh-blue shrink-0 mt-0.5" aria-hidden />
+                  <div>
+                    <p className="text-sm font-medium text-black">Phone</p>
+                    <p className="text-sm text-gray-600 font-light">(888) 462-1726</p>
+                  </div>
+                </div>
+                <div className="flex gap-4 items-start">
+                  <Clock className="w-5 h-5 text-hushh-blue shrink-0 mt-0.5" aria-hidden />
+                  <div>
+                    <p className="text-sm font-medium text-black">Office Hours</p>
+                    <p className="text-sm text-gray-600 font-light">Monday - Friday</p>
+                    <p className="text-sm text-gray-600 font-light">9:00 AM - 6:00 PM PST</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-ios-dark text-white p-8 relative overflow-hidden border border-gray-800 shadow-xl">
+              <div className="absolute top-0 right-0 w-40 h-40 bg-hushh-blue/15 rounded-full blur-3xl pointer-events-none" />
+              <div className="relative z-10">
+                <h3 className="text-xl font-medium mb-4 font-serif" style={playfair}>
+                  Ready to Invest?
+                </h3>
+                <p className="text-sm text-white/80 font-light leading-relaxed mb-6">
+                  Join forward-thinking investors who are already benefiting from our 
+                  AI-driven approach to wealth creation.
+                </p>
+                <HushhTechCta
+                  type="button"
+                  variant={HushhTechCtaVariant.WHITE}
+                  onClick={() => navigate('/about/leadership')}
+                >
+                  Learn About Our Strategy
+                  <span className="material-symbols-outlined thin-icon text-lg">arrow_forward</span>
+                </HushhTechCta>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ToastContainer />
+      </main>
+      <HushhTechFooter />
+    </div>
   );
 }
