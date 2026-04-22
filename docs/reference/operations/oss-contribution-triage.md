@@ -7,10 +7,11 @@ This playbook defines how maintainers should review open-source pull requests af
 1. PR title and description
 2. `Signalkeeper Preflight` walkthrough for changed surfaces, claimed validation, and fork/conflict state
 3. changed files and affected surface
-4. `Hushh Signalkeeper` findings
-5. `Semantic PR Guard` findings
-6. `PR Validation` status
-7. whether the PR comes from a fork and whether full checks actually ran
+4. `Reviewer Context & Compliance` status so you know whether the reviewer and checklist sources were actually grounded
+5. `Hushh Signalkeeper` findings
+6. `Semantic PR Guard` findings
+7. `PR Validation` status
+8. whether the PR comes from a fork and whether full checks actually ran
 
 ## Maintainer decision flow
 
@@ -18,7 +19,8 @@ This playbook defines how maintainers should review open-source pull requests af
 2. Ask [`repo-operations`](../../../.codex/skills/repo-operations/SKILL.md) whether the PR-check surface is complete and trustworthy.
 3. Ask [`quality-contracts`](../../../.codex/skills/quality-contracts/SKILL.md) which proof is authoritative for the changed behavior.
 4. Ask [`security-audit`](../../../.codex/skills/security-audit/SKILL.md) whether auth, env, secret, or deployment risk makes maintainer patching unsafe.
-5. Pick one bucket and document the reason:
+5. If the PR touches auth, env, deploy, API, or data-contract surfaces and the first-pass review is ambiguous, trigger `/compliance` before finalizing the bucket.
+6. Pick one bucket and document the reason:
    - `Merge`
    - `Patch-and-merge`
    - `Request changes`

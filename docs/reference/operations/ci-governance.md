@@ -16,11 +16,23 @@ This document describes the current Hushhtech PR and deploy lanes that the OSS c
 - trigger: `pull_request_target` on `opened`, `synchronize`, `reopened`, and `ready_for_review`, plus trusted `issue_comment` slash-command follow-up on the PR thread
 - purpose: first automated code review before maintainer review
 
+Trusted maintainers can also use manual follow-up commands on the PR thread:
+
+1. `/review` for a fresh review pass
+2. `/compliance` for checklist- and security-oriented Qodo compliance analysis
+3. `/checks` for CI feedback summarization
+
 ### `Semantic PR Guard`
 
 - file: `.github/workflows/ci.yml`
 - trigger: `pull_request`
 - purpose: warning-first semantic policy lane for traceability, deploy disclosure, auth/security narrative, and targeted proof expectations
+
+### `Reviewer Context & Compliance`
+
+- file: `.github/workflows/ci.yml`
+- trigger: `pull_request`
+- purpose: blocking policy lane that verifies `Hushh Signalkeeper` is grounded by `.pr_agent.toml`, `AGENTS.md`, `QODO.MD`, `.ai_config.toml`, `best_practices.md`, `docs/project_context_map.md`, and the repo-root `pr_compliance_checklist.yaml`
 
 ### `PR Validation`
 
@@ -28,19 +40,20 @@ This document describes the current Hushhtech PR and deploy lanes that the OSS c
 - trigger: `pull_request`
 - purpose: authoritative pre-merge code-executing checks against the PR merge result
 
-`Signalkeeper Preflight` and `Hushh Signalkeeper` are advisory `pull_request_target` lanes. They explain the PR state, publish the sticky walkthrough, and produce first-pass review output without executing contributor code. `Semantic PR Guard` is the first advisory `pull_request` lane inside `PR Validation`: it executes against the merge result, but it is currently warning-first and is not part of the blocking gate. `PR Validation` remains the authoritative code-executing surface that contributors and maintainers should treat as the actual pre-merge merge-authority lane.
+`Signalkeeper Preflight` and `Hushh Signalkeeper` are advisory `pull_request_target` lanes. They explain the PR state, publish the sticky walkthrough, and produce first-pass review output without executing contributor code. `Semantic PR Guard` is the first advisory `pull_request` lane inside `PR Validation`: it executes against the merge result, but it is currently warning-first and is not part of the blocking gate. `Reviewer Context & Compliance` is a blocking `pull_request` policy lane inside `PR Validation`: it verifies that the live reviewer and repo policy sources exist, parse, and are wired into `.pr_agent.toml`. `PR Validation` remains the authoritative code-executing surface that contributors and maintainers should treat as the actual pre-merge merge-authority lane.
 
 Current `PR Validation` check surface:
 
 1. `DCO`
 2. `Secret Scan`
 3. `Env Contract Check`
-4. `PR Hygiene`
-5. `Semantic PR Guard` (advisory-first; not yet in `CI Status Gate`)
-6. `Web Validation`
-7. `Lint`
-8. `Security Audit`
-9. `CI Status Gate`
+4. `Reviewer Context & Compliance`
+5. `PR Hygiene`
+6. `Semantic PR Guard` (advisory-first; not yet in `CI Status Gate`)
+7. `Web Validation`
+8. `Lint`
+9. `Security Audit`
+10. `CI Status Gate`
 
 ## Queue and post-merge lanes
 
@@ -85,3 +98,4 @@ Current `PR Validation` check surface:
 6. For fork PRs, a maintainer may still need to approve code-executing workflows before the full `PR Validation` story is visible.
 7. `Queue Validation` matters for freshness and merge authority, not contributor patch review.
 8. `Main Post-Merge Smoke` gates the automatic UAT promotion path for the website lane, while `Deploy Email Template API` is a separate main-branch service deploy lane.
+9. If `Reviewer Context & Compliance` fails, treat `Hushh Signalkeeper` output as ungrounded until `.pr_agent.toml`, the repo-root metadata files, or `pr_compliance_checklist.yaml` are repaired on `main`.

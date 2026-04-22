@@ -85,7 +85,7 @@ jobs:
             esac
 
             case "$slash_command" in
-              /review|/describe|/improve|/improve_code|/ask|/analyze)
+              /review|/describe|/improve|/improve_code|/ask|/analyze|/compliance|/checks)
                 allowed_command=true
                 ;;
               *)

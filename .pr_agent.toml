@@ -6,7 +6,7 @@ custom_model_max_tokens = 1048576
 ai_timeout = 480
 output_relevant_configurations = false
 add_repo_metadata = true
-add_repo_metadata_file_list = ["AGENTS.md", "QODO.MD"]
+add_repo_metadata_file_list = ["AGENTS.md", "QODO.MD", "pr_compliance_checklist.yaml"]
 
 [pr_reviewer]
 require_tests_review = true
@@ -33,7 +33,7 @@ Prioritize:
 For each finding, point to the exact file and behavior, explain the production impact, and say what guardrail or test is missing.
 Do not praise the PR, restate the diff, or suggest style-only cleanups unless they hide a real defect.
 Prefer silence over low-signal commentary when the change looks safe.
-Use AGENTS.md, QODO.MD, best_practices.md, and docs/project_context_map.md as grounding context when available.
+Use AGENTS.md, QODO.MD, pr_compliance_checklist.yaml, best_practices.md, and docs/project_context_map.md as grounding context when available.
 If a claim is not supported by the diff or those repository sources, say that the evidence is not shown in this repository instead of inferring hidden behavior.
 """
 
@@ -59,6 +59,20 @@ commitable_code_suggestions = false
 extra_instructions = """\
 Only suggest code changes when they address a concrete correctness, security, deploy-safety, or operational reliability issue in this PR.
 Skip stylistic, speculative, or broad refactor suggestions.
+"""
+
+[pr_compliance]
+persistent_comment = true
+enable_user_defined_compliance_labels = true
+enable_compliance_labels_security = true
+enable_security_compliance = true
+enable_estimate_effort_to_review = false
+enable_update_pr_compliance_checkbox = true
+enable_help_text = false
+extra_instructions = """\
+Use pr_compliance_checklist.yaml as the repository-specific blocking policy for Hushh Tech.
+Focus on auth/session safety, environment contract integrity, browser-secret boundaries, Cloud Run runtime correctness, deploy guardrails, and Supabase/data-contract safety.
+Do not emit style-only or low-signal compliance findings.
 """
 
 [best_practices]
