@@ -1,0 +1,91 @@
+name: PR Intake
+
+on:
+  pull_request_target:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - review_requested
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-intake-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  intake:
+    name: PR Intake
+    if: github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish PR intake summary
+        uses: actions/github-script@v7
+        env:
+          EXPECTED_CHECKS: "AI Code Review (Gemini), DCO, Secret Scan, Env Contract Check, PR Hygiene, Web Validation, Lint, Security Audit, CI Status Gate"
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const marker = "<!-- codex-pr-intake -->";
+            const isFork = pr.head.repo.full_name !== pr.base.repo.full_name;
+            const repoScope = isFork ? "Public fork PR" : "Same-repository PR";
+            const forkNote = isFork
+              ? "Full `PR Validation` may wait for maintainer approval before lint, test, and build jobs can execute. That is expected GitHub Actions security behavior for forked pull requests."
+              : "Full `PR Validation` should start automatically for this branch."
+            ;
+
+            const body = [
+              marker,
+              "## PR Intake",
+              `- Scope: ${repoScope}`,
+              `- Head: \`${pr.head.label}\``,
+              `- Base: \`${pr.base.label}\``,
+              "- AI first review: `PR Agent` runs on every PR and can be retriggered with `/review`.",
+              `- Expected checks: ${process.env.EXPECTED_CHECKS}`,
+              `- Fork safety: ${forkNote}`,
+              "- Deployments: `Deploy to UAT` and `Deploy to PROD` do not run on PRs.",
+            ].join("\n");
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              per_page: 100,
+            });
+
+            const existing = comments.find((comment) =>
+              comment.user?.login === "github-actions[bot]" &&
+              comment.body?.includes(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                body,
+              });
+            }
+
+            core.summary
+              .addHeading("PR Intake")
+              .addRaw(`Scope: ${repoScope}\n\n`)
+              .addRaw(`Head: \`${pr.head.label}\`\n\n`)
+              .addRaw(`Base: \`${pr.base.label}\`\n\n`)
+              .addRaw("Expected checks:\n")
+              .addList(process.env.EXPECTED_CHECKS.split(", ").map((name) => `\`${name}\``))
+              .addRaw(`\nFork safety: ${forkNote}\n\n`)
+              .addRaw("Deploy workflows remain off for pull requests.\n")
+              .write();
