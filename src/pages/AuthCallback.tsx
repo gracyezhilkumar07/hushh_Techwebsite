@@ -79,9 +79,24 @@ const AuthCallback: React.FC = () => {
           const { error: exchangeError } =
             await supabase.auth.exchangeCodeForSession(code);
         if (exchangeError) {
-          setVerificationStatus('error');
-          setErrorMessage(exchangeError.message);
           console.error('[Hushh][AuthCallback] Code exchange failed', exchangeError);
+        
+          //Clear potential OAuth artifacts (prevent replay attacks)
+          try {
+            sessionStorage.removeItem('supabase.auth.token');
+            sessionStorage.removeItem('pkce_code_verifier');
+            sessionStorage.removeItem('oauth_state');
+          } catch (e) {
+            console.warn('[Hushh][AuthCallback] Failed to clear auth artifacts', e);
+          }
+        
+          //Update state
+          setVerificationStatus('error');
+          setErrorMessage('Session expired. Please log in again.');
+        
+          //Redirect to login with error code
+          navigate('/login?error=session_expired');
+        
           return;
         }
           else {
