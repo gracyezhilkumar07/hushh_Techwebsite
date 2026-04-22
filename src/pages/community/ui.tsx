@@ -42,40 +42,44 @@ export default function CommunityPage() {
   } = useCommunityListLogic();
 
   return (
-    <div className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white">
+    <div
+      className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white"
+    >
       {/* ═══ Header ═══ */}
       <HushhTechBackHeader
         onBackClick={handleBackClick}
         rightType="hamburger"
       />
 
-      {/* ═══ Main ═══ */}
-      <main className="px-6 flex-grow max-w-md mx-auto w-full pb-32">
+      {/* ═══ Main — desktop-responsive layout ═══ */}
+      <main className="px-6 flex-grow max-w-md md:max-w-7xl mx-auto w-full pb-32 md:px-12">
         {/* ── Hero ── */}
         <section className="pt-6 pb-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-hushh-blue/20 rounded-full mb-6">
             <span className="w-1.5 h-1.5 bg-hushh-blue rounded-full" />
-            <span className="text-[10px] tracking-[0.15em] uppercase font-medium text-hushh-blue">
+            <span className="text-[10px] md:text-xs tracking-[0.15em] uppercase font-medium text-hushh-blue">
               Community
             </span>
           </div>
-
           <h1
-            className="text-[2.75rem] leading-[1.1] font-normal text-black tracking-tight font-serif"
+            className="text-[22px] md:text-4xl font-medium text-black mb-2"
             style={playfair}
           >
-            Latest <br />
-            <span className="text-gray-400 italic font-light">Updates.</span>
+            Community
+            <br />
+            <span className="text-gray-400 italic font-light">
+              Latest Updates.
+            </span>
           </h1>
-          <p className="text-[13px] text-gray-400 font-light mt-4 leading-relaxed max-w-xs">
+          <p className="text-[13px] text-gray-400 font-light leading-relaxed max-w-xs md:max-w-xl">
             Insights, news, and privacy technology updates from Hushh Technologies.
           </p>
         </section>
 
         {/* ── Search ── */}
-        <section className="mb-4">
-          <div className="relative">
-            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 !text-[1.15rem]">
+        <section className="mb-6">
+          <div className="relative w-full max-w-md md:max-w-2xl">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
               search
             </span>
             <input
@@ -90,7 +94,7 @@ export default function CommunityPage() {
 
         {/* ── Category Filter ── */}
         <section className="mb-8">
-          <div className="relative">
+          <div className="relative w-full max-w-md md:max-w-2xl">
             <select
               value={selectedCategory}
               onChange={(e) => onCategoryChange(e.target.value)}
@@ -102,93 +106,90 @@ export default function CommunityPage() {
                 </option>
               ))}
             </select>
-            <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 !text-[1.15rem] pointer-events-none">
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
               expand_more
             </span>
           </div>
         </section>
 
         {/* ── Post List ── */}
-        {apiLoading ? (
-          <div className="flex justify-center py-16">
-            <div className="w-8 h-8 border-2 border-gray-200 border-t-hushh-blue rounded-full animate-spin" />
-          </div>
-        ) : filteredContent.length > 0 ? (
-          <div className="space-y-0">
-            {filteredContent.map((post, index) => (
-              <Link
-                key={post.id}
-                to={getPostUrl(post)}
-                className="block group"
-              >
-                <article
-                  className={`py-6 ${
-                    index < filteredContent.length - 1
-                      ? "border-b border-gray-200"
-                      : ""
-                  }`}
+        <section>
+          {apiLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="w-8 h-8 border-2 border-hushh-blue border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : filteredContent.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredContent.map((post, index) => (
+                <Link
+                  key={post.id}
+                  to={getPostUrl(post)}
+                  className="group p-6 rounded-3xl border border-gray-100 bg-white hover:border-hushh-blue/20 hover:shadow-lg transition-all duration-300"
                 >
                   {/* date pill */}
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-[10px] tracking-[0.15em] uppercase font-medium text-gray-400">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-hushh-blue/10 mb-4">
+                    <span className="text-[10px] md:text-xs uppercase tracking-wider font-medium text-hushh-blue">
                       {formatDisplayDate(post.date)}
                     </span>
-                    <div className="h-px w-6 bg-gray-200" />
-                    {post.category && (
-                      <span className="text-[10px] tracking-[0.1em] uppercase text-hushh-blue/70 font-light">
-                        {post.category}
-                      </span>
-                    )}
                   </div>
 
+                  {post.category && (
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-gray-100 text-[10px] md:text-xs font-medium text-gray-600 mb-3">
+                      {post.category}
+                    </span>
+                  )}
+
                   {/* title */}
-                  <h3 className="text-[15px] font-semibold text-black leading-snug mb-2 group-hover:text-hushh-blue transition-colors line-clamp-2">
+                  <h3
+                    className="text-[15px] md:text-lg font-medium text-black mb-3 group-hover:text-hushh-blue transition-colors"
+                    style={playfair}
+                  >
                     {post.title}
                   </h3>
 
                   {/* description */}
-                  <p className="text-[12px] text-gray-400 font-light leading-relaxed line-clamp-2 mb-3">
+                  <p className="text-[12px] md:text-sm text-gray-400 font-light leading-relaxed mb-4">
                     {getPostDescription(post)}
                   </p>
 
                   {/* read more */}
-                  <div className="flex items-center gap-1 text-hushh-blue">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em]">
-                      Read More
-                    </span>
-                    <span className="material-symbols-outlined !text-[0.85rem] group-hover:translate-x-1 transition-transform">
-                      arrow_forward
-                    </span>
+                  <div className="inline-flex items-center gap-1 text-[12px] md:text-sm font-medium text-hushh-blue">
+                    Read More
+                    <span className="material-symbols-outlined text-sm">arrow_forward</span>
                   </div>
-                </article>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <div className="w-14 h-14 rounded-full border border-gray-200 flex items-center justify-center mx-auto mb-4">
-              <span className="material-symbols-outlined text-gray-400 !text-[1.5rem]">
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <span className="material-symbols-outlined text-4xl text-gray-300 mb-4">
                 {searchQuery ? "search_off" : "article"}
               </span>
-            </div>
-            <p className="text-[13px] text-gray-500 font-light mb-1">
-              {searchQuery
-                ? `No results for "${searchQuery}"`
-                : selectedCategory === NDA_OPTION && !ndaApproved
+              <p className="text-[13px] text-gray-400 font-light mb-2">
+                {searchQuery
+                  ? `No results for "${searchQuery}"`
+                  : selectedCategory === NDA_OPTION && !ndaApproved
                   ? "Please complete NDA approval to view sensitive documents."
                   : "No content available."}
-            </p>
-            {searchQuery && (
-              <p className="text-[11px] text-gray-400 font-light">
-                Try adjusting your search terms or browse by category.
               </p>
-            )}
-          </div>
-        )}
+              {searchQuery && (
+                <p className="text-[12px] text-gray-300 font-light">
+                  Try adjusting your search terms or browse by category.
+                </p>
+              )}
+            </div>
+          )}
+        </section>
       </main>
 
-      {/* ═══ Footer Nav ═══ */}
-      <HushhTechFooter activeTab={HushhFooterTab.COMMUNITY} />
+      {/* ═══ Footer Nav — hidden on desktop ═══ */}
+      <div className="md:hidden">
+        <HushhTechFooter
+          session={session}
+          onNavigate={() => {}}
+          activeTab={HushhFooterTab.COMMUNITY}
+        />
+      </div>
 
       {/* ═══ NDA Modals ═══ */}
       <NDARequestModal
