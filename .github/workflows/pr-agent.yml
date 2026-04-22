@@ -39,6 +39,8 @@ jobs:
       - name: Resolve execution policy
         id: trigger_policy
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
 
@@ -47,12 +49,26 @@ jobs:
           allowed_command=true
           comment_association=""
           slash_command=""
+          pr_number=""
 
           if [ "$GITHUB_EVENT_NAME" = "pull_request_target" ]; then
             checkout_ref="$(jq -r '.pull_request.base.sha // empty' "$GITHUB_EVENT_PATH")"
           else
-            default_branch="$(jq -r '.repository.default_branch // empty' "$GITHUB_EVENT_PATH")"
-            checkout_ref="refs/heads/$default_branch"
+            pr_number="$(jq -r '.issue.number // empty' "$GITHUB_EVENT_PATH")"
+            if [ -z "$pr_number" ]; then
+              echo "::error::Unable to resolve PR number from issue_comment event payload."
+              exit 1
+            fi
+
+            checkout_ref="$(curl -fsSL \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" | jq -r '.base.sha // empty')"
+
+            if [ -z "$checkout_ref" ]; then
+              echo "::error::Unable to resolve PR base SHA for issue_comment-triggered Signalkeeper run."
+              exit 1
+            fi
           fi
 
           if [ "$GITHUB_EVENT_NAME" = "issue_comment" ]; then
