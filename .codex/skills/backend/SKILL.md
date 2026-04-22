@@ -21,7 +21,8 @@ Owned repo surfaces:
 1. `api`
 2. `api/shared`
 3. `server.js`
-4. `scripts`
+4. `supabase`
+5. `cloud-run`
 
 Non-owned surfaces:
 

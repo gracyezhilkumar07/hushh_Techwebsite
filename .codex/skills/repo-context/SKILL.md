@@ -18,11 +18,9 @@ description: Use when a request starts with scanning Hushhtech, mapping repo sur
 
 Owned repo surfaces:
 
-1. `README.md`
-2. `CONTRIBUTING.md`
-3. `SECURITY.md`
-4. `docs/project_context_map.md`
-5. `docs/reference/operations/skill-taxonomy.md`
+1. `.codex/skills/README.md`
+2. `docs/project_context_map.md`
+3. `docs/reference/operations/skill-taxonomy.md`
 
 Non-owned surfaces:
 
@@ -38,6 +36,7 @@ Non-owned surfaces:
 1. Broad repo orientation before picking a narrower skill.
 2. Mapping which owner skill owns a changed surface.
 3. Routing "someone opened a PR, what do we do?" into `oss-contribution-triage`.
+4. Breaking ties when a PR touches multiple owner surfaces.
 
 ## Do Not Use
 
@@ -56,6 +55,7 @@ Non-owned surfaces:
 1. Identify the changed surface first.
 2. Pick the owner skill before reading deeply.
 3. Route contributor PR review into `oss-contribution-triage` as soon as the request becomes a maintainer decision problem.
+4. When a PR spans multiple owners, treat the highest-risk surface as the default owner and pull adjacent skills in as inputs.
 
 ## Handoff Rules
 

@@ -8,6 +8,12 @@ The first rollout is intentionally OSS-first. It is optimized for:
 2. maintainer triage after agent review and CI
 3. deterministic routing into the right owner skill
 
+Definitions:
+
+- `owner skill`: the default entrypoint for a repo surface or decision lane
+- `spoke skill`: a narrower specialist that sits under an owner skill
+- `workflow pack`: a deterministic execution playbook with machine-readable routing metadata
+
 ## Wave 1 skills
 
 Owner skills:
@@ -22,9 +28,17 @@ Owner skills:
 
 Spoke skills:
 
+### `oss-contribution-triage`
+
 1. `quality-contracts`
-2. `frontend-design-system`
-3. `backend-api-contracts`
+
+### `frontend`
+
+1. `frontend-design-system`
+
+### `backend`
+
+1. `backend-api-contracts`
 
 ## Current workflow packs
 
@@ -41,10 +55,17 @@ This is the first implemented workflow pack. It classifies incoming pull request
 
 1. Start with `repo-context` when the affected surface is not yet clear.
 2. Start with `oss-contribution-triage` when the task is, "A contributor opened a PR. What should we do?"
-3. Use `repo-operations` to determine whether checks ran, what failed, and whether the pipeline can be trusted.
-4. Use `quality-contracts` to determine the smallest authoritative proof.
-5. Use `security-audit` when auth, env, secrets, or sensitive API behavior make maintainer patching risky.
-6. Use `frontend`, `frontend-design-system`, `backend`, or `backend-api-contracts` when a PR is directionally correct and needs a bounded maintainer patch.
+3. Use [`repo-operations`](./repo-operations/SKILL.md) to determine whether checks ran, what failed, and whether the pipeline can be trusted.
+4. Use [`quality-contracts`](./quality-contracts/SKILL.md) to determine the smallest authoritative proof.
+5. Use [`security-audit`](./security-audit/SKILL.md) when auth, env, secrets, or sensitive API behavior make maintainer patching risky.
+6. Use [`frontend`](./frontend/SKILL.md), [`frontend-design-system`](./frontend-design-system/SKILL.md), [`backend`](./backend/SKILL.md), or [`backend-api-contracts`](./backend-api-contracts/SKILL.md) when a PR is directionally correct and needs a bounded maintainer patch.
+7. If a PR spans multiple owner surfaces, start with [`repo-context`](./repo-context/SKILL.md) and let the highest-risk surface win.
+
+If doing this manually without the skill system, read:
+
+1. [Operations Reference](../../docs/reference/operations/README.md)
+2. [Quality Reference](../../docs/reference/quality/README.md)
+3. [Project Context Map](../../docs/project_context_map.md)
 
 ## Wave 2
 

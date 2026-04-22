@@ -8,8 +8,17 @@
     ".github/workflows",
     "scripts/ci",
     "scripts/security",
-    "cloud-run",
-    "docs/reference/operations"
+    "scripts/check-production.sh",
+    "scripts/deploy-gcp.sh",
+    "scripts/deploy-location-geocode.sh",
+    "scripts/deploy-ria-intelligence-api.sh",
+    "scripts/gcloud-devops-setup.sh",
+    "scripts/refresh-vertex-ai-token.sh",
+    "scripts/setup-cloud-scheduler-token-refresh.sh",
+    "scripts/setup-token-refresh-cron.sh",
+    "scripts/update-supabase-auth-url.sh",
+    "docs/reference/operations/README.md",
+    "docs/reference/operations/ci-governance.md"
   ],
   "non_owned_paths": [
     "oss-contribution-triage",
@@ -22,6 +31,7 @@
   ],
   "required_reads": [
     "docs/reference/operations/ci-governance.md",
+    "docs/reference/operations/README.md",
     ".github/workflows/ci.yml",
     ".github/workflows/pr-agent.yml",
     ".github/workflows/pr-intake.yml",

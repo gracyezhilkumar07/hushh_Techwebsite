@@ -20,11 +20,16 @@ Owned repo surfaces:
 
 1. `src/auth`
 2. `src/resources/config`
-3. `api`
-4. `scripts/security`
-5. `docs/HUSHH_TECH_SECRET_RUNBOOK.md`
-6. `docs/OPEN_SOURCE_SECRET_AUDIT.md`
-7. `docs/HUSHH_TECH_SECURITY_AUDIT.md`
+3. `api/delete-account-service.js`
+4. `api/delete-account.js`
+5. `api/public-investor-profile.js`
+6. `api/send-email-notification.js`
+7. `api/gemini-ephemeral-token.js`
+8. `api/google-wallet-pass.js`
+9. `api/wallet-pass.js`
+10. `docs/HUSHH_TECH_SECRET_RUNBOOK.md`
+11. `docs/OPEN_SOURCE_SECRET_AUDIT.md`
+12. `docs/HUSHH_TECH_SECURITY_AUDIT.md`
 
 Non-owned surfaces:
 

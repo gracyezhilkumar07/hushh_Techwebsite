@@ -5,9 +5,7 @@
   "primary_scope": "repo-context-intake",
   "description": "Use when a request starts with scanning Hushhtech, mapping repo surfaces, or choosing which owner skill should take the next step.",
   "owned_paths": [
-    "README.md",
-    "CONTRIBUTING.md",
-    "SECURITY.md",
+    ".codex/skills/README.md",
     "docs/project_context_map.md",
     "docs/reference/operations/skill-taxonomy.md"
   ],

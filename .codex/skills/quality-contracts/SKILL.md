@@ -14,7 +14,7 @@ description: Use when deciding which checks are authoritative for a Hushhtech PR
 ## Coverage and Ownership
 
 - Role: `spoke`
-- Owner family: `security-audit`
+- Owner family: `oss-contribution-triage`
 
 Owned repo surfaces:
 

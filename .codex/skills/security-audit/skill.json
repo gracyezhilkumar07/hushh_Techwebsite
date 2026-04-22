@@ -7,8 +7,13 @@
   "owned_paths": [
     "src/auth",
     "src/resources/config",
-    "api",
-    "scripts/security",
+    "api/delete-account-service.js",
+    "api/delete-account.js",
+    "api/public-investor-profile.js",
+    "api/send-email-notification.js",
+    "api/gemini-ephemeral-token.js",
+    "api/google-wallet-pass.js",
+    "api/wallet-pass.js",
     "docs/HUSHH_TECH_SECRET_RUNBOOK.md",
     "docs/OPEN_SOURCE_SECRET_AUDIT.md",
     "docs/HUSHH_TECH_SECURITY_AUDIT.md"

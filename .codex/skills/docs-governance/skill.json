@@ -5,10 +5,10 @@
   "primary_scope": "docs-governance-intake",
   "description": "Use when PR triage or patching depends on contributor docs, policy docs, or documentation placement and wording.",
   "owned_paths": [
-    "docs",
     "README.md",
     "CONTRIBUTING.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "docs/reference/README.md"
   ],
   "non_owned_paths": [
     "repo-context",
@@ -24,6 +24,7 @@
     "README.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
+    "docs/reference/README.md",
     "docs/reference/operations/oss-contribution-triage.md"
   ],
   "required_commands": [

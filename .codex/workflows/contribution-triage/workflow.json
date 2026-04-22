@@ -8,8 +8,10 @@
   "affected_surfaces": [
     ".github/workflows",
     "scripts/ci",
+    "cloud-run",
     "src",
     "api",
+    "supabase",
     "tests",
     "docs"
   ],
@@ -23,8 +25,12 @@
     "docs/reference/quality/pr-impact-checklist.md"
   ],
   "required_commands": [
+    "npm run dco:check",
+    "npm run security:gitleaks",
     "npm run env:check",
+    "npm run pr:hygiene",
     "npm run lint:ci",
+    "npm run security:audit",
     "npm test",
     "npx tsc --noEmit",
     "npm run build:web"
@@ -32,13 +38,23 @@
   "verification_bundle": {
     "id": "contribution-triage",
     "commands": [
+      "npm run dco:check",
+      "npm run security:gitleaks",
       "npm run env:check",
+      "npm run pr:hygiene",
       "npm run lint:ci",
+      "npm run security:audit",
       "npm test",
       "npx tsc --noEmit",
       "npm run build:web"
     ],
     "tests": [
+      "npm run dco:check",
+      "npm run security:gitleaks",
+      "npm run env:check",
+      "npm run pr:hygiene",
+      "npm run lint:ci",
+      "npm run security:audit",
       "npm test",
       "npx tsc --noEmit",
       "npm run build:web"

@@ -12,15 +12,21 @@ This playbook defines how maintainers should review open-source pull requests af
 
 ## Maintainer decision flow
 
-1. Confirm the owning surface with `repo-context` if the domain is unclear.
-2. Ask `repo-operations` whether the PR-check surface is complete and trustworthy.
-3. Ask `quality-contracts` which proof is authoritative for the changed behavior.
-4. Ask `security-audit` whether auth, env, secret, or deployment risk makes maintainer patching unsafe.
+1. Confirm the owning surface with [`repo-context`](../../../.codex/skills/repo-context/SKILL.md) if the domain is unclear.
+2. Ask [`repo-operations`](../../../.codex/skills/repo-operations/SKILL.md) whether the PR-check surface is complete and trustworthy.
+3. Ask [`quality-contracts`](../../../.codex/skills/quality-contracts/SKILL.md) which proof is authoritative for the changed behavior.
+4. Ask [`security-audit`](../../../.codex/skills/security-audit/SKILL.md) whether auth, env, secret, or deployment risk makes maintainer patching unsafe.
 5. Pick one bucket and document the reason:
    - `Merge`
    - `Patch-and-merge`
    - `Request changes`
    - `Discard/close`
+
+If doing this manually without the skill system, read these in order:
+
+1. [CI Governance](./ci-governance.md)
+2. [PR Decision Rubric](./pr-decision-rubric.md)
+3. [PR Impact Checklist](../quality/pr-impact-checklist.md)
 
 ## When maintainer patching is allowed
 
@@ -40,3 +46,16 @@ Do not patch-and-merge when the PR touches:
 3. deploy or CI governance
 4. public API contract behavior
 5. broad mixed-scope logic that needs the contributor to rework intent
+
+## Decision note template
+
+Use this minimum maintainer note format:
+
+```md
+Bucket: <Merge | Patch-and-merge | Request changes | Discard/close>
+Reason: <one concise explanation>
+Risk level: <low | medium | high>
+Checks: <ran / missing / blocked>
+Patch allowed: <yes | no>
+Next action: <merge | maintainer patch | contributor update | close>
+```

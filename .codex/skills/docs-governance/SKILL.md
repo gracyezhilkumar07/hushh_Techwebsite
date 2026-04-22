@@ -18,10 +18,10 @@ description: Use when PR triage or patching depends on contributor docs, policy 
 
 Owned repo surfaces:
 
-1. `docs`
-2. `README.md`
-3. `CONTRIBUTING.md`
-4. `SECURITY.md`
+1. `README.md`
+2. `CONTRIBUTING.md`
+3. `SECURITY.md`
+4. `docs/reference/README.md`
 
 Non-owned surfaces:
 
@@ -34,7 +34,7 @@ Non-owned surfaces:
 ## Do Use
 
 1. Routing docs-only PRs into `Merge`, `Patch-and-merge`, or `Discard/close`.
-2. Deciding where a new policy or playbook doc belongs.
+2. Deciding where contributor-policy or governance docs belong.
 3. Maintaining contributor-facing documentation that supports OSS review flow.
 
 ## Do Not Use
@@ -48,7 +48,8 @@ Non-owned surfaces:
 1. `README.md`
 2. `CONTRIBUTING.md`
 3. `SECURITY.md`
-4. `docs/reference/operations/oss-contribution-triage.md`
+4. `docs/reference/README.md`
+5. `docs/reference/operations/oss-contribution-triage.md`
 
 ## Workflow
 

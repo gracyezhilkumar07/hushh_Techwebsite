@@ -9,6 +9,28 @@ Use this rubric after reading the agent review and the PR-check surface.
 | `Request changes` | contributor needs to rethink logic, scope, or proof | no | leave review comments and keep the PR open |
 | `Discard/close` | duplicate, stale, unsafe, wrong-repo, too broken, or lower-value than patching from scratch | no | close with a clear reason |
 
+## Minimum maintainer output
+
+Every triage decision should record:
+
+1. bucket
+2. reason
+3. risk level
+4. checks run, missing, or blocked
+5. whether maintainer patching is allowed
+6. next action
+
+Template:
+
+```md
+Bucket: <Merge | Patch-and-merge | Request changes | Discard/close>
+Reason: <one concise explanation>
+Risk level: <low | medium | high>
+Checks: <ran / missing / blocked>
+Patch allowed: <yes | no>
+Next action: <merge | maintainer patch | contributor update | close>
+```
+
 ## Example stories
 
 ### `Merge`

@@ -5,15 +5,8 @@
   "primary_scope": "frontend-intake",
   "description": "Use when a contributor PR touches Hushhtech web pages, components, hooks, or frontend services and the correct narrower frontend spoke is not yet obvious.",
   "owned_paths": [
-    "src/pages",
-    "src/components",
-    "src/hooks",
-    "src/services",
-    "src/kai",
-    "src/kai-india",
-    "src/hushh-ai",
-    "src/hushh-intelligence",
-    "src/hushh-studio"
+    "src",
+    "public"
   ],
   "non_owned_paths": [
     "frontend-design-system",

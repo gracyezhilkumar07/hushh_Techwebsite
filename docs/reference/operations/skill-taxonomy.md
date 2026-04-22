@@ -2,6 +2,12 @@
 
 This is the current first-wave Hushhtech Codex skill taxonomy.
 
+Definitions:
+
+- `owner skill`: the default entrypoint for a repo surface or decision lane
+- `spoke skill`: a narrower specialist that sits under an owner skill
+- `workflow pack`: a deterministic execution playbook with machine-readable routing metadata
+
 ## Owner skills
 
 1. `repo-context`
@@ -14,9 +20,17 @@ This is the current first-wave Hushhtech Codex skill taxonomy.
 
 ## Spoke skills
 
+### `oss-contribution-triage`
+
 1. `quality-contracts`
-2. `frontend-design-system`
-3. `backend-api-contracts`
+
+### `frontend`
+
+1. `frontend-design-system`
+
+### `backend`
+
+1. `backend-api-contracts`
 
 ## Why `oss-contribution-triage` exists
 

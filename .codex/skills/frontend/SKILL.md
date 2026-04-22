@@ -18,15 +18,8 @@ description: Use when a contributor PR touches Hushhtech web pages, components, 
 
 Owned repo surfaces:
 
-1. `src/pages`
-2. `src/components`
-3. `src/hooks`
-4. `src/services`
-5. `src/kai`
-6. `src/kai-india`
-7. `src/hushh-ai`
-8. `src/hushh-intelligence`
-9. `src/hushh-studio`
+1. `src`
+2. `public`
 
 Non-owned surfaces:
 
@@ -40,6 +33,7 @@ Non-owned surfaces:
 1. Broad frontend intake when a contributor PR is directionally correct and needs a bounded patch.
 2. Route behavior, component logic, and page-level frontend review.
 3. Determining whether a fix is frontend-local or needs a shared design-system handoff.
+4. Acting as the default owner for unmapped `src/**` and `public/**` contributions.
 
 ## Do Not Use
 

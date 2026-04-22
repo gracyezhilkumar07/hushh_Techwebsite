@@ -13,7 +13,7 @@ This document describes the current Hushhtech PR and deploy lanes that the OSS c
 ### `PR Agent`
 
 - file: `.github/workflows/pr-agent.yml`
-- trigger: `pull_request_target` plus review-comment follow-up
+- trigger: `pull_request_target` plus `issue_comment` slash-command follow-up on the PR thread
 - purpose: first automated code review before maintainer review
 
 ### `PR Validation`
@@ -52,6 +52,7 @@ Current check surface:
 ### `Deploy to UAT`
 
 - file: `.github/workflows/deploy-uat.yml`
+- trigger: successful `Main Post-Merge Smoke` via `workflow_run`, plus optional manual dispatch with `sha`
 - purpose: UAT promotion from a green `main` SHA
 
 ### `Deploy to PROD`
@@ -59,10 +60,16 @@ Current check surface:
 - file: `.github/workflows/deploy-prod.yml`
 - purpose: manual promotion from an approved green `main` SHA
 
+### `Deploy Email Template API`
+
+- file: `.github/workflows/deploy-cloud-run.yml`
+- trigger: `push` to `main` for `cloud-run/email-template-api/**`, plus manual dispatch
+- purpose: standalone Cloud Run deployment for the email-template API surface
+
 ## Triage implications
 
 1. `PR Agent` is an input, not merge authority.
 2. `PR Validation` is the main pre-merge check surface.
 3. `Queue Validation` matters for freshness and merge authority, not contributor patch review.
-4. `Main Post-Merge Smoke` and deploy workflows should inform release confidence, but they do not run on normal PR review.
+4. `Main Post-Merge Smoke` gates the automatic UAT promotion path for the website lane, while `Deploy Email Template API` is a separate main-branch service deploy lane.
 5. For fork PRs, a maintainer may still need to approve code-executing workflows before the full CI story is visible.

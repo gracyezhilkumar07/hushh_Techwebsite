@@ -21,8 +21,17 @@ Owned repo surfaces:
 1. `.github/workflows`
 2. `scripts/ci`
 3. `scripts/security`
-4. `cloud-run`
-5. `docs/reference/operations`
+4. `scripts/check-production.sh`
+5. `scripts/deploy-gcp.sh`
+6. `scripts/deploy-location-geocode.sh`
+7. `scripts/deploy-ria-intelligence-api.sh`
+8. `scripts/gcloud-devops-setup.sh`
+9. `scripts/refresh-vertex-ai-token.sh`
+10. `scripts/setup-cloud-scheduler-token-refresh.sh`
+11. `scripts/setup-token-refresh-cron.sh`
+12. `scripts/update-supabase-auth-url.sh`
+13. `docs/reference/operations/README.md`
+14. `docs/reference/operations/ci-governance.md`
 
 Non-owned surfaces:
 
@@ -46,10 +55,11 @@ Non-owned surfaces:
 ## Read First
 
 1. `docs/reference/operations/ci-governance.md`
-2. `.github/workflows/ci.yml`
-3. `.github/workflows/pr-agent.yml`
-4. `.github/workflows/pr-intake.yml`
-5. `scripts/ci/orchestrate.sh`
+2. `docs/reference/operations/README.md`
+3. `.github/workflows/ci.yml`
+4. `.github/workflows/pr-agent.yml`
+5. `.github/workflows/pr-intake.yml`
+6. `scripts/ci/orchestrate.sh`
 
 ## Workflow
 
