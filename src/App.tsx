@@ -76,7 +76,7 @@ import DocumentViewerPage from './pages/document-viewer';
 import NDAAdminPage from './pages/nda-admin';
 import { AuthSessionProvider, useAuthSession } from './auth/AuthSessionProvider';
 import AuthRequiredRoute from './components/AuthRequiredRoute';
-//import HushhHackathonPage from './pages/hushh-hackathon/ui';
+// import HushhHackathonPage from './pages/hushh-hackathon/ui';
 import MetricsPage from './pages/metrics';
 import NotFound from './pages/NotFound';
 import GlobalErrorBoundary from "./components/GlobalErrorBoundary";
@@ -114,9 +114,10 @@ const ContentWrapper = ({ children }: { children: ReactNode }) => {
   const isFaq = location.pathname === '/faq' || location.pathname === '/FAQ';
   const isContact = location.pathname === '/Contact' || location.pathname === '/contact';
   const isLeadership = location.pathname === '/about/leadership';
+  const isPhilosophy = location.pathname === '/about/philosophy';
 
   return (
-    <div className={`${isHomePage || isAuthCallback || isUserRegistration || isOnboarding || isKycFlow || isKycDemo || isA2APlayground || isInvestorGuide || isHushhAI || isKai || isStudio || isHushhUserProfile || isSignNda || isDocumentViewer || isInvestorProfile || isPublicInvestorProfile || isDiscoverFundA || isCommunity || isDeleteAccount || isLogin || isSignup || isProfile || isHushhHackathon || isMetrics || isFaq || isContact || isLeadership ? '' : 'mt-20'}`}>
+    <div className={`${isHomePage || isAuthCallback || isUserRegistration || isOnboarding || isKycFlow || isKycDemo || isA2APlayground || isInvestorGuide || isHushhAI || isKai || isStudio || isHushhUserProfile || isSignNda || isDocumentViewer || isInvestorProfile || isPublicInvestorProfile || isDiscoverFundA || isCommunity || isDeleteAccount || isLogin || isSignup || isProfile || isHushhHackathon || isMetrics || isFaq || isContact || isLeadership || isPhilosophy ? '' : 'mt-20'}`}>
       {children}
     </div>
   );
@@ -150,6 +151,7 @@ const useLayoutVisibility = () => {
   const isFaq = location.pathname === '/faq' || location.pathname === '/FAQ';
   const isContact = location.pathname === '/Contact' || location.pathname === '/contact';
   const isLeadership = location.pathname === '/about/leadership';
+  const isPhilosophy = location.pathname === '/about/philosophy';
   const hideOld =
     isHushhAI ||
     isKai ||
@@ -173,7 +175,8 @@ const useLayoutVisibility = () => {
     isMetrics ||
     isFaq ||
     isContact ||
-    isLeadership;
+    isLeadership ||
+    isPhilosophy;
   return {
     showNavbar: !hideOld,
     showFooter: !hideOld,
@@ -196,7 +199,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/about/leadership" element={<Leadership />} />
             <Route path="/about/philosophy" element={<Philosophy />} />
-            <Route path="/unlock-coins" element={<UnlockCoins />} />
+            {/* <Route path="/unlock-coins" element={<UnlockCoins />} /> */}
             <Route path="/Login" element={<LoginPage />} />
             <Route path="/Contact" element={<Contact />} />
             <Route path="/contact" element={<Contact />} />
@@ -422,6 +425,7 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </GlobalErrorBoundary>
+
         </ContentWrapper>
         {showFooter && <Footer />}
         {showMobileNav && <MobileBottomNav />}
