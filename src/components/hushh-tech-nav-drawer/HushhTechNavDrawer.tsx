@@ -21,6 +21,7 @@ const NAV_ITEMS: NavItem[] = [
   { icon: "menu_book", label: "Our Philosophy", path: "/about/philosophy" },
   { icon: "pie_chart", label: "Fund A", path: "/discover-fund-a" },
   { icon: "groups", label: "Community", path: "/community" },
+  { icon: "diversity_3", label: "Leadership Team", path: "/about/leadership" },
   { icon: "verified_user", label: "KYC Studio Alpha", path: "/a2a-playground" },
 ];
 
