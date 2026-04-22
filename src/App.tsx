@@ -76,9 +76,11 @@ import DocumentViewerPage from './pages/document-viewer';
 import NDAAdminPage from './pages/nda-admin';
 import { AuthSessionProvider, useAuthSession } from './auth/AuthSessionProvider';
 import AuthRequiredRoute from './components/AuthRequiredRoute';
-import HushhHackathonPage from './pages/hushh-hackathon/ui';
+//import HushhHackathonPage from './pages/hushh-hackathon/ui';
 import MetricsPage from './pages/metrics';
 import NotFound from './pages/NotFound';
+import GlobalErrorBoundary from "./components/GlobalErrorBoundary";
+
 
 const KaiIndiaApp = React.lazy(() => import('./kai-india/pages'));
 
@@ -189,6 +191,7 @@ function App() {
       <div className="min-h-screen flex flex-col">
         {showNavbar && <Navbar />}
         <ContentWrapper>
+          <GlobalErrorBoundary>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about/leadership" element={<Leadership />} />
@@ -416,7 +419,9 @@ function App() {
             <Route path='/nda-admin' element={<NDAAdminPage />} />
             {/* 404 Not Found - Must be last route */}
             <Route path="*" element={<NotFound />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </GlobalErrorBoundary>
         </ContentWrapper>
         {showFooter && <Footer />}
         {showMobileNav && <MobileBottomNav />}
