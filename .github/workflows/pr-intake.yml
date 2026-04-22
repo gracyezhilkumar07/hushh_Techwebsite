@@ -1,4 +1,4 @@
-name: PR Intake
+name: Signalkeeper Preflight
 
 on:
   pull_request_target:
@@ -12,80 +12,37 @@ on:
 permissions:
   contents: read
   issues: write
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
-  group: pr-intake-${{ github.event.pull_request.number || github.run_id }}
+  group: signalkeeper-preflight-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20.19.0"
 
 jobs:
   intake:
-    name: PR Intake
+    name: Signalkeeper Preflight
     if: github.event.sender.type != 'Bot'
     runs-on: ubuntu-latest
     steps:
-      - name: Publish PR intake summary
-        uses: actions/github-script@v7
-        env:
-          EXPECTED_CHECKS: "AI Code Review (Gemini), DCO, Secret Scan, Env Contract Check, PR Hygiene, Web Validation, Lint, Security Audit, CI Status Gate"
+      - name: Prepare trusted workspace
+        uses: actions/checkout@v4
         with:
-          script: |
-            const pr = context.payload.pull_request;
-            const marker = "<!-- codex-pr-intake -->";
-            const isFork = pr.head.repo.full_name !== pr.base.repo.full_name;
-            const repoScope = isFork ? "Public fork PR" : "Same-repository PR";
-            const forkNote = isFork
-              ? "Full `PR Validation` may wait for maintainer approval before lint, test, and build jobs can execute. That is expected GitHub Actions security behavior for forked pull requests."
-              : "Full `PR Validation` should start automatically for this branch."
-            ;
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 1
+          persist-credentials: false
 
-            const body = [
-              marker,
-              "## PR Intake",
-              `- Scope: ${repoScope}`,
-              `- Head: \`${pr.head.label}\``,
-              `- Base: \`${pr.base.label}\``,
-              "- AI first review: `PR Agent` runs on every PR and can be retriggered with `/review`.",
-              `- Expected checks: ${process.env.EXPECTED_CHECKS}`,
-              `- Fork safety: ${forkNote}`,
-              "- Deployments: `Deploy to UAT` and `Deploy to PROD` do not run on PRs.",
-            ].join("\n");
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
 
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: pr.number,
-              per_page: 100,
-            });
-
-            const existing = comments.find((comment) =>
-              comment.user?.login === "github-actions[bot]" &&
-              comment.body?.includes(marker)
-            );
-
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body,
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: pr.number,
-                body,
-              });
-            }
-
-            core.summary
-              .addHeading("PR Intake")
-              .addRaw(`Scope: ${repoScope}\n\n`)
-              .addRaw(`Head: \`${pr.head.label}\`\n\n`)
-              .addRaw(`Base: \`${pr.base.label}\`\n\n`)
-              .addRaw("Expected checks:\n")
-              .addList(process.env.EXPECTED_CHECKS.split(", ").map((name) => `\`${name}\``))
-              .addRaw(`\nFork safety: ${forkNote}\n\n`)
-              .addRaw("Deploy workflows remain off for pull requests.\n")
-              .write();
+      - name: Publish Signalkeeper preflight summary
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVIEW_LANE_NAME: "Hushh Signalkeeper"
+          SEMANTIC_GUARD_NAME: "Semantic PR Guard"
+          PR_VALIDATION_CHECKS: "DCO, Secret Scan, Env Contract Check, PR Hygiene, Web Validation, Lint, Security Audit, CI Status Gate"
+        run: node scripts/ci/publish-signalkeeper-preflight.mjs

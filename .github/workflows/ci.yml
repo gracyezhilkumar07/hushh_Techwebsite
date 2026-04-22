@@ -110,6 +110,34 @@ jobs:
           if-no-files-found: error
           path: tmp/ci/pr-hygiene-report.json
 
+  semantic-pr-guard:
+    name: Semantic PR Guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Run semantic PR guard in advisory mode
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SEMANTIC_PR_GUARD_MODE: advisory
+        run: node scripts/ci/check-pr-semantic-guardrails.mjs
+
+      - name: Upload semantic PR guard report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semantic-pr-guard-report
+          if-no-files-found: error
+          path: tmp/ci/semantic-pr-guard-report.json
+
   web-validation:
     name: Web Validation
     runs-on: ubuntu-latest

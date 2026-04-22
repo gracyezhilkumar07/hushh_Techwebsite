@@ -5,10 +5,12 @@ This playbook defines how maintainers should review open-source pull requests af
 ## Inputs to read before deciding
 
 1. PR title and description
-2. changed files and affected surface
-3. `PR Agent` findings
-4. `PR Validation` status
-5. whether the PR comes from a fork and whether full checks actually ran
+2. `Signalkeeper Preflight` walkthrough for changed surfaces, claimed validation, and fork/conflict state
+3. changed files and affected surface
+4. `Hushh Signalkeeper` findings
+5. `Semantic PR Guard` findings
+6. `PR Validation` status
+7. whether the PR comes from a fork and whether full checks actually ran
 
 ## Maintainer decision flow
 
@@ -35,7 +37,8 @@ Maintainer patching is allowed only when:
 1. the PR is directionally correct
 2. the fix is small and local
 3. the fix does not change author intent
-4. the required checks can be rerun afterward
+4. the required blocking checks can be rerun afterward
+5. advisory lanes (`Signalkeeper Preflight`, `Hushh Signalkeeper`, `Semantic PR Guard`) do not show unresolved high-risk findings
 
 ## When maintainer patching is not allowed
 
@@ -46,6 +49,10 @@ Do not patch-and-merge when the PR touches:
 3. deploy or CI governance
 4. public API contract behavior
 5. broad mixed-scope logic that needs the contributor to rework intent
+
+## Progressive-enforcement note
+
+Use `Semantic PR Guard` as an advisory-first signal. Treat it as a routing aid and early warning lane now; only convert a semantic check into blocking merge policy after it proves signal over real PR traffic.
 
 ## Decision note template
 

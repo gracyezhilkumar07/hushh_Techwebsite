@@ -15,12 +15,12 @@ This folder holds the lightweight operations references for the first-wave OSS c
 2. [Codex Skills README](../../../.codex/skills/README.md) for the first-wave skill fleet and routing model
 3. [Project Context Map](../../project_context_map.md) for repo-surface ownership and default handoffs
 4. [README](../../../README.md), [CONTRIBUTING](../../../CONTRIBUTING.md), and [SECURITY](../../../SECURITY.md) for contributor-facing repo policy
-5. [PR Intake](../../../.github/workflows/pr-intake.yml), [PR Agent](../../../.github/workflows/pr-agent.yml), and [PR Validation](../../../.github/workflows/ci.yml) for the live PR automation path
+5. [Signalkeeper Preflight](../../../.github/workflows/pr-intake.yml), [Hushh Signalkeeper](../../../.github/workflows/pr-agent.yml), and [PR Validation](../../../.github/workflows/ci.yml) for the live PR automation path
 6. [Queue Validation](../../../.github/workflows/queue-validation.yml), [Main Post-Merge Smoke](../../../.github/workflows/main-post-merge-smoke.yml), [Deploy to UAT](../../../.github/workflows/deploy-uat.yml), and [Deploy to PROD](../../../.github/workflows/deploy-prod.yml) for merge freshness and release governance
 
 ## Suggested order
 
 1. Start with [OSS Contribution Triage](./oss-contribution-triage.md).
-2. Use [CI Governance](./ci-governance.md) to confirm which checks matter and whether the CI story is complete.
+2. Use [CI Governance](./ci-governance.md) to confirm which lanes are advisory, which checks block merge, and whether the sticky walkthrough / semantic guard story is complete.
 3. Use [PR Decision Rubric](./pr-decision-rubric.md) to select exactly one maintainer outcome.
 4. Refer to [Skill Taxonomy](./skill-taxonomy.md) and [Quality Reference](../quality/README.md) when routing follow-up work.
