@@ -5,6 +5,8 @@ max_model_tokens = 128000
 custom_model_max_tokens = 1048576
 ai_timeout = 480
 output_relevant_configurations = false
+add_repo_metadata = true
+add_repo_metadata_file_list = ["AGENTS.md", "QODO.MD"]
 
 [pr_reviewer]
 require_tests_review = true
@@ -31,6 +33,8 @@ Prioritize:
 For each finding, point to the exact file and behavior, explain the production impact, and say what guardrail or test is missing.
 Do not praise the PR, restate the diff, or suggest style-only cleanups unless they hide a real defect.
 Prefer silence over low-signal commentary when the change looks safe.
+Use AGENTS.md, QODO.MD, best_practices.md, and docs/project_context_map.md as grounding context when available.
+If a claim is not supported by the diff or those repository sources, say that the evidence is not shown in this repository instead of inferring hidden behavior.
 """
 
 [pr_description]
