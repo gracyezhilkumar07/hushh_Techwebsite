@@ -87,7 +87,7 @@ export const A2AScenarioSetupScreen: React.FC<A2AScenarioSetupProps> = ({ onRunS
           </span>
         </div>
         <h1
-          className="text-[2.5rem] leading-[1.1] font-normal text-black tracking-tight lg:text-[3.25rem]"
+          className="text-[clamp(2rem,5vw,3.25rem)] leading-[1.1] font-normal text-black tracking-tight"
           style={playfair}
         >
           Agent-to-Agent <br />
