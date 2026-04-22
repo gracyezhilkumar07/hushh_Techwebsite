@@ -78,23 +78,13 @@ const AuthCallback: React.FC = () => {
         if (code) {
           const { error: exchangeError } =
             await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) {
-            // React 18 Strict Mode runs effects twice in dev; the second exchange
-            // fails because the auth code is single-use. Recover if a session exists.
-            const {
-              data: { session: recovered },
-            } = await supabase.auth.getSession();
-            if (!recovered?.access_token) {
-              setVerificationStatus('error');
-              setErrorMessage(exchangeError.message);
-              console.error('[Hushh][AuthCallback] Code exchange failed', exchangeError);
-              return;
-            }
-            console.warn(
-              '[Hushh][AuthCallback] Code exchange error but session present; continuing',
-              exchangeError.message
-            );
-          } else {
+        if (exchangeError) {
+          setVerificationStatus('error');
+          setErrorMessage(exchangeError.message);
+          console.error('[Hushh][AuthCallback] Code exchange failed', exchangeError);
+          return;
+        }
+          else {
             console.info('[Hushh][AuthCallback] Code exchange succeeded, session created');
           }
 
