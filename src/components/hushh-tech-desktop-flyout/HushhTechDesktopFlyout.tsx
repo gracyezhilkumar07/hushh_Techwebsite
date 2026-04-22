@@ -16,7 +16,7 @@ export interface HushhDesktopFlyoutItem {
 
 export const HUSHH_DESKTOP_FLYOUT_ITEMS: HushhDesktopFlyoutItem[] = [
   { icon: "home", label: "Home", path: "/" },
-  { icon: "menu_book", label: "Our Philosophy", path: "/about/leadership" },
+  { icon: "menu_book", label: "Our Philosophy", path: "/about/philosophy" },
   { icon: "pie_chart", label: "Fund A", path: "/discover-fund-a" },
   { icon: "groups", label: "Community", path: "/community" },
   { icon: "verified_user", label: "KYC Studio Alpha", path: "/a2a-playground" },
