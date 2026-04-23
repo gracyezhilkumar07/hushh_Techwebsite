@@ -200,7 +200,7 @@ export default function Footer() {
         </div>
 
         {/* Copyright */}
-        <p className="text-gray-400 text-sm font-normal mb-4">
+        <p className="text-gray-400 text-sm font-normal mb-4" suppressHydrationWarning>
           © {new Date().getFullYear()} Hushh All Rights Reserved.
         </p>
 
