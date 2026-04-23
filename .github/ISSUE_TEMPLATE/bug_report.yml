@@ -15,7 +15,12 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Include exact routes, commands, or API calls when possible.
+      description: |
+        Include exact routes, commands, or API calls when possible.
+        Example:
+        1. Navigate to /discover-fund-a
+        2. Click on "Join Fund A"
+        3. Observe the error
     validations:
       required: true
   - type: textarea
