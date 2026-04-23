@@ -37,7 +37,7 @@ export default function HushhHackathonPage() {
           className="mt-8 bg-black hover:bg-gray-800 text-white transition-colors duration-200 px-6 py-3 rounded-full text-sm font-medium flex items-center gap-2"
         >
           Return Home
-          <span className="material-symbols-outlined text-sm">arrow_forward</span>
+          <span className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
         </button>
       </main>
 
