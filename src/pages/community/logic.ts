@@ -7,7 +7,6 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useToast } from "@chakra-ui/react";
-import config from "../../resources/config/config";
 import { getPosts, PostData } from "../../data/posts";
 import { formatShortDate, parseDate } from "../../utils/dateFormatter";
 import { useAuthSession } from "../../auth/AuthSessionProvider";
@@ -41,6 +40,15 @@ export interface UnifiedPost {
   description?: string;
   category?: string;
 }
+
+interface ReportsApiResponse {
+  data?: unknown;
+  error?: string;
+  message?: string;
+}
+
+const REPORTS_CONFIG_ERROR =
+  "Reports feed is not configured for this environment.";
 
 /* ── Helpers ── */
 export const toTitleCase = (s: string) =>
@@ -76,6 +84,33 @@ export const getPostUrl = (post: UnifiedPost): string => {
   return `/community/${post.slug}`;
 };
 
+const normalizeReportsPayload = (payload: unknown): UnifiedPost[] => {
+  if (Array.isArray(payload)) {
+    return payload as UnifiedPost[];
+  }
+
+  if (payload && typeof payload === "object") {
+    const nestedData = (payload as ReportsApiResponse).data;
+    if (Array.isArray(nestedData)) {
+      return nestedData as UnifiedPost[];
+    }
+  }
+
+  return [];
+};
+
+const getReportsApiUrl = (): string | null => {
+  if (!ALOHA_FUNDS_API_BASE || !ALOHA_FUNDS_API_KEY) {
+    return null;
+  }
+
+  try {
+    return new URL("/rest/v1/reports?select=*", ALOHA_FUNDS_API_BASE).toString();
+  } catch {
+    return null;
+  }
+};
+
 /* ── Hook ── */
 export const useCommunityListLogic = () => {
   const toast = useToast();
@@ -105,22 +140,60 @@ export const useCommunityListLogic = () => {
     const fetchReports = async () => {
       setApiLoading(true);
       setApiError(null);
+
+      const url = getReportsApiUrl();
+      if (!url) {
+        setApiReports([]);
+        setApiError(REPORTS_CONFIG_ERROR);
+        setApiLoading(false);
+        mountRef.current = false;
+        return;
+      }
+
       try {
-        const url = `${ALOHA_FUNDS_API_BASE}/rest/v1/reports?select=*`;
-        const resp = await axios.get<UnifiedPost[]>(url, {
+        const resp = await axios.get<UnifiedPost[] | ReportsApiResponse>(url, {
           headers: {
             apikey: ALOHA_FUNDS_API_KEY,
             Authorization: `Bearer ${ALOHA_FUNDS_API_KEY}`,
             "Content-Type": "application/json",
           },
+          responseType: "text",
+          transformResponse: [(value) => value],
         });
+
+        const contentType = String(resp.headers["content-type"] || "").toLowerCase();
+        const rawData = typeof resp.data === "string" ? resp.data.trim() : resp.data;
+
+        if (typeof rawData === "string" && contentType.includes("text/html")) {
+          setApiReports([]);
+          setApiError(REPORTS_CONFIG_ERROR);
+          return;
+        }
+
+        let parsedData: unknown = rawData;
+        if (typeof rawData === "string") {
+          try {
+            parsedData = JSON.parse(rawData);
+          } catch {
+            setApiReports([]);
+            setApiError("Reports API returned an invalid response.");
+            return;
+          }
+        }
+
+        const reports = normalizeReportsPayload(parsedData);
         setApiReports(
-          resp.data
+          reports
             .filter((r) => r.id && r.date)
             .map((r) => ({ ...r, isApiReport: true }))
         );
+        if (
+          !Array.isArray(parsedData) &&
+          !Array.isArray((parsedData as ReportsApiResponse)?.data)
+        ) {
+          setApiError("Reports API returned an unexpected payload.");
+        }
       } catch (err: any) {
-        console.error(err);
         setApiError(err.message || "Failed to fetch reports");
       } finally {
         setApiLoading(false);

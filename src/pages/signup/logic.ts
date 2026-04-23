@@ -1,5 +1,5 @@
 /**
- * Signup Page — All Business Logic
+ * Signup Page - All Business Logic
  *
  * Contains:
  * - Auth session check & redirect
@@ -9,29 +9,35 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import config from "../../resources/config/config";
-import {
-  redirectToUrl,
-  resolveOAuthHost,
-} from "../../auth/authHost";
+import { redirectToUrl, resolveOAuthHost } from "../../auth/authHost";
 import type { OAuthStartResult } from "../../auth/session";
-import { DEFAULT_AUTH_REDIRECT, sanitizeInternalRedirect } from "../../utils/security";
+import {
+  DEFAULT_AUTH_REDIRECT,
+  sanitizeInternalRedirect,
+} from "../../utils/security";
 import { useAuthSession } from "../../auth/AuthSessionProvider";
 import { normalizeLegacyOnboardingRedirectTarget } from "../../services/onboarding/flow";
 
-/* ─── Types ─── */
+/* Types */
 export interface SignupLogic {
   isLoading: boolean;
   isSigningIn: boolean;
+  bootTimedOut: boolean;
   oauthError: string | null;
   oauthFallbackUrl: string | null;
   handleAppleSignIn: () => Promise<void>;
   handleGoogleSignIn: () => Promise<void>;
 }
 
-/* ─── Main Hook ─── */
+const BOOT_TIMEOUT_MS = 4000;
+const MAX_LOADING_TIMEOUT_MS = 5000;
+
+/* Main Hook */
 export const useSignupLogic = (): SignupLogic => {
   const navigate = useNavigate();
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [bootTimedOut, setBootTimedOut] = useState(false);
+  const [maxLoadingTimedOut, setMaxLoadingTimedOut] = useState(false);
   const [oauthError, setOAuthError] = useState<string | null>(null);
   const [oauthFallbackUrl, setOAuthFallbackUrl] = useState<string | null>(null);
   const { status, startOAuth } = useAuthSession();
@@ -48,7 +54,6 @@ export const useSignupLogic = (): SignupLogic => {
   );
   const shouldRedirectToSupportedHost = !hostResolution.supported;
 
-  // Stable redirect path — computed once from URL params
   const { redirectPath, sanitizedRedirectPath } = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     const sanitized = sanitizeInternalRedirect(
@@ -61,10 +66,18 @@ export const useSignupLogic = (): SignupLogic => {
     };
   }, []);
 
+  const shouldKeepLoading =
+    (status === "booting" && !bootTimedOut) || shouldRedirectToSupportedHost;
+
   useEffect(() => {
     if (status !== "booting") {
+      setBootTimedOut(false);
       return;
     }
+
+    const bootTimeoutId = window.setTimeout(() => {
+      setBootTimedOut(true);
+    }, BOOT_TIMEOUT_MS);
 
     const timeoutId = window.setTimeout(() => {
       console.warn("[Signup] Auth session is still booting", {
@@ -73,8 +86,24 @@ export const useSignupLogic = (): SignupLogic => {
       });
     }, 1500);
 
-    return () => window.clearTimeout(timeoutId);
+    return () => {
+      window.clearTimeout(bootTimeoutId);
+      window.clearTimeout(timeoutId);
+    };
   }, [status]);
+
+  useEffect(() => {
+    if (!shouldKeepLoading) {
+      setMaxLoadingTimedOut(false);
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setMaxLoadingTimedOut(true);
+    }, MAX_LOADING_TIMEOUT_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [shouldKeepLoading]);
 
   useEffect(() => {
     if (shouldRedirectToSupportedHost) {
@@ -96,7 +125,6 @@ export const useSignupLogic = (): SignupLogic => {
     );
   }, [navigate, redirectPath, sanitizedRedirectPath, shouldRedirectToSupportedHost]);
 
-  /* Auth session listener — redirect if already logged in */
   useEffect(() => {
     if (shouldRedirectToSupportedHost) {
       return;
@@ -121,7 +149,6 @@ export const useSignupLogic = (): SignupLogic => {
     []
   );
 
-  /* Apple OAuth — prevent double-clicks */
   const handleAppleSignIn = useCallback(async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
@@ -133,7 +160,6 @@ export const useSignupLogic = (): SignupLogic => {
     }
   }, [handleOAuthFailure, isSigningIn, startOAuth]);
 
-  /* Google OAuth — prevent double-clicks */
   const handleGoogleSignIn = useCallback(async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
@@ -146,8 +172,9 @@ export const useSignupLogic = (): SignupLogic => {
   }, [handleOAuthFailure, isSigningIn, startOAuth]);
 
   return {
-    isLoading: status === "booting" || shouldRedirectToSupportedHost,
+    isLoading: shouldKeepLoading && !maxLoadingTimedOut,
     isSigningIn,
+    bootTimedOut,
     oauthError,
     oauthFallbackUrl,
     handleAppleSignIn,

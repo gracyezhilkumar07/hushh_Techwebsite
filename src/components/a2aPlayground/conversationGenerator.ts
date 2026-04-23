@@ -24,14 +24,6 @@ import type {
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Validate required environment variables
-if (!SUPABASE_URL) {
-  console.error('[A2A Playground] VITE_SUPABASE_URL environment variable is required');
-}
-if (!SUPABASE_ANON_KEY) {
-  console.error('[A2A Playground] VITE_SUPABASE_ANON_KEY environment variable is required');
-}
-
 // A2A Protocol Message Type - Extended for Agentic Negotiation
 interface A2AProtocolMessage {
   sequence: number;
@@ -231,6 +223,16 @@ async function callA2AProtocolApi(
   migrationLink?: string;
   error?: string;
 }> {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return {
+      success: false,
+      taskId: '',
+      status: 'ERROR',
+      conversation: [],
+      error: 'A2A Playground requires Supabase environment variables to be configured.',
+    };
+  }
+
   try {
     const response = await fetch(`${SUPABASE_URL}/functions/v1/kyc-agent-a2a-protocol/sendMessage`, {
       method: 'POST',
@@ -265,8 +267,7 @@ async function callA2AProtocolApi(
       conversation: data.conversation || [],
       migrationLink: data.migration_link,
     };
-  } catch (error) {
-    console.error('A2A Protocol API call failed:', error);
+  } catch {
     return {
       success: false,
       taskId: '',

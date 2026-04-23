@@ -17,12 +17,14 @@ interface Config {
   supabaseClient?: SupabaseClient;
 }
 
-function readClientEnv(value: string | undefined, name: string, fallback = ""): string {
+function readClientEnv(value: string | undefined, _name: string, fallback = ""): string {
   if (typeof value === "string" && value.trim().length > 0) {
     return value.trim();
   }
 
-  console.error(`[Config] Missing required client environment variable: ${name}`);
+  if (import.meta.env.MODE === "test") {
+    console.error(`[Config] Missing required client environment variable: ${_name}`);
+  }
   return fallback;
 }
 

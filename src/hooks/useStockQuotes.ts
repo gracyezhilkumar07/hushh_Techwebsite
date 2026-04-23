@@ -176,17 +176,19 @@ function generateFallbackData(): StockQuote[] {
 // Hook for fetching stock quotes via Supabase edge function
 export function useStockQuotes(refreshInterval = 120000) {
   const [quotes, setQuotes] = useState<StockQuote[]>(generateFallbackData());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(SUPABASE_URL && SUPABASE_ANON_KEY));
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const fetchAllQuotes = useCallback(async () => {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
     try {
       setError(null);
-
-      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-        throw new Error('VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is not configured');
-      }
       
       // Call Supabase edge function
       const response = await fetch(`${SUPABASE_URL}/functions/v1/stock-quotes`, {
@@ -222,8 +224,7 @@ export function useStockQuotes(refreshInterval = 120000) {
         setLastUpdated(new Date());
       }
       setLoading(false);
-    } catch (err) {
-      console.error('Error fetching stock quotes:', err);
+    } catch {
       setError('Failed to fetch stock quotes');
       setLoading(false);
     }

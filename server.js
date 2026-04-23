@@ -10,6 +10,7 @@
  */
 
 import express from 'express';
+import { existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -19,6 +20,8 @@ const __dirname = dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 8080;
 const DIST_DIR = join(__dirname, 'dist');
+const DIST_INDEX = join(DIST_DIR, 'index.html');
+const HAS_DIST_BUILD = existsSync(DIST_INDEX);
 
 // ---------------------------------------------------------------------------
 // Middleware
@@ -137,6 +140,31 @@ app.get('/metric', (_req, res) => {
 });
 
 app.get('*', (req, res) => {
+  if (!HAS_DIST_BUILD) {
+    if (process.env.NODE_ENV !== 'production') {
+      res
+        .status(503)
+        .type('html')
+        .send(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frontend Build Missing</title>
+  </head>
+  <body style="font-family: Arial, sans-serif; padding: 24px; line-height: 1.5;">
+    <h1>Frontend build not found</h1>
+    <p>The API server is running, but <code>dist/index.html</code> does not exist yet.</p>
+    <p>For local development, run <code>npm run dev</code> for the Vite app, or run <code>npm run build</code> before using <code>npm run dev:api</code> to serve the built frontend from Express.</p>
+  </body>
+</html>`);
+      return;
+    }
+
+    res.status(500).json({ error: 'Frontend build is missing' });
+    return;
+  }
+
   // Set no-cache for dynamic pages
   const isNoCachePath = NO_CACHE_PATHS.some((p) => req.path === p || req.path.startsWith(p + '/'));
   if (isNoCachePath || req.path === '/' || req.path === '/index.html') {

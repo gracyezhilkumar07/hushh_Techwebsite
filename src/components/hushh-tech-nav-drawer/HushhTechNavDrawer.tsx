@@ -5,6 +5,7 @@
  */
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import hushhLogo from "../images/Hushhogo.png";
 import { useAuthSession } from "../../auth/AuthSessionProvider";
 
@@ -16,27 +17,6 @@ interface NavItem {
   subtitle?: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { icon: "home", label: "Home", path: "/" },
-  { icon: "menu_book", label: "Our Philosophy", path: "/philosophy" },
-  { icon: "pie_chart", label: "Fund A", path: "/discover-fund-a" },
-  { icon: "groups", label: "Community", path: "/community" },
-  { icon: "verified_user", label: "KYC Studio Alpha", path: "/kyc" },
-];
-
-const HIGHLIGHT_ITEM: NavItem = {
-  icon: "lock",
-  label: "Unlock 300K Coins",
-  subtitle: "$1 or use coupon code",
-  path: "/unlock-coins",
-  highlight: true,
-};
-
-const BOTTOM_NAV: NavItem[] = [
-  { icon: "mail", label: "Contact", path: "/contact" },
-  { icon: "help", label: "FAQ", path: "/faq" },
-];
-
 interface HushhTechNavDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -46,9 +26,41 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { status, signOut } = useAuthSession();
   const isAuthenticated = status === "authenticated";
+
+  const navItems: NavItem[] = [
+    { icon: "home", label: t("nav.home"), path: "/" },
+    {
+      icon: "menu_book",
+      label: t("nav.ourPhilosophy"),
+      path: "/about/leadership",
+    },
+    { icon: "pie_chart", label: t("nav.fundA"), path: "/discover-fund-a" },
+    { icon: "groups", label: t("nav.community"), path: "/community" },
+    {
+      icon: "verified_user",
+      label: t("nav.kycStudio"),
+      path: "/a2a-playground",
+    },
+  ];
+
+  const highlightItem: NavItem = {
+    icon: "lock",
+    label: t("nav.unlockCoins", { defaultValue: "Unlock 300K Coins" }),
+    subtitle: t("nav.unlockCoinsSubtitle", {
+      defaultValue: "$1 or use coupon code",
+    }),
+    path: "/onboarding/meet-ceo",
+    highlight: true,
+  };
+
+  const bottomNav: NavItem[] = [
+    { icon: "mail", label: t("nav.contact"), path: "/contact" },
+    { icon: "help", label: t("nav.faq"), path: "/faq" },
+  ];
 
   /* Lock body scroll when drawer is open */
   useEffect(() => {
@@ -62,7 +74,7 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
     };
   }, [isOpen]);
 
-  const handleNavigate = (path: string) => {
+  const handleLinkClick = (path: string) => {
     onClose();
     navigate(path);
   };
@@ -102,10 +114,10 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
       <div className="flex-1 px-8 pt-6 pb-8 flex flex-col justify-between overflow-y-auto">
         <div className="space-y-1">
           {/* Main nav items */}
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <button
               key={item.path}
-              onClick={() => handleNavigate(item.path)}
+              onClick={() => handleLinkClick(item.path)}
               className="group flex items-center gap-5 py-4 border-b border-gray-50 hover:bg-hushh-blue/5 transition-colors -mx-4 px-4 rounded-xl w-full text-left"
             >
               <div className="w-8 h-8 rounded-full bg-gray-50 group-hover:bg-hushh-blue/10 border border-transparent group-hover:border-hushh-blue/20 flex items-center justify-center transition-all">
@@ -121,20 +133,20 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
 
           {/* Highlight card — unlock coins */}
           <button
-            onClick={() => handleNavigate(HIGHLIGHT_ITEM.path)}
+            onClick={() => handleLinkClick("/onboarding/meet-ceo")}
             className="group flex items-center gap-5 py-5 my-2 -mx-4 px-4 rounded-xl bg-hushh-blue/5 border border-hushh-blue/20 w-full text-left hover:bg-hushh-blue/10 transition-colors"
           >
             <div className="w-8 h-8 rounded-full bg-white border border-hushh-blue/20 flex items-center justify-center">
               <span className="material-symbols-outlined text-hushh-blue !text-[1rem]">
-                {HIGHLIGHT_ITEM.icon}
+                {highlightItem.icon}
               </span>
             </div>
             <div className="flex flex-col leading-tight">
               <span className="text-[0.95rem] font-semibold text-gray-900 tracking-wide">
-                {HIGHLIGHT_ITEM.label}
+                {highlightItem.label}
               </span>
               <span className="text-[0.7rem] text-gray-500 font-medium mt-0.5">
-                {HIGHLIGHT_ITEM.subtitle}
+                {highlightItem.subtitle}
               </span>
             </div>
             <span className="ml-auto material-symbols-outlined text-hushh-blue/40 !text-[1rem]">
@@ -143,10 +155,10 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
           </button>
 
           {/* Bottom nav items */}
-          {BOTTOM_NAV.map((item) => (
+          {bottomNav.map((item) => (
             <button
               key={item.path}
-              onClick={() => handleNavigate(item.path)}
+              onClick={() => handleLinkClick(item.path)}
               className="group flex items-center gap-5 py-4 border-b border-gray-50 hover:bg-hushh-blue/5 transition-colors -mx-4 px-4 rounded-xl w-full text-left"
             >
               <div className="w-8 h-8 rounded-full bg-gray-50 group-hover:bg-hushh-blue/10 border border-transparent group-hover:border-hushh-blue/20 flex items-center justify-center transition-all">
@@ -166,7 +178,7 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
           {isAuthenticated ? (
             <>
               <button
-                onClick={() => handleNavigate("/hushh-user-profile")}
+                onClick={() => handleLinkClick("/hushh-user-profile")}
                 className="flex items-center gap-5 group w-full text-left"
               >
                 <div className="w-8 h-8 rounded-full bg-hushh-blue text-white flex items-center justify-center">
@@ -185,7 +197,7 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
                   Log Out
                 </button>
                 <button
-                  onClick={() => handleNavigate("/delete-account")}
+                  onClick={() => handleLinkClick("/delete-account")}
                   className="text-left text-[0.85rem] font-medium text-gray-400 hover:text-red-500 transition-colors tracking-wide"
                 >
                   Delete Account
@@ -195,13 +207,13 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
           ) : (
             <div className="flex flex-col gap-4 pl-[3.25rem]">
               <button
-                onClick={() => handleNavigate("/login")}
+                onClick={() => handleLinkClick("/login")}
                 className="text-left text-[0.85rem] font-medium text-gray-500 hover:text-hushh-blue transition-colors tracking-wide"
               >
                 Log In
               </button>
               <button
-                onClick={() => handleNavigate("/signup")}
+                onClick={() => handleLinkClick("/signup")}
                 className="text-left text-[0.85rem] font-medium text-gray-400 hover:text-hushh-blue transition-colors tracking-wide"
               >
                 Sign Up

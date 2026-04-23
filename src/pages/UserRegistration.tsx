@@ -5,11 +5,7 @@ import resources from "../resources/resources";
 import { notification } from "antd";
 import axios from "axios";
 
-// API configuration - Production API endpoint
 const API_ENDPOINT = "https://hushh-api-53407187172.us-central1.run.app/api/hushhtech-wrapper";
-
-console.log("=== API Configuration ===");
-console.log("API Endpoint:", API_ENDPOINT);
 
 interface UserData {
   first_name: string;

@@ -1,5 +1,5 @@
 /**
- * Login Page — All Business Logic
+ * Login Page - All Business Logic
  *
  * Contains:
  * - Auth session check & redirect
@@ -10,16 +10,16 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import config from "../../resources/config/config";
-import {
-  redirectToUrl,
-  resolveOAuthHost,
-} from "../../auth/authHost";
+import { redirectToUrl, resolveOAuthHost } from "../../auth/authHost";
 import type { OAuthStartResult } from "../../auth/session";
-import { DEFAULT_AUTH_REDIRECT, sanitizeInternalRedirect } from "../../utils/security";
+import {
+  DEFAULT_AUTH_REDIRECT,
+  sanitizeInternalRedirect,
+} from "../../utils/security";
 import { useAuthSession } from "../../auth/AuthSessionProvider";
 import { normalizeLegacyOnboardingRedirectTarget } from "../../services/onboarding/flow";
 
-/* ─── Types ─── */
+/* Types */
 export interface LoginLogic {
   isLoading: boolean;
   isSigningIn: boolean;
@@ -30,11 +30,11 @@ export interface LoginLogic {
   handleGoogleSignIn: () => Promise<void>;
 }
 
-/* ─── Constants ─── */
+/* Constants */
 const BOOT_TIMEOUT_MS = 4000;
 const MAX_LOADING_TIMEOUT_MS = 5000;
 
-/* ─── Main Hook ─── */
+/* Main Hook */
 export const useLoginLogic = (): LoginLogic => {
   const navigate = useNavigate();
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -57,7 +57,6 @@ export const useLoginLogic = (): LoginLogic => {
   );
   const shouldRedirectToSupportedHost = !hostResolution.supported;
 
-  // Stable redirect path — computed once from URL params
   const { redirectPath, sanitizedRedirectPath } = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     const sanitized = sanitizeInternalRedirect(
@@ -70,7 +69,10 @@ export const useLoginLogic = (): LoginLogic => {
     };
   }, []);
 
-  /* ─── Boot timeout: fires after 4s if auth status stays "booting" ─── */
+  const isBootLoading = status === "booting" && !bootTimedOut;
+  const isRedirectLoading = shouldRedirectToSupportedHost;
+  const shouldKeepLoading = isBootLoading || isRedirectLoading;
+
   useEffect(() => {
     if (status !== "booting") {
       setBootTimedOut(false);
@@ -88,12 +90,15 @@ export const useLoginLogic = (): LoginLogic => {
     return () => window.clearTimeout(timeoutId);
   }, [status]);
 
-  /* ─── Absolute max loading timeout: ALWAYS show buttons after 5s ─── */
   useEffect(() => {
+    if (!shouldKeepLoading) {
+      setMaxLoadingTimedOut(false);
+      return;
+    }
+
     const timeoutId = window.setTimeout(() => {
       setMaxLoadingTimedOut(true);
 
-      // Log diagnostics so we can see WHY the page was still loading
       console.warn("[Login] Absolute max loading timeout reached (5s)", {
         status,
         shouldRedirectToSupportedHost,
@@ -105,22 +110,29 @@ export const useLoginLogic = (): LoginLogic => {
     }, MAX_LOADING_TIMEOUT_MS);
 
     return () => window.clearTimeout(timeoutId);
-    // Run once on mount — never resets
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [
+    bootTimedOut,
+    hostResolution.canonicalEntryUrl,
+    shouldKeepLoading,
+    shouldRedirectToSupportedHost,
+    status,
+  ]);
 
-  /* ─── Log unsupported host for production debugging ─── */
   useEffect(() => {
     if (shouldRedirectToSupportedHost && !hasLoggedRedirectRef.current) {
       hasLoggedRedirectRef.current = true;
-      console.warn("[Login] Unsupported OAuth host — redirecting", {
+      console.warn("[Login] Unsupported OAuth host - redirecting", {
         currentOrigin: window.location.origin,
         canonicalEntryUrl: hostResolution.canonicalEntryUrl,
         configRedirectUrl: config.redirect_url,
         supported: hostResolution.supported,
       });
     }
-  }, [hostResolution.canonicalEntryUrl, hostResolution.supported, shouldRedirectToSupportedHost]);
+  }, [
+    hostResolution.canonicalEntryUrl,
+    hostResolution.supported,
+    shouldRedirectToSupportedHost,
+  ]);
 
   useEffect(() => {
     if (status !== "booting") {
@@ -157,7 +169,6 @@ export const useLoginLogic = (): LoginLogic => {
     );
   }, [navigate, redirectPath, sanitizedRedirectPath, shouldRedirectToSupportedHost]);
 
-  /* Auth session listener — redirect if already logged in */
   useEffect(() => {
     if (shouldRedirectToSupportedHost) {
       return;
@@ -182,7 +193,6 @@ export const useLoginLogic = (): LoginLogic => {
     []
   );
 
-  /* Apple OAuth — prevent double-clicks */
   const handleAppleSignIn = useCallback(async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
@@ -194,7 +204,6 @@ export const useLoginLogic = (): LoginLogic => {
     }
   }, [handleOAuthFailure, isSigningIn, startOAuth]);
 
-  /* Google OAuth — prevent double-clicks */
   const handleGoogleSignIn = useCallback(async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
@@ -206,12 +215,7 @@ export const useLoginLogic = (): LoginLogic => {
     }
   }, [handleOAuthFailure, isSigningIn, startOAuth]);
 
-  // Compute isLoading: allow boot timeout OR absolute max timeout to force-show buttons.
-  // The maxLoadingTimedOut acts as an absolute safety net — no matter what, after 5s
-  // the loading screen disappears and buttons are shown.
-  const isBootLoading = status === "booting" && !bootTimedOut;
-  const isRedirectLoading = shouldRedirectToSupportedHost;
-  const isLoading = (isRedirectLoading || isBootLoading) && !maxLoadingTimedOut;
+  const isLoading = shouldKeepLoading && !maxLoadingTimedOut;
 
   return {
     isLoading,

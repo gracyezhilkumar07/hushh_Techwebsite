@@ -43,13 +43,15 @@ const demoUsers = [
 // =====================================================
 // Environment Configuration for Test/Production
 // =====================================================
-const API_BASE = import.meta.env.VITE_KYC_API_BASE || 
-  `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/kyc-agent-a2a`;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim();
+const API_BASE =
+  import.meta.env.VITE_KYC_API_BASE ||
+  (SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/kyc-agent-a2a` : '');
 
 const IS_DEMO_MODE = import.meta.env.VITE_KYC_DEMO_MODE === 'true';
 const KYC_ENV = import.meta.env.VITE_KYC_ENV || 'development';
 
-if (import.meta.env.DEV) {
+if (import.meta.env.DEV && API_BASE) {
   console.log('[KYC Demo] Environment:', KYC_ENV);
   console.log('[KYC Demo] API Base:', API_BASE);
   console.log('[KYC Demo] Demo Mode:', IS_DEMO_MODE);
@@ -85,6 +87,10 @@ const KYCDemoPage: React.FC = () => {
     const startTime = Date.now();
 
     try {
+      if (!API_BASE) {
+        throw new Error('KYC API is not configured for this environment.');
+      }
+
       addLogEntry({
         direction: 'request',
         from: `${selectedBankInfo?.name} KYC Copilot`,
