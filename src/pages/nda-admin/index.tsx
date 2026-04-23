@@ -23,7 +23,29 @@ interface NDARecord {
   nda_pdf_url: string | null;
 }
 
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
+// This constant should be removed from client-side code.
+// The login logic should be moved to a backend function.
+
+const handleLogin = async () => {
+  try {
+    // Assumes a new 'nda-admin-login' Supabase function.
+    const response = await fetch(`${config.SUPABASE_URL}/functions/v1/nda-admin-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+
+    if (response.ok) {
+      const { token } = await response.json(); // Expect a session token from backend
+      sessionStorage.setItem('nda_admin_token', token);
+      setIsAuthenticated(true);
+    } else {
+      setPasswordError('Incorrect password');
+    }
+  } catch (error) {
+    setPasswordError('An error occurred during login.');
+  }
+};
 const NDA_ADMIN_FETCH_URL = `${config.SUPABASE_URL}/functions/v1/nda-admin-fetch`;
 
 const NDAAdminPage: React.FC = () => {
