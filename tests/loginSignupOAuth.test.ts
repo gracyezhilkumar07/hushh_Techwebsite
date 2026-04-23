@@ -114,6 +114,25 @@ describe("login/signup OAuth UI", () => {
     expect(redirectToUrlMock).not.toHaveBeenCalled();
   });
 
+  it("surfaces OAuth callback errors passed in login query params", async () => {
+    await act(async () => {
+      root.render(
+        React.createElement(
+          MemoryRouter,
+          {
+            initialEntries: [
+              "/login?error=session_expired&error_description=OAuth%20callback%20expired",
+            ],
+          },
+          React.createElement(LoginPage)
+        )
+      );
+    });
+    await flush();
+
+    expect(container.textContent).toContain("OAuth callback expired");
+  });
+
   it("shows a visible loading state while auth bootstrap is still booting", async () => {
     authState.status = "booting";
 

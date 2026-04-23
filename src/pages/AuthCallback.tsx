@@ -17,6 +17,13 @@ const AuthCallback: React.FC = () => {
   const { revalidateSession } = useAuthSession();
   const [verificationStatus, setVerificationStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const redirectToLoginWithError = (errorCode: string, message: string) => {
+    const query = new URLSearchParams({
+      error: errorCode,
+      error_description: message,
+    });
+    navigate(`/login?${query.toString()}`);
+  };
 
   // Get custom redirect from URL param (for Hushh AI and other modules)
   const redirectParam = searchParams.get('redirect');
@@ -90,12 +97,14 @@ const AuthCallback: React.FC = () => {
             console.warn('[Hushh][AuthCallback] Failed to clear auth artifacts', e);
           }
         
+          const loginErrorMessage = exchangeError.message || 'Session expired. Please log in again.';
+
           //Update state
           setVerificationStatus('error');
-          setErrorMessage('Session expired. Please log in again.');
+          setErrorMessage(loginErrorMessage);
         
-          //Redirect to login with error code
-          navigate('/login?error=session_expired');
+          // Redirect to login with a readable error payload.
+          redirectToLoginWithError('session_expired', loginErrorMessage);
         
           return;
         }

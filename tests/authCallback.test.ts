@@ -135,4 +135,38 @@ describe("AuthCallback", () => {
 
     expect(navigateMock).toHaveBeenCalledWith("/delete-account");
   });
+
+  it("redirects OAuth exchange failures to login with a visible error payload", async () => {
+    mockExchangeCodeForSession.mockResolvedValue({
+      data: { session: null },
+      error: { message: "OAuth callback is no longer valid." },
+    });
+
+    await act(async () => {
+      root.render(
+        React.createElement(
+          ChakraProvider,
+          { theme },
+          React.createElement(
+            MemoryRouter,
+            {
+              initialEntries: ["/auth/callback?code=expired-code"],
+            },
+            React.createElement(AuthCallback)
+          )
+        )
+      );
+    });
+    await flush();
+
+    expect(navigateMock.mock.calls.length).toBeGreaterThan(0);
+    const redirectedUrl = navigateMock.mock.calls.at(-1)?.[0] as string;
+    expect(redirectedUrl.startsWith("/login?")).toBe(true);
+    const query = redirectedUrl.split("?")[1] ?? "";
+    const params = new URLSearchParams(query);
+    expect(params.get("error")).toBe("session_expired");
+    expect(params.get("error_description")).toBe(
+      "OAuth callback is no longer valid."
+    );
+  });
 });
