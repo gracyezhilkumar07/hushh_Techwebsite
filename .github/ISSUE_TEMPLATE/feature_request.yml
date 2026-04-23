@@ -19,9 +19,17 @@ body:
     validations:
       required: true
   - type: textarea
-    id: alternatives
+    id: acceptance
     attributes:
-      label: Alternatives considered
+      label: Acceptance criteria
+      description: |
+        How will you know this is complete? Be specific.
+        Example:
+        - [ ] Dark mode toggle appears in navbar
+        - [ ] Clicking toggles between light/dark themes
+        - [ ] Preference persists across page refreshes
+    validations:
+      required: true
   - type: textarea
     id: context
     attributes:
