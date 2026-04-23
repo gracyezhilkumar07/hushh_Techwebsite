@@ -23,13 +23,35 @@ interface NDARecord {
   nda_pdf_url: string | null;
 }
 
-const ADMIN_PASSWORD = '123456';
+// This constant should be removed from client-side code.
+// The login logic should be moved to a backend function.
+
+const handleLogin = async () => {
+  try {
+    // Assumes a new 'nda-admin-login' Supabase function.
+    const response = await fetch(`${config.SUPABASE_URL}/functions/v1/nda-admin-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+
+    if (response.ok) {
+      const { token } = await response.json(); // Expect a session token from backend
+      sessionStorage.setItem('nda_admin_token', token);
+      setIsAuthenticated(true);
+    } else {
+      setPasswordError('Incorrect password');
+    }
+  } catch (error) {
+    setPasswordError('An error occurred during login.');
+  }
+};
 const NDA_ADMIN_FETCH_URL = `${config.SUPABASE_URL}/functions/v1/nda-admin-fetch`;
 
 const NDAAdminPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const highlightUserId = searchParams.get('highlight');
-  
+
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
@@ -132,7 +154,7 @@ const NDAAdminPage: React.FC = () => {
         <div style={styles.loginBox}>
           <h1 style={styles.title}>NDA Admin</h1>
           <p style={styles.subtitle}>Enter password to access NDA records</p>
-          
+
           <input
             type="password"
             value={password}
@@ -142,11 +164,11 @@ const NDAAdminPage: React.FC = () => {
             style={styles.input}
             autoFocus
           />
-          
+
           {passwordError && (
             <p style={styles.error}>{passwordError}</p>
           )}
-          
+
           <button onClick={handleLogin} style={styles.button}>
             Login
           </button>
@@ -181,7 +203,7 @@ const NDAAdminPage: React.FC = () => {
     <div style={styles.container}>
       <h1 style={styles.pageTitle}>NDA Agreements Signed</h1>
       <p style={styles.recordCount}>Total: {ndaRecords.length} records</p>
-      
+
       <div style={styles.tableWrapper}>
         <table style={styles.table}>
           <thead>
@@ -202,7 +224,7 @@ const NDAAdminPage: React.FC = () => {
               </tr>
             ) : (
               ndaRecords.map((record) => (
-                <tr 
+                <tr
                   key={record.user_id}
                   style={{
                     ...styles.tr,
@@ -216,9 +238,9 @@ const NDAAdminPage: React.FC = () => {
                   <td style={styles.td}>{record.nda_signer_ip || 'N/A'}</td>
                   <td style={styles.td}>
                     {record.nda_pdf_url ? (
-                      <a 
-                        href={record.nda_pdf_url} 
-                        target="_blank" 
+                      <a
+                        href={record.nda_pdf_url}
+                        target="_blank"
                         rel="noopener noreferrer"
                         style={styles.pdfLink}
                       >
@@ -235,12 +257,12 @@ const NDAAdminPage: React.FC = () => {
           </tbody>
         </table>
       </div>
-      
-      <button 
+
+      <button
         onClick={() => {
           sessionStorage.removeItem('nda_admin_auth');
           setIsAuthenticated(false);
-        }} 
+        }}
         style={styles.logoutButton}
       >
         Logout
