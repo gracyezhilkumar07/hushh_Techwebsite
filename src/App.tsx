@@ -80,6 +80,7 @@ import AuthRequiredRoute from './components/AuthRequiredRoute';
 import MetricsPage from './pages/metrics';
 import NotFound from './pages/NotFound';
 import GlobalErrorBoundary from "./components/GlobalErrorBoundary";
+// import UnlockCoins from "./pages/UnlockCoins";
 
 
 const KaiIndiaApp = React.lazy(() => import('./kai-india/pages'));
@@ -199,7 +200,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/about/leadership" element={<Leadership />} />
             <Route path="/about/philosophy" element={<Philosophy />} />
-            <Route path="/unlock-coins" element={<UnlockCoins />} />
+            {/* <Route path="/unlock-coins" element={<UnlockCoins />} /> */}
             <Route path="/Login" element={<LoginPage />} />
             <Route path="/Contact" element={<Contact />} />
             <Route path="/contact" element={<Contact />} />

@@ -8,7 +8,7 @@
  *   to prevent infinite loading on any failure path.
  */
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import config from "../../resources/config/config";
 import {
   redirectToUrl,
@@ -33,10 +33,15 @@ export interface LoginLogic {
 /* ─── Constants ─── */
 const BOOT_TIMEOUT_MS = 4000;
 const MAX_LOADING_TIMEOUT_MS = 5000;
+const LOGIN_ERROR_MESSAGES: Record<string, string> = {
+  session_expired: "Your sign-in session expired. Please try again.",
+  access_denied: "Access was denied by the provider. Please try again.",
+};
 
 /* ─── Main Hook ─── */
 export const useLoginLogic = (): LoginLogic => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [bootTimedOut, setBootTimedOut] = useState(false);
   const [maxLoadingTimedOut, setMaxLoadingTimedOut] = useState(false);
@@ -48,18 +53,18 @@ export const useLoginLogic = (): LoginLogic => {
   const hostResolution = useMemo(
     () =>
       resolveOAuthHost(
-        window.location.pathname,
-        window.location.search,
+        location.pathname,
+        location.search,
         config.redirect_url,
         window.location.origin
       ),
-    []
+    [location.pathname, location.search]
   );
   const shouldRedirectToSupportedHost = !hostResolution.supported;
 
   // Stable redirect path — computed once from URL params
   const { redirectPath, sanitizedRedirectPath } = useMemo(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(location.search);
     const sanitized = sanitizeInternalRedirect(
       params.get("redirect"),
       DEFAULT_AUTH_REDIRECT
@@ -68,7 +73,7 @@ export const useLoginLogic = (): LoginLogic => {
       sanitizedRedirectPath: sanitized,
       redirectPath: normalizeLegacyOnboardingRedirectTarget(sanitized),
     };
-  }, []);
+  }, [location.search]);
 
   /* ─── Boot timeout: fires after 4s if auth status stays "booting" ─── */
   useEffect(() => {
@@ -136,6 +141,19 @@ export const useLoginLogic = (): LoginLogic => {
 
     return () => window.clearTimeout(timeoutId);
   }, [status]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const errorCode = params.get("error");
+    const description = params.get("error_description");
+    if (!errorCode && !description) return;
+
+    const normalizedMessage =
+      description?.trim() ||
+      (errorCode ? LOGIN_ERROR_MESSAGES[errorCode] : null) ||
+      "We could not complete sign-in. Please try again.";
+    setOAuthError(normalizedMessage);
+  }, [location.search]);
 
   useEffect(() => {
     if (shouldRedirectToSupportedHost) {
