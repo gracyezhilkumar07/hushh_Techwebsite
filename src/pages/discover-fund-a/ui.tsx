@@ -436,8 +436,9 @@ const FundA = () => {
 
       {/* ═══ Footer Nav ═══ */}
       <div className="block md:hidden">
-  <HushhTechFooter activeTab={HushhFooterTab.FUND_A} />
-</div>
+        <HushhTechFooter activeTab={HushhFooterTab.FUND_A} />
+      </div>
+   </div>
   );
 };
 

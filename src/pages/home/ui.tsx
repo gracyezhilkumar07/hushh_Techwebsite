@@ -277,7 +277,8 @@ export default function HomePage() {
 
       {/* ═══ Footer Nav ═══ */}
       <div className="block md:hidden">
-  <HushhTechFooter activeTab={HushhFooterTab.HOME} />
-</div>
+        <HushhTechFooter activeTab={HushhFooterTab.HOME} />
+      </div>
+    </div>
   );
 }
