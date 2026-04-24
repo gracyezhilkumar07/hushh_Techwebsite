@@ -47,14 +47,13 @@ function maskName(name: string): string {
   if (parts.length === 0) return "";
 
   const maskPart = (part: string) => {
-    const cleanPart = part.replace(/[^\p{L}\p{N}]/gu, "");
-
-    if (cleanPart.length <= 1) {
-      return "***";
-    }
-
-    return cleanPart[0] + "***";  
-  };
+      const cleanPart = part.replace(/[^\p{L}\p{N}]/gu, "");
+      const graphemes = [...cleanPart];
+      if (graphemes.length <= 1) {
+        return "***";
+      }
+      return graphemes[0] + "***";
+    };
 
   return parts.map(maskPart).join(" ");  
 }
