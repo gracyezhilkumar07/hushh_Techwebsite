@@ -133,7 +133,7 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
 
           {/* Highlight card — unlock coins */}
           <button
-            onClick={() => handleLinkClick("/onboarding/meet-ceo")}
+            onClick={() => handleLinkClick(highlightItem.path)}
             className="group flex items-center gap-5 py-5 my-2 -mx-4 px-4 rounded-xl bg-hushh-blue/5 border border-hushh-blue/20 w-full text-left hover:bg-hushh-blue/10 transition-colors"
           >
             <div className="w-8 h-8 rounded-full bg-white border border-hushh-blue/20 flex items-center justify-center">
