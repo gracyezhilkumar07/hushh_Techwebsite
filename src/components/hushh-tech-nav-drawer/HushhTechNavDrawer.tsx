@@ -32,17 +32,17 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
   const isAuthenticated = status === "authenticated";
 
   const navItems: NavItem[] = [
-    { icon: "home", label: t("nav.home"), path: "/" },
+    { icon: "home", label: t("nav.home", { defaultValue: "Home" }), path: "/" },
     {
       icon: "menu_book",
-      label: t("nav.ourPhilosophy"),
+      label: t("nav.ourPhilosophy", { defaultValue: "Our Philosophy" }),
       path: "/about/leadership",
     },
-    { icon: "pie_chart", label: t("nav.fundA"), path: "/discover-fund-a" },
-    { icon: "groups", label: t("nav.community"), path: "/community" },
+    { icon: "pie_chart", label: t("nav.fundA", { defaultValue: "Fund A" }), path: "/discover-fund-a" },
+    { icon: "groups", label: t("nav.community", { defaultValue: "Community" }), path: "/community" },
     {
       icon: "verified_user",
-      label: t("nav.kycStudio"),
+      label: t("nav.kycStudio", { defaultValue: "KYC Studio Alpha" }),
       path: "/a2a-playground",
     },
   ];
