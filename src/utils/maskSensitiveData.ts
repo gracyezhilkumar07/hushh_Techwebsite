@@ -46,14 +46,12 @@ function maskName(name: string): string {
 
   if (parts.length === 0) return "";
 
-  if (parts.length === 1) {
-    return parts[0][0] + "***";
-  }
+  const maskPart = (part: string) => {
+    if (part.length <= 1) return "***";   // critical fix
+    return part[0] + "***";
+  };
 
-  const firstName = parts[0];
-  const lastName = parts[parts.length - 1];
-
-  return `${firstName[0]}*** ${lastName[0]}***`;
+  return parts.map(maskPart).join(" ");
 }
 
 export function maskProfileData(profileData: any): MaskedProfileData {
