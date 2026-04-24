@@ -53,7 +53,7 @@ function maskName(name: string): string {
   const firstName = parts[0];
   const lastName = parts[parts.length - 1];
 
-  return `${firstName[0]}*** ${lastName}`;
+  return `${firstName[0]}*** ${lastName[0]}***`;
 }
 
 export function maskProfileData(profileData: any): MaskedProfileData {
