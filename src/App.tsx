@@ -170,6 +170,8 @@ function App() {
             <Route path='/services/business' element={<Business />} />
             <Route path='/Signup' element={<SignupPage />} />
             <Route path='/faq' element={<Faq />} />
+            <Route path="/carrer-privacy-policy" element={<Navigate to="/career-privacy-policy" replace />} 
+/>
             <Route path='/profile' element={
               <AuthRequiredRoute>
                 <Profile />
@@ -178,7 +180,7 @@ function App() {
             <Route path="/career" element={<Career />} />
             <Route path="/career/*" element={<Career />} />
             <Route path='/privacy-policy' element={<PrivacyPolicy />} />
-            <Route path='/carrer-privacy-policy' element={<CareersPrivacyPolicy />} />
+            <Route path='/career-privacy-policy' element={<CareersPrivacyPolicy />} />
             <Route path="/community" element={
               <CommunityPage />
             } />
