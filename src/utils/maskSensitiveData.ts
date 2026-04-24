@@ -39,9 +39,26 @@ export interface MaskedProfileData {
   slug: string;
 }
 
+function maskName(name: string): string {
+  if (!name || typeof name !== "string") return "";
+
+  const parts = name.trim().split(" ").filter(Boolean);
+
+  if (parts.length === 0) return "";
+
+  if (parts.length === 1) {
+    return parts[0][0] + "***";
+  }
+
+  const firstName = parts[0];
+  const lastName = parts[parts.length - 1];
+
+  return `${firstName[0]}*** ${lastName}`;
+}
+
 export function maskProfileData(profileData: any): MaskedProfileData {
   return {
-    name: profileData.name,
+    name: maskName(profileData.name),
     email: maskEmail(profileData.email),
     age: profileData.age,
     phone: maskPhone(profileData.phone_number, profileData.phone_country_code),
