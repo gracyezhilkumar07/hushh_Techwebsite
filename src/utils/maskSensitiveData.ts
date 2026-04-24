@@ -47,7 +47,7 @@ function maskName(name: string): string {
   if (parts.length === 0) return "";
 
   const maskPart = (part: string) => {
-    const cleanPart = part.replace(/[^a-zA-Z0-9]/g, "");
+    const cleanPart = part.replace(/[^\p{L}\p{N}]/gu, "");
 
     if (cleanPart.length <= 1) {
       return "***";
