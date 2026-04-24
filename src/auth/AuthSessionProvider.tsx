@@ -54,6 +54,7 @@ export const AuthSessionProvider: React.FC<{
   const [snapshot, setSnapshot] =
     useState<AuthSessionSnapshot>(INITIAL_SNAPSHOT);
   const pendingSignedOutStateRef = useRef<PendingSignedOutState | null>(null);
+  const validatedAccessTokenRef = useRef<string | null>(null);
 
   const applySnapshot = useCallback((nextSnapshot: AuthSessionSnapshot) => {
     setSnapshot((currentSnapshot) => {
@@ -97,6 +98,7 @@ export const AuthSessionProvider: React.FC<{
       broadcast = false
     ) => {
       pendingSignedOutStateRef.current = { status, reason };
+      validatedAccessTokenRef.current = null;
       clearLegacyAuthStorage();
       await clearSupabaseSession(supabase);
       applyClearedState(status, reason);
@@ -131,12 +133,47 @@ export const AuthSessionProvider: React.FC<{
   // This eliminates the 'booting' state almost immediately.
   // onAuthStateChange below handles INITIAL_SESSION for the definitive state.
   useEffect(() => {
+    let cancelled = false;
+
     const bootFromLocalStorage = async () => {
       const localSnapshot = await getLocalSession(supabase);
+      if (cancelled) {
+        return;
+      }
+
       applySnapshot(localSnapshot);
+
+      const accessToken = localSnapshot.session?.access_token ?? null;
+      validatedAccessTokenRef.current = accessToken;
+
+      if (localSnapshot.status !== "authenticated" || !accessToken) {
+        return;
+      }
+
+      const validatedSnapshot = await getValidatedSession(supabase);
+      if (
+        cancelled ||
+        validatedAccessTokenRef.current !== accessToken
+      ) {
+        return;
+      }
+
+      if (validatedSnapshot.status === "invalidated") {
+        await clearLocalSession(
+          "invalidated",
+          validatedSnapshot.reason || "invalid_session"
+        );
+        return;
+      }
+
+      applySnapshot(validatedSnapshot);
     };
     void bootFromLocalStorage();
-  }, [applySnapshot, supabase]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applySnapshot, clearLocalSession, supabase]);
 
   useEffect(() => {
     if (!supabase) {
@@ -154,6 +191,7 @@ export const AuthSessionProvider: React.FC<{
       if (event === "SIGNED_OUT" || !nextSession) {
         const pendingState = pendingSignedOutStateRef.current;
         pendingSignedOutStateRef.current = null;
+        validatedAccessTokenRef.current = null;
 
         applySnapshot({
           status: pendingState?.status || "anonymous",
@@ -169,12 +207,14 @@ export const AuthSessionProvider: React.FC<{
       // This eliminates redundant getUser() network calls on every
       // INITIAL_SESSION, SIGNED_IN, and TOKEN_REFRESHED event.
       if (nextSession.user?.id && nextSession.access_token) {
+        validatedAccessTokenRef.current = nextSession.access_token;
         applySnapshot({
           status: "authenticated",
           session: nextSession,
           user: nextSession.user,
         });
       } else {
+        validatedAccessTokenRef.current = null;
         applySnapshot({
           status: "anonymous",
           session: null,
@@ -199,6 +239,8 @@ export const AuthSessionProvider: React.FC<{
 
       // Only update if local session still exists (no-op if anonymous)
       if (localSnapshot.status === "authenticated") {
+        validatedAccessTokenRef.current =
+          localSnapshot.session?.access_token ?? null;
         applySnapshot(localSnapshot);
       }
     };
@@ -250,6 +292,7 @@ export const AuthSessionProvider: React.FC<{
 
   const signOut = useCallback(async () => {
     clearLegacyAuthStorage();
+    validatedAccessTokenRef.current = null;
 
     if (!supabase) {
       applyClearedState("anonymous", "signed_out");
