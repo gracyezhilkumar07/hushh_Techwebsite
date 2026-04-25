@@ -2,35 +2,17 @@ import { Link } from 'react-router-dom';
 
 const NotFound = () => {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-        textAlign: 'center',
-        padding: '2rem',
-        fontFamily: 'sans-serif',
-      }}
-    >
-      <h1 style={{ fontSize: '6rem', margin: 0, color: '#e91e8c' }}>404</h1>
-      <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>
+    <div className="flex flex-col items-center justify-center min-h-screen text-center px-8">
+      <h1 className="text-8xl font-bold text-pink-500 mb-4">404</h1>
+      <h2 className="text-2xl font-semibold mb-4">
         Page Not Found
       </h2>
-      <p style={{ color: '#666', marginBottom: '2rem' }}>
+      <p className="text-gray-500 mb-8">
         The page you're looking for doesn't exist or has been moved.
       </p>
       <Link
         to="/"
-        style={{
-          backgroundColor: '#e91e8c',
-          color: 'white',
-          padding: '0.75rem 1.5rem',
-          borderRadius: '8px',
-          textDecoration: 'none',
-          fontWeight: 'bold',
-        }}
+        className="bg-pink-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-pink-600 transition-colors"
       >
         Go back Home
       </Link>
