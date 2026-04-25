@@ -76,8 +76,42 @@ describe('hushh-ai-chat trust boundary', () => {
     expect(source).toMatch(/['"`]ip:/);
   });
 
+  it('prefers trusted infra IP headers over the spoofable x-forwarded-for', () => {
+    // The original implementation read x-forwarded-for first, which is
+    // client-controllable and lets a single abuser mint a fresh IP bucket
+    // per request. The fix prefers cf-connecting-ip / x-real-ip and only
+    // falls back to x-forwarded-for as a last resort.
+    const ipFnMatch = source.match(/function\s+_extractClientIp\s*\([^)]*\)\s*:\s*string\s*\{[\s\S]*?\n\}/);
+    expect(ipFnMatch, '_extractClientIp helper must exist').not.toBeNull();
+    const ipFn = ipFnMatch![0];
+    const cfIdx = ipFn.indexOf('cf-connecting-ip');
+    const realIdx = ipFn.indexOf('x-real-ip');
+    const fwdIdx = ipFn.indexOf('x-forwarded-for');
+    expect(cfIdx).toBeGreaterThan(-1);
+    expect(realIdx).toBeGreaterThan(-1);
+    expect(fwdIdx).toBeGreaterThan(-1);
+    expect(cfIdx, 'cf-connecting-ip must be checked before x-forwarded-for').toBeLessThan(fwdIdx);
+    expect(realIdx, 'x-real-ip must be checked before x-forwarded-for').toBeLessThan(fwdIdx);
+  });
+
   it('reads the Authorization header (case-insensitively)', () => {
     expect(source).toMatch(/Authorization/);
     expect(source).toMatch(/authorization/);
+  });
+
+  it('does not emit a wildcard Access-Control-Allow-Origin', () => {
+    // Wildcard CORS lets any third-party site call the endpoint from a
+    // user's browser, amplifying the rate-limit bypass into a no-cost
+    // browser-side abuse vector. Keep the origin under an allowlist.
+    expect(
+      source,
+      "Access-Control-Allow-Origin: '*' was the original misconfiguration",
+    ).not.toMatch(/['"`]Access-Control-Allow-Origin['"`]\s*:\s*['"`]\*['"`]/);
+  });
+
+  it('builds CORS headers from a request-scoped allowlist', () => {
+    expect(source).toMatch(/_buildCorsHeaders\s*\(\s*req\s*\)/);
+    expect(source).toMatch(/HUSHH_AI_CHAT_ALLOWED_ORIGINS/);
+    expect(source).toMatch(/['"`]Vary['"`]\s*:\s*['"`]Origin['"`]/);
   });
 });

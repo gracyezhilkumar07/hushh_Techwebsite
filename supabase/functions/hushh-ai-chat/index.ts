@@ -28,9 +28,14 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '
 const _authClient = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
   ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
   : null;
+
 function _extractClientIp(req: Request): string {
-  const reliableIp = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip');
-  if (reliableIp) return reliableIp;
+  // Prefer headers set by trusted upstream infrastructure that the client
+  // cannot forge (`cf-connecting-ip`, `x-real-ip`). Only fall back to
+  // `x-forwarded-for`, which is client-controllable when no proxy
+  // normalizes it, as the last resort.
+  const reliable = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip');
+  if (reliable) return reliable.trim();
 
   const fwd = req.headers.get('x-forwarded-for') || '';
   const first = fwd.split(',')[0]?.trim();
@@ -78,12 +83,46 @@ async function resolveSubject(
   }
 }
 
-// CORS headers
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+// CORS headers — origin is echoed only when it matches the allowlist set in
+// HUSHH_AI_CHAT_ALLOWED_ORIGINS (CSV). When the env var is empty, the
+// production hosts are used as the safe default. A wildcard `*` was previously
+// emitted, which combined with the rate-limit-as-cost-amplifier shape of this
+// endpoint created a real browser-side abuse vector.
+const _BASE_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  'Vary': 'Origin',
 };
+
+const _DEFAULT_ALLOWED_ORIGINS = [
+  'https://hushhtech.com',
+  'https://www.hushhtech.com',
+  'https://hushh-tech.vercel.app',
+];
+
+function _parseAllowedOrigins(): string[] {
+  const raw = Deno.env.get('HUSHH_AI_CHAT_ALLOWED_ORIGINS') || '';
+  const fromEnv = raw
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (fromEnv.length > 0) return fromEnv;
+  return _DEFAULT_ALLOWED_ORIGINS;
+}
+
+function _isLocalhostOrigin(origin: string): boolean {
+  if ((Deno.env.get('ENVIRONMENT') || '').toLowerCase() === 'production') return false;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+
+function _buildCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowed = _parseAllowedOrigins();
+  if (origin && (allowed.includes(origin) || _isLocalhostOrigin(origin))) {
+    return { ..._BASE_CORS_HEADERS, 'Access-Control-Allow-Origin': origin };
+  }
+  return { ..._BASE_CORS_HEADERS };
+}
 
 // GCP Configuration
 const GCP_PROJECT = 'hushone-app';
@@ -161,6 +200,8 @@ interface RequestBody {
 }
 
 serve(async (req: Request) => {
+  const corsHeaders = _buildCorsHeaders(req);
+
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
