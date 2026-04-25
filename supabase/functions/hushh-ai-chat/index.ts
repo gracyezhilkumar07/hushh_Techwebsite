@@ -6,6 +6,7 @@
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import {
   checkRateLimit,
   checkMediaUploadLimit,
@@ -19,6 +20,62 @@ import {
   saveStreamState,
   clearStreamState,
 } from './supabase.ts';
+
+// Server-side Supabase client for auth verification only. Uses service role
+// because Deno.env in Edge Functions inherits the function's secrets context.
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+const _authClient = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
+  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+  : null;
+
+function _extractClientIp(req: Request): string {
+  const fwd = req.headers.get('x-forwarded-for') || '';
+  const first = fwd.split(',')[0]?.trim();
+  if (first) return first;
+  return req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || 'unknown';
+}
+
+/**
+ * Resolve the rate-limit subject from a signature-verified Supabase JWT.
+ * Falls back to a remote-IP bucket so unauthenticated traffic still shares
+ * one bucket per IP instead of bypassing the limiter entirely.
+ *
+ * Never reads `userId` from the request body — that field is client-controlled
+ * and was the source of two abuse vectors:
+ *   1. omitting it skipped the limit (the previous `if (userId)` guard).
+ *   2. rotating it minted a fresh bucket per request, so a single abuser
+ *      could exhaust the underlying Vertex AI quota at zero cost.
+ */
+async function resolveSubject(
+  req: Request,
+): Promise<{ key: string; userId: string | null; source: 'auth' | 'ip' }> {
+  const ipKey = `ip:${_extractClientIp(req)}`;
+
+  if (!_authClient) {
+    return { key: ipKey, userId: null, source: 'ip' };
+  }
+
+  const authHeader = req.headers.get('Authorization') || req.headers.get('authorization') || '';
+  if (!authHeader.toLowerCase().startsWith('bearer ')) {
+    return { key: ipKey, userId: null, source: 'ip' };
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    return { key: ipKey, userId: null, source: 'ip' };
+  }
+
+  try {
+    const { data, error } = await _authClient.auth.getUser(token);
+    if (error || !data?.user?.id) {
+      return { key: ipKey, userId: null, source: 'ip' };
+    }
+    return { key: data.user.id, userId: data.user.id, source: 'auth' };
+  } catch {
+    return { key: ipKey, userId: null, source: 'ip' };
+  }
+}
 
 // CORS headers
 const corsHeaders = {
@@ -93,7 +150,10 @@ interface ChatMessage {
 interface RequestBody {
   message: string;
   chatId: string;
-  userId?: string;
+  // userId is intentionally absent: the rate-limit subject is derived from
+  // the verified Supabase JWT in the Authorization header (or the remote IP
+  // when no valid token is present). Trusting a body field would let any
+  // caller bypass the limit by rotating it per request.
   mediaUrls?: string[];
   history?: ChatMessage[];
   model?: ModelKey; // Selected AI model (flash, standard, pro, advanced)
@@ -125,12 +185,12 @@ serve(async (req: Request) => {
 
   try {
     const body: RequestBody = await req.json();
-    const { message, chatId, userId, mediaUrls = [], history = [], model } = body;
-    
+    const { message, chatId, mediaUrls = [], history = [], model } = body;
+
     // Validate and get model configuration (handle string input)
     const modelKey = (model && model in AVAILABLE_MODELS) ? model as ModelKey : DEFAULT_MODEL;
     const selectedModel = AVAILABLE_MODELS[modelKey];
-    
+
     console.log('Requested model:', model, '-> Using:', modelKey, selectedModel.name);
 
     if (!message) {
@@ -140,29 +200,33 @@ serve(async (req: Request) => {
       );
     }
 
+    // Resolve the rate-limit subject from the verified Supabase JWT.
+    // Falls back to remote-IP bucket so unauthenticated traffic still
+    // shares one bucket per IP instead of bypassing the limiter entirely.
+    const subject = await resolveSubject(req);
+    const userId = subject.userId;
+
     // ============================================
-    // Supabase: Rate Limiting (100 requests/minute)
+    // Supabase: Rate Limiting (100 requests/minute, always enforced)
     // ============================================
-    if (userId) {
-      const rateLimit = await checkRateLimit(userId, 100, 60);
-      if (!rateLimit.allowed) {
-        return new Response(
-          JSON.stringify({ 
-            error: 'Rate limit exceeded', 
-            retryAfter: rateLimit.resetIn,
-            remaining: rateLimit.remaining 
-          }),
-          { 
-            status: 429, 
-            headers: { 
-              ...corsHeaders, 
-              'Content-Type': 'application/json',
-              'X-RateLimit-Remaining': String(rateLimit.remaining),
-              'Retry-After': String(rateLimit.resetIn),
-            } 
-          }
-        );
-      }
+    const rateLimit = await checkRateLimit(subject.key, 100, 60);
+    if (!rateLimit.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: 'Rate limit exceeded',
+          retryAfter: rateLimit.resetIn,
+          remaining: rateLimit.remaining,
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+            'X-RateLimit-Remaining': String(rateLimit.remaining),
+            'Retry-After': String(rateLimit.resetIn),
+          },
+        }
+      );
     }
 
     // ============================================
