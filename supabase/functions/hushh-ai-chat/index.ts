@@ -29,10 +29,12 @@ const _authClient = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
   ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
   : null;
 function _extractClientIp(req: Request): string {
-  return req.headers.get('cf-connecting-ip')
-    || req.headers.get('x-real-ip')
-    || (req.headers.get('x-forwarded-for') || '').split(',')[0]?.trim()
-    || 'unknown';
+  const reliableIp = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip');
+  if (reliableIp) return reliableIp;
+
+  const fwd = req.headers.get('x-forwarded-for') || '';
+  const first = fwd.split(',')[0]?.trim();
+  return first || 'unknown';
 }
 
 /**
