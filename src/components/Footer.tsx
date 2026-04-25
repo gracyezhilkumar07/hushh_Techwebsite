@@ -1,24 +1,12 @@
-import { toast, ToastContainer } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaGlobe, FaAt, FaRss, FaPhone } from "react-icons/fa";
 import HushhLogo from "./images/Hushhogo.png";
-import { useAuthSession } from "../auth/AuthSessionProvider";
+
 
 export default function Footer() {
-  const { status } = useAuthSession();
-  const isLoggedIn = status === "authenticated";
 
-  // Function to handle PDF download
-  const handleDownload = (pdfPath: string) => {
-    if (isLoggedIn) {
-      const link = document.createElement("a");
-      link.href = pdfPath;
-      link.download = pdfPath.split("/").pop() || "download";
-      link.click();
-    } else {
-      toast.error("Please log in first to access this content.");
-    }
-  };
+
 
   return (
     <footer className="relative z-10 bg-[#0B0C10] border-t border-[#1F2937]">
@@ -28,9 +16,9 @@ export default function Footer() {
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-3 text-white">
             {/* Hushh Logo */}
-            <img 
-              src={HushhLogo} 
-              alt="Hushh Logo" 
+            <img
+              src={HushhLogo}
+              alt="Hushh Logo"
               className="w-10 h-10 object-contain"
             />
             <h2 className="tracking-tight text-[22px] font-extrabold leading-tight">
@@ -46,8 +34,8 @@ export default function Footer() {
         <div className="rounded-xl border border-[#1F2937] bg-[#161d2b] p-5 flex flex-col gap-4 shadow-sm mb-8">
           <div className="flex items-start justify-between">
             <div className="flex flex-col gap-1">
-              <a 
-                href="tel:+18884621726" 
+              <a
+                href="tel:+18884621726"
                 className="text-white text-lg font-bold leading-tight hover:text-[#135bec] transition-colors flex items-center gap-2"
               >
                 (888) 462-1726
@@ -73,60 +61,60 @@ export default function Footer() {
           <nav className="flex flex-col gap-0 border-l border-[#1F2937] pl-4">
             <div className="grid grid-cols-2 gap-x-8">
               <div className="space-y-0">
-                <a 
-                  href="/about/leadership" 
+                <a
+                  href="/about/leadership"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   About Us
                 </a>
-                <a 
-                  href="/discover-fund-a" 
+                <a
+                  href="/discover-fund-a"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   Fund A
                 </a>
-                <a 
-                  href="https://www.hushh.ai/solutions" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href="https://www.hushh.ai/solutions"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   Solutions
                 </a>
-                <a 
-                  href="/benefits" 
+                <a
+                  href="/benefits"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   Benefits
                 </a>
-                <a 
-                  href="/careers" 
+                <a
+                  href="/careers"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   Careers
                 </a>
               </div>
               <div className="space-y-0">
-                <a 
-                  href="/community" 
+                <a
+                  href="/community"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   Community
                 </a>
-                <a 
-                  href="/faq" 
+                <a
+                  href="/faq"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   FAQ
                 </a>
-                <a 
-                  href="/contact" 
+                <a
+                  href="/contact"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   Contact
                 </a>
-                <a 
-                  href="/kyc-verification" 
+                <a
+                  href="/kyc-verification"
                   className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group block"
                 >
                   KYC Verification
@@ -142,26 +130,26 @@ export default function Footer() {
             Legal
           </h3>
           <nav className="flex flex-col gap-0 border-l border-[#1F2937] pl-4">
-            <a 
-              href="/privacy-policy" 
+            <a
+              href="/privacy-policy"
               className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group"
             >
               Website Privacy Policy
             </a>
-            <a 
-              href="/eu-uk-jobs-privacy-policy" 
+            <a
+              href="/eu-uk-jobs-privacy-policy"
               className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group"
             >
               EU and UK Privacy Policies
             </a>
-            <a 
-              href="/california-privacy-policy" 
+            <a
+              href="/california-privacy-policy"
               className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group"
             >
               California Privacy Policy
             </a>
-            <a 
-              href="/carrer-privacy-policy" 
+            <a
+              href="/career-privacy-policy"
               className="py-2 text-gray-300 hover:text-white text-base font-medium flex items-center justify-between group"
             >
               Careers Site Privacy Notice
@@ -177,22 +165,22 @@ export default function Footer() {
       <div className="px-6 pt-8 pb-12 max-w-7xl mx-auto">
         {/* Social Media */}
         <div className="flex gap-4 mb-8">
-          <a 
-            href="https://www.hushh.ai" 
-            target="_blank" 
-            rel="noopener noreferrer" 
+          <a
+            href="https://www.hushh.ai"
+            target="_blank"
+            rel="noopener noreferrer"
             className="w-10 h-10 rounded-full bg-[#1F2937] flex items-center justify-center hover:bg-[#135bec] transition-colors group"
           >
             <FaGlobe className="text-gray-400 group-hover:text-white text-[16px]" />
           </a>
-          <a 
-            href="mailto:support@hushh.ai" 
+          <a
+            href="mailto:support@hushh.ai"
             className="w-10 h-10 rounded-full bg-[#1F2937] flex items-center justify-center hover:bg-[#135bec] transition-colors group"
           >
             <FaAt className="text-gray-400 group-hover:text-white text-[16px]" />
           </a>
-          <a 
-            href="/community" 
+          <a
+            href="/community"
             className="w-10 h-10 rounded-full bg-[#1F2937] flex items-center justify-center hover:bg-[#135bec] transition-colors group"
           >
             <FaRss className="text-gray-400 group-hover:text-white text-[16px]" />
