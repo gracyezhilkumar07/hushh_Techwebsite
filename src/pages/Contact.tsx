@@ -52,7 +52,8 @@ export default function Contact() {
     captcha: ''
   });
 
-  
+  const [errors, setErrors] = useState<any>({});
+  const [loading, setLoading] = useState(false);
 
   const [captchaError, setCaptchaError] = useState<string>('');
   const navigate = useNavigate();
@@ -75,9 +76,42 @@ export default function Contact() {
       [e.target.name]: e.target.value
     });
   };
+  const validate = () => {
+    const newErrors: any = {};
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Name is required";
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (
+      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(formData.email)
+    ) {
+      newErrors.email = "Invalid email format";
+    }
+
+    if (!formData.reason) {
+      newErrors.reason = "Please select a reason";
+    }
+
+    if (!formData.message.trim()) {
+      newErrors.message = "Message is required";
+    }
+
+    return newErrors;
+  };
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const validationErrors = validate();
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
 
     const userCaptcha = parseInt(formData.captcha, 10);
     const correctAnswer = num1 + num2;
@@ -101,7 +135,7 @@ export default function Contact() {
       reason: formData.reason,
       message: formData.message,
     };
-
+    setLoading(true);
     emailjs.send(serviceId, templateId, templateParams, userId)
       .then((result) => {
         console.log('Email sent successfully:', result.text);
@@ -110,6 +144,9 @@ export default function Contact() {
       }, (error) => {
         console.error('Failed to send email:', error.text);
         toast.error('Failed to send email. Please try again later');
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -117,16 +154,16 @@ export default function Contact() {
     <Container maxW="container.xl" py={12} px={{ base: 4, md: 6 }}>
       {/* Main Header */}
       <Box textAlign="center" mb={8}>
-        <Heading 
-          as="h1" 
-          size={{ base: "2xl", md: "3xl" }} 
+        <Heading
+          as="h1"
+          size={{ base: "2xl", md: "3xl" }}
           mb={4}
           letterSpacing="tight"
           fontWeight="500"
         >
           <Text as="span" color="black">Get in </Text>
-          <Text 
-            as="span" 
+          <Text
+            as="span"
             sx={{
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
@@ -138,16 +175,16 @@ export default function Contact() {
             Touch
           </Text>
         </Heading>
-        
-        <Text 
-          fontSize={{ base: "md", md: "lg" }} 
-          maxW="3xl" 
-          mx="auto" 
+
+        <Text
+          fontSize={{ base: "md", md: "lg" }}
+          maxW="3xl"
+          mx="auto"
           color="gray.600"
         >
           Ready to transform your investment strategy? We'd love to hear from you.
         </Text>
-        
+
         <Text mt={4} fontSize={{ base: "md", md: "md" }} color="gray.600">
           For career-related inquiries, please visit our{' '}
           <ChakraLink
@@ -159,38 +196,38 @@ export default function Contact() {
             _hover={{ textDecoration: 'underline' }}
           >
             Jobs page
-          </ChakraLink>. 
+          </ChakraLink>.
           For all other inquiries, please submit the form below.
         </Text>
       </Box>
 
       {/* Contact Form and Information */}
-      <Grid 
-        templateColumns={{ base: "1fr", md: "1fr 1fr" }} 
-        gap={8} 
+      <Grid
+        templateColumns={{ base: "1fr", md: "1fr 1fr" }}
+        gap={8}
         mt={10}
         maxW="container.lg"
         mx="auto"
       >
         {/* Contact Form */}
-        <GridItem 
-          as={Box} 
-          p={8} 
-          borderWidth="1px" 
-          borderRadius="lg" 
-          borderColor="gray.200" 
+        <GridItem
+          as={Box}
+          p={8}
+          borderWidth="1px"
+          borderRadius="lg"
+          borderColor="gray.200"
           bg="white"
           boxShadow="sm"
         >
           <Heading as="h2" size="lg" mb={6}>
             Send us a Message
           </Heading>
-          
-          <form ref={form} onSubmit={handleSubmit}>
+
+          <form ref={form} onSubmit={handleSubmit} noValidate>
             <VStack spacing={4} align="stretch">
-              <FormControl isRequired>
+              <FormControl isRequired isInvalid={errors.name}>
                 <FormLabel fontWeight="medium">Full Name</FormLabel>
-                <Input 
+                <Input
                   name="name"
                   placeholder="Enter your full name"
                   value={formData.name}
@@ -199,11 +236,16 @@ export default function Contact() {
                   borderColor="gray.300"
                   _hover={{ borderColor: "gray.400" }}
                 />
+                {errors.name && (
+                  <Text color="red.500" fontSize="sm">
+                    {errors.name}
+                  </Text>
+                )}
               </FormControl>
-              
+
               <FormControl>
                 <FormLabel fontWeight="medium">Company</FormLabel>
-                <Input 
+                <Input
                   name="company"
                   placeholder="Enter your company name (optional)"
                   value={formData.company}
@@ -213,10 +255,10 @@ export default function Contact() {
                   _hover={{ borderColor: "gray.400" }}
                 />
               </FormControl>
-              
-              <FormControl isRequired>
+
+              <FormControl isRequired isInvalid={errors.email}>
                 <FormLabel fontWeight="medium">Email Address</FormLabel>
-                <Input 
+                <Input
                   name="email"
                   type="email"
                   placeholder="Enter your email address"
@@ -226,11 +268,16 @@ export default function Contact() {
                   borderColor="gray.300"
                   _hover={{ borderColor: "gray.400" }}
                 />
+                {errors.email && (
+                  <Text color="red.500" fontSize="sm">
+                    {errors.email}
+                  </Text>
+                )}
               </FormControl>
-              
+
               <FormControl>
                 <FormLabel fontWeight="medium">Phone Number</FormLabel>
-                <Input 
+                <Input
                   name="phone"
                   placeholder="Enter your phone number (optional)"
                   value={formData.phone}
@@ -240,10 +287,10 @@ export default function Contact() {
                   _hover={{ borderColor: "gray.400" }}
                 />
               </FormControl>
-              
-              <FormControl isRequired>
+
+              <FormControl isRequired isInvalid={errors.reason}>
                 <FormLabel fontWeight="medium">Reason for Contact</FormLabel>
-                <Select 
+                <Select
                   name="reason"
                   placeholder="Select a reason"
                   value={formData.reason}
@@ -258,11 +305,16 @@ export default function Contact() {
                     </option>
                   ))}
                 </Select>
+                {errors.reason && (
+                  <Text color="red.500" fontSize="sm">
+                    {errors.reason}
+                  </Text>
+                )}
               </FormControl>
-              
-              <FormControl isRequired>
+
+              <FormControl isRequired isInvalid={errors.message}>
                 <FormLabel fontWeight="medium">Message</FormLabel>
-                <Textarea 
+                <Textarea
                   name="message"
                   placeholder="Tell us how we can help you..."
                   value={formData.message}
@@ -272,11 +324,16 @@ export default function Contact() {
                   _hover={{ borderColor: "gray.400" }}
                   rows={4}
                 />
+                {errors.message && (
+                  <Text color="red.500" fontSize="sm">
+                    {errors.message}
+                  </Text>
+                )}
               </FormControl>
-              
-              <FormControl isRequired>
+
+              <FormControl isRequired isInvalid={!!captchaError}>
                 <FormLabel fontWeight="medium">What is the sum of {num1} and {num2}?</FormLabel>
-                <Input 
+                <Input
                   name="captcha"
                   placeholder="Enter the answer"
                   value={formData.captcha}
@@ -291,10 +348,13 @@ export default function Contact() {
                   </Text>
                 )}
               </FormControl>
-              
+
               <Box pt={2}>
-                <Button 
+                <Button
                   type="submit"
+                  isLoading={loading}
+                  loadingText="Submitting..."
+                  isDisabled={loading}
                   bg="linear-gradient(to right, #00A9E0, #6DD3EF)"
                   color="white"
                   size="md"
@@ -308,14 +368,14 @@ export default function Contact() {
             </VStack>
           </form>
         </GridItem>
-        
+
         {/* Contact Information */}
         <GridItem>
-          <Box 
-            p={8} 
-            borderWidth="1px" 
-            borderRadius="lg" 
-            borderColor="gray.200" 
+          <Box
+            p={8}
+            borderWidth="1px"
+            borderRadius="lg"
+            borderColor="gray.200"
             bg="white"
             boxShadow="sm"
             mb={8}
@@ -323,7 +383,7 @@ export default function Contact() {
             <Heading as="h2" size="lg" mb={6}>
               Contact Information
             </Heading>
-            
+
             <VStack spacing={6} align="start">
               <HStack spacing={4} align="flex-start">
                 <Icon as={MapPin} color="red.400" boxSize={5} mt={1} />
@@ -333,7 +393,7 @@ export default function Contact() {
                   <Text color="gray.600">Kirkland, WA 98033</Text>
                 </Box>
               </HStack>
-              
+
               <HStack spacing={4} align="flex-start">
                 <Icon as={Phone} color="red.400" boxSize={5} mt={1} />
                 <Box>
@@ -341,7 +401,7 @@ export default function Contact() {
                   <Text color="gray.600">(888) 462-1726</Text>
                 </Box>
               </HStack>
-              
+
               <HStack spacing={4} align="flex-start">
                 <Icon as={Clock} color="red.400" boxSize={5} mt={1} />
                 <Box>
@@ -352,10 +412,10 @@ export default function Contact() {
               </HStack>
             </VStack>
           </Box>
-          
-          <Box 
-            p={8} 
-            borderRadius="lg" 
+
+          <Box
+            p={8}
+            borderRadius="lg"
             bgGradient="linear(to-r, #2A3B47, #1D2D35)"
             color="white"
             boxShadow="md"
@@ -364,7 +424,7 @@ export default function Contact() {
               Ready to Invest?
             </Heading>
             <Text mb={6}>
-              Join forward-thinking investors who are already benefiting from our 
+              Join forward-thinking investors who are already benefiting from our
               AI-driven approach to wealth creation.
             </Text>
             <Button
@@ -379,7 +439,7 @@ export default function Contact() {
           </Box>
         </GridItem>
       </Grid>
-      
+
       <ToastContainer />
     </Container>
   );
