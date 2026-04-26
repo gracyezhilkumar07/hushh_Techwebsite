@@ -395,8 +395,8 @@ const Business = () => {
         </Text>
         <Box display="flex" justifyContent="center" width="100%">
           <iframe
-            style={{ borderRadius: "10px" }}
-            width="950"
+            style={{ borderRadius: "10px", width: "100%", maxWidth: "950px", minHeight: "260px" }}
+            width="100%"
             height="506"
             src="https://www.youtube.com/embed/mXymL7IZBPg?si=ipvIGuTEY7eQlvJC"
             title="YouTube video player"

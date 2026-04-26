@@ -74,11 +74,15 @@ export default function CommunityPage() {
 
         {/* ── Search ── */}
         <section className="mb-4">
+          <label htmlFor="community-search" className="sr-only">
+            Search community articles
+          </label>
           <div className="relative">
             <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 !text-[1.15rem]">
               search
             </span>
             <input
+              id="community-search"
               type="text"
               placeholder="Search articles..."
               value={searchQuery}
@@ -90,8 +94,12 @@ export default function CommunityPage() {
 
         {/* ── Category Filter ── */}
         <section className="mb-8">
+          <label htmlFor="community-category" className="sr-only">
+            Filter articles by category
+          </label>
           <div className="relative">
             <select
+              id="community-category"
               value={selectedCategory}
               onChange={(e) => onCategoryChange(e.target.value)}
               className="w-full h-12 px-4 rounded-2xl border border-gray-200 bg-white text-[13px] text-black font-light appearance-none focus:outline-none focus:border-hushh-blue transition-colors cursor-pointer"

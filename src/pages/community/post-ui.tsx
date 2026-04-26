@@ -86,14 +86,20 @@ export default function CommunityPostPage() {
                 </span>
               </HushhTechCta>
 
-              <a href={post.pdfUrl} download className="block">
-                <HushhTechCta variant={HushhTechCtaVariant.WHITE}>
-                  Download PDF
-                  <span className="material-symbols-outlined !text-[1.1rem]">
-                    download
-                  </span>
-                </HushhTechCta>
-              </a>
+              <HushhTechCta
+                variant={HushhTechCtaVariant.WHITE}
+                onClick={() => {
+                  const anchor = document.createElement("a");
+                  anchor.href = post.pdfUrl!;
+                  anchor.download = "";
+                  anchor.click();
+                }}
+              >
+                Download PDF
+                <span className="material-symbols-outlined !text-[1.1rem]">
+                  download
+                </span>
+              </HushhTechCta>
             </div>
           </section>
         </main>

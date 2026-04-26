@@ -42,7 +42,7 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: false,
     target: 'es2017',
-    chunkSizeWarningLimit: 5000,
+    chunkSizeWarningLimit: 1000,
     // Security: Strip ALL console statements in production builds
     // Prevents exposure of tokens, financial data, and internal logs
     minify: 'terser',
@@ -59,8 +59,9 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      // Forward API calls to the serverless host in dev (vercel dev runs on 3000 by default)
-      '/api': {
+      // Forward API calls to the serverless host in dev (vercel dev runs on 3000 by default),
+      // except for the shared code which Vite needs to serve directly to the frontend.
+      '^/api/(?!shared/).*': {
         target: 'http://localhost:3000',
         changeOrigin: true,
       },

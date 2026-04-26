@@ -108,20 +108,25 @@ const MobileBottomNav: React.FC = () => {
         {navItems.map((item) => {
           const active = isActive(item);
           return (
-            <Flex
+            <Box
+              as="button"
+              type="button"
               key={item.id}
-              direction="column"
-              align="center"
-              justify="center"
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              justifyContent="center"
               gap="1"
               p="2"
               flex="1"
               h="100%"
-              cursor="pointer"
               onClick={() => navigate(item.path)}
               transition="all 0.2s ease"
               role="group"
+              aria-current={active ? 'page' : undefined}
+              aria-label={item.label}
               _active={{ transform: 'scale(0.95)' }}
+              _focusVisible={{ outline: '2px solid #2F80ED', outlineOffset: '2px' }}
             >
               {/* Icon Container - Blue circle when active */}
               <Flex
@@ -153,7 +158,7 @@ const MobileBottomNav: React.FC = () => {
               >
                 {item.label}
               </Text>
-            </Flex>
+            </Box>
           );
         })}
       </Flex>

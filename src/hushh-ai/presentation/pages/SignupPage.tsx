@@ -201,14 +201,14 @@ export default function HushhAISignupPage() {
           <p className="text-xs text-gray-400 leading-relaxed max-w-[280px] mx-auto">
             By continuing, you agree to our{" "}
             <Link
-              to="/terms"
+              to="/career"
               className="hover:text-gray-600 underline decoration-1 underline-offset-2"
             >
               Terms of Service
             </Link>{" "}
             and{" "}
             <Link
-              to="/privacy"
+              to="/privacy-policy"
               className="hover:text-gray-600 underline decoration-1 underline-offset-2"
             >
               Privacy Policy

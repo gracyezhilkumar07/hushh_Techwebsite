@@ -526,8 +526,8 @@ const Consumers = () => {
           Glimpse into Hushh Wallet{" "}
         </Text>
         <iframe
-          style={{ borderRadius: "15px" }}
-          width="828"
+          style={{ borderRadius: "15px", width: "100%", maxWidth: "828px", minHeight: "240px" }}
+          width="100%"
           height="550"
           src="https://www.youtube.com/embed/WYppPoOSi7k?si=yMlu5PUzuZhueJZm"
           title="YouTube video player"
@@ -797,8 +797,8 @@ const Consumers = () => {
         gap={{ md: "4rem", base: "1rem" }}
       >
         <iframe
-          style={{ borderRadius: "15px" }}
-          width="728"
+          style={{ borderRadius: "15px", width: "100%", maxWidth: "728px", minHeight: "240px" }}
+          width="100%"
           height="550"
           src="https://www.youtube.com/embed/371l4LVRcwo?si=RcUlPxi17GAUWJLS"
           title="Hushh Browser Companion"
@@ -891,12 +891,12 @@ const Consumers = () => {
         </Text>
         <HStack  my={{md:'2.5rem',base:'1.5rem'}} gap={{md:'8rem',base:'2.5rem'}} px={{md:'12rem',base:'1rem'}} boxSizing="border-box" width={'100%'}>
           <iframe
-            width="360"
+            width="100%"
             height="615"
             src="https://www.youtube.com/embed/gGFm5QVsJwg?si=LIBm-M3--HA10I7g"
             title="YouTube video player"
             frameborder="0"
-            style={{borderRadius:'10px'}}
+            style={{ borderRadius: "10px", width: "100%", maxWidth: "360px", minHeight: "320px" }}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerpolicy="strict-origin-when-cross-origin"
             allowfullscreen
@@ -963,12 +963,12 @@ const Consumers = () => {
       </HStack>
  <HStack my={{md:'2.5rem',base:'1.5rem'}} gap={{md:'14rem',base:'2.5rem'}} px={{md:'12rem',base:'1rem'}} boxSizing="border-box" width={'100%'}>
           <iframe
-            width="360"
+            width="100%"
             height="615"
             src="https://www.youtube.com/embed/4tH9j6kIQ0Q?si=3kp9oBbXRdh7Ewab" 
             title="YouTube video player"
             frameborder="0"
-            style={{borderRadius:'10px'}}
+            style={{ borderRadius: "10px", width: "100%", maxWidth: "360px", minHeight: "320px" }}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerpolicy="strict-origin-when-cross-origin"
             allowfullscreen

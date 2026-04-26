@@ -124,7 +124,7 @@ const HushhTechFooter: React.FC<HushhTechFooterProps> = ({
       <button
         key={tab.id}
         onClick={() => handleTabClick(tab)}
-        className="flex flex-col items-center gap-1 group cursor-pointer bg-transparent border-none outline-none"
+        className="flex flex-col items-center gap-1 group cursor-pointer bg-transparent border-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
         aria-label={tab.label}
         tabIndex={0}
       >

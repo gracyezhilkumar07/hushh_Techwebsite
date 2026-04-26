@@ -117,12 +117,17 @@ const FaqPage: React.FC = () => {
             borderWidth="1px"
             borderColor="gray.200"
           >
-            <Flex 
+            <Flex
+              as="button"
+              type="button"
               p={6}
-              cursor="pointer"
               onClick={() => toggleAccordion(index)}
               justify="space-between"
               align="center"
+              w="100%"
+              textAlign="left"
+              aria-expanded={openIndex === index}
+              _focusVisible={{ boxShadow: "outline" }}
             >
               <Heading 
                 as="h3" 
