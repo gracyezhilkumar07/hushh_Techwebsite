@@ -56,12 +56,12 @@ npm run security:gitleaks
 
 See:
 
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [SECURITY.md](SECURITY.md)
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- [SUPPORT.md](SUPPORT.md)
-- [LICENSE](LICENSE)
-- [NOTICE](NOTICE)
+- [CONTRIBUTING.md](./CONTRIBUTING.md)
+- [SECURITY.md](./SECURITY.md)
+- [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
+- [SUPPORT.md](./SUPPORT.md)
+- [LICENSE](./LICENSE)
+- [NOTICE](./NOTICE)
 
 ## Project layout
 
