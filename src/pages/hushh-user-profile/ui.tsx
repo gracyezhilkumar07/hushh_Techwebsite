@@ -60,7 +60,7 @@ const HushhUserProfilePage: React.FC = () => {
       {/* ═══ Header ═══ */}
       <HushhTechBackHeader onBackClick={handleBack} rightType="hamburger" />
 
-      <main className="px-6 flex-grow max-w-md mx-auto w-full pb-48">
+      <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto w-full pb-48">
         {/* ── Hero ── */}
         <section className="py-8">
           <div className="inline-block px-3 py-1 mb-4 border border-hushh-blue/20 rounded-full bg-hushh-blue/5">

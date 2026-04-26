@@ -215,7 +215,7 @@ const PublicInvestorProfilePage: React.FC = () => {
     return (
       <div className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white">
         <HushhTechBackHeader onBackClick={() => navigate('/')} rightLabel="FAQs" />
-        <main className="px-6 flex-grow max-w-md mx-auto w-full flex flex-col items-center justify-center">
+        <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto w-full flex flex-col items-center justify-center">
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-6">
             <User className="w-8 h-8 text-gray-400" />
           </div>
@@ -395,7 +395,7 @@ const PublicInvestorProfilePage: React.FC = () => {
           rightType="hamburger"
         />
 
-        <main className="px-6 flex-grow max-w-md mx-auto w-full pb-48">
+        <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto w-full pb-48">
             
             {/* HOME TAB CONTENT */}
             {activeTab === 'home' && (
@@ -824,7 +824,7 @@ const PublicInvestorProfilePage: React.FC = () => {
 
           {/* Bottom Navigation Bar - Black */}
           <nav className="fixed bottom-0 left-0 right-0 bg-black border-t border-gray-800 z-20">
-            <div className="max-w-md mx-auto flex items-center justify-around py-2 px-4 safe-bottom">
+            <div className="max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto flex items-center justify-around py-2 px-4 safe-bottom">
               <button
                 onClick={() => handleTabChange('home')}
                 className={`flex flex-col items-center gap-1 py-2 px-4 rounded-lg transition-colors ${

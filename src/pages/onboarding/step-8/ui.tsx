@@ -180,7 +180,7 @@ export default function OnboardingReviewStep() {
     <div className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white">
       <HushhTechBackHeader onBackClick={() => navigate('/onboarding/step-7')} rightLabel="FAQs" />
 
-      <main className="px-6 flex-grow max-w-md mx-auto w-full pb-48">
+      <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto w-full pb-48">
         <div className="py-4">
           <div className="flex justify-between text-[11px] font-semibold tracking-wide text-gray-500 mb-3">
             <span>Step {DISPLAY_META.displayStep}/{DISPLAY_META.totalSteps}</span>

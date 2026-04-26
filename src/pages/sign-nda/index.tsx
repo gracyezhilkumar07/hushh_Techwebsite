@@ -358,7 +358,7 @@ const SignNDAPage: React.FC = () => {
       {/* ═══ Common Header ═══ */}
       <HushhTechHeader />
 
-      <main className="px-6 flex-grow max-w-md mx-auto w-full pb-32">
+      <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto w-full pb-32">
         {/* ── Icon + Title ── */}
         <section className="pt-12 pb-8 text-center">
           <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-hushh-blue flex items-center justify-center">

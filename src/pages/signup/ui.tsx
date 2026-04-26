@@ -43,7 +43,7 @@ export default function SignupPage() {
       {/* ═══ Common Header ═══ */}
       <HushhTechHeader />
 
-      <main className="px-6 flex-grow max-w-md mx-auto w-full flex flex-col justify-center pb-12">
+      <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto w-full flex flex-col justify-center pb-12">
         {/* ── Logo ── */}
         <section className="flex justify-center pt-16 pb-8">
           <Link to="/">

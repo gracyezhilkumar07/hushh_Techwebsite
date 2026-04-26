@@ -17,7 +17,7 @@ export default function AuthBootingScreen({
     <div className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white">
       <HushhTechHeader />
 
-      <main className="px-6 flex-grow max-w-md mx-auto w-full flex flex-col justify-center pb-12">
+      <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto w-full flex flex-col justify-center pb-12">
         <section className="flex justify-center pt-16 pb-8">
           <Link to="/">
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#1c1c1e] to-[#2c2c2e] flex items-center justify-center overflow-hidden border border-black/5">

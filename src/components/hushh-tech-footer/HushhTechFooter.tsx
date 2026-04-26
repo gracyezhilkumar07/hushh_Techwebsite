@@ -150,7 +150,7 @@ const HushhTechFooter: React.FC<HushhTechFooterProps> = ({
     <div
       className={`fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pt-4 pointer-events-none ${className}`}
     >
-      <div className="relative max-w-md mx-auto pointer-events-auto">
+      <div className="relative max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto pointer-events-auto">
         <div className="h-[72px] bg-[#050505] rounded-[2rem] flex items-center px-5 relative shadow-2xl">
           <div className="flex items-center w-full justify-between gap-2">
             {tabs.map(renderTab)}

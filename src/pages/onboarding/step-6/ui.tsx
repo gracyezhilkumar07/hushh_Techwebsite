@@ -43,7 +43,7 @@ export default function OnboardingStep9() {
       {/* ═══ Header ═══ */}
       <HushhTechBackHeader onBackClick={handleBack} rightLabel="FAQs" />
 
-      <main className="px-6 flex-grow max-w-md mx-auto w-full pb-48">
+      <main className="px-6 flex-grow max-w-md md:max-w-2xl lg:max-w-5xl xl:max-w-7xl mx-auto w-full pb-48">
         {/* ── Progress Bar ── */}
         <div className="py-4">
           <div className="flex justify-between text-[11px] font-semibold tracking-wide text-gray-500 mb-3">
