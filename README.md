@@ -2,7 +2,27 @@
 
 This repository is the public web and app wrapper for Hushh product surfaces. It contains the frontend, serverless wrapper routes, Supabase assets, tests, and documentation that shape the public experience around Hushh production services.
 
-Repository URL: https://github.com/hushh-labs/hushh_Tech_website
+Repository URL: https://github.com/hushh-labs/hushh_Tech_website  
+Live Site: https://hushh.ai
+
+---
+
+## Table of Contents
+
+- [What this repo is](#what-this-repo-is)
+- [What this repo is not](#what-this-repo-is-not)
+- [Tech Stack](#tech-stack)
+- [Prerequisites](#prerequisites)
+- [Getting Started](#getting-started)
+- [Available Scripts](#available-scripts)
+- [Project Layout](#project-layout)
+- [Production Model](#production-model)
+- [Governance](#governance)
+- [Safe Contribution Areas](#safe-contribution-areas)
+- [Contributing](#contributing)
+- [Security](#security)
+
+---
 
 ## What this repo is
 
@@ -15,6 +35,89 @@ Repository URL: https://github.com/hushh-labs/hushh_Tech_website
 - A source of production secrets, service-account keys, or private credentials
 - A promise that every internal service or deployment detail is exposed here
 - A safe place to commit `.env` files, `.p8` keys, service-account JSON, or vendor API keys
+
+---
+
+## Tech Stack
+
+Here's what this project is built with:
+
+ Layer                    =>                Technology 
+ Framework                =>               React 18 + TypeScript 
+ Build Tool               =>                Vite 
+ Styling                  =>               Tailwind CSS 
+ Database                 =>                Supabase 
+ API Routes               =>                Serverless (Vercel) 
+ Testing                  =>                Vitest 
+ Content                  =>                MDX 
+ Deployment               =>                Vercel 
+
+---
+
+## Prerequisites
+
+You'll need these installed before you start:
+
+- **Node.js** v18 or higher — https://nodejs.org/
+- **npm** v9 or higher (comes with Node.js)
+- **Git** — https://git-scm.com/
+
+Quick check:
+
+```bash
+node --version
+npm --version
+git --version
+```
+
+## Getting Started
+
+### 1. Fork the repo
+
+Hit the **Fork** button on the top right of this page.
+
+### 2. Clone your fork
+
+```bash
+git clone https://github.com/YOUR_USERNAME/hushh_Tech_website.git
+cd hushh_Tech_website
+```
+
+### 3. Install dependencies
+
+```bash
+npm ci
+```
+
+### 4. Set up environment variables
+
+```bash
+cp .env.example .env
+```
+
+Fill in the required values. You'll need valid Supabase and API credentials to run the full app locally. Reach out to the maintainers if you need dev access.
+
+### 5. Start the dev server
+
+```bash
+npm run dev
+```
+
+Opens at `http://localhost:5173` by default.
+
+---
+
+## Available Scripts
+
+| Command | What it does |
+|---------|-------------|
+| `npm ci` | Clean install of dependencies |
+| `npm run dev` | Start local dev server |
+| `npm run build` | Production build |
+| `npm run test` | Run tests |
+| `npm run security:gitleaks` | Scan for accidentally committed secrets |
+
+---
 
 ## Production model
 
@@ -46,15 +149,11 @@ Repository URL: https://github.com/hushh-labs/hushh_Tech_website
 - production GCP and Supabase configuration
 - destructive git history rewrites and incident/security response
 
-## Quick start
+---
 
-```bash
-npm ci
-npm run test
-npm run security:gitleaks
-```
+## Contributing
 
-See:
+Read these before opening a PR:
 
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [SECURITY.md](SECURITY.md)
@@ -63,16 +162,20 @@ See:
 - [LICENSE](LICENSE)
 - [NOTICE](NOTICE)
 
+---
+
 ## Project layout
 
-- `src/`: Active frontend code and route modules
-- `api/`: Serverless wrapper endpoints
-- `supabase/`: Edge functions, migrations, and local Supabase assets
-- `cloud-run/`: Standalone service deployments
-- `scripts/`: Operational and repo-maintenance scripts
-- `docs/`: Architecture, runbooks, and contributor-facing documentation
-- `tests/`: Vitest coverage and route-level verification
-- `public/`: Static assets served directly by Vite
+- `src/` — Active frontend code and route modules
+- `api/` — Serverless wrapper endpoints
+- `supabase/` — Edge functions, migrations, and local Supabase assets
+- `cloud-run/` — Standalone service deployments
+- `scripts/` — Operational and repo-maintenance scripts
+- `docs/` — Architecture, runbooks, and contributor-facing documentation
+- `tests/` — Vitest coverage and route-level verification
+- `public/` — Static assets served directly by Vite
+
+---
 
 ## Repo conventions
 
@@ -83,3 +186,7 @@ See:
 - Prefer PR-sized, decision-clear changes over broad mixed diffs
 - Follow Apache-2.0 contribution expectations for attribution, notice handling, and review traceability
 - Use `git commit -s` so commit history carries a DCO sign-off
+
+## Security
+
+Don't commit secrets, tokens, API keys, or `.env` files. Don't report vulnerabilities through public issues. See [SECURITY.md](SECURITY.md) for the full policy.
