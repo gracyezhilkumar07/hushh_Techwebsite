@@ -37,7 +37,9 @@ const DeleteAccountModal = ({
     setIsDeleting(true);
 
     try {
-      console.log("[DeleteAccount] Starting account deletion process...");
+      if (process.env.NODE_ENV === "development") {
+  console.log("[DeleteAccount] Starting account deletion process...");
+}
 
       const { data: refreshData, error: refreshError } =
         await config.supabaseClient.auth.refreshSession();
@@ -59,9 +61,11 @@ const DeleteAccountModal = ({
           );
         }
 
-        console.log("[DeleteAccount] Using validated fallback session...");
+        // Removed unnecessary fallback session log
       } else if (refreshData.session?.access_token) {
-        console.log("[DeleteAccount] Session refreshed successfully");
+        if (process.env.NODE_ENV === "development") {
+  console.log("[DeleteAccount] Session refreshed successfully");
+}
         accessToken = refreshData.session.access_token;
       } else {
         console.error("[DeleteAccount] No session after refresh");
@@ -70,7 +74,9 @@ const DeleteAccountModal = ({
         );
       }
 
-      console.log("[DeleteAccount] Calling delete endpoint...");
+      if (process.env.NODE_ENV === "development") {
+  console.log("[DeleteAccount] Calling delete endpoint...");
+}
       const response = await fetch("/api/delete-account", {
         method: "POST",
         headers: {
@@ -86,7 +92,9 @@ const DeleteAccountModal = ({
         throw new Error(data?.error || "Failed to delete account");
       }
 
-      console.log("[DeleteAccount] Account deleted successfully", data);
+      if (process.env.NODE_ENV === "development") {
+  console.log("[DeleteAccount] Account deleted successfully");
+}
       await handleAccountDeleted();
 
       toast({
