@@ -60,6 +60,7 @@ Security contract:
 - Do not send attachments, raw item data, encrypted blobs, or decrypted values.
 - Fields whose names include `secret`, `plaintext`, or `plainText` are rejected.
 - Unexpected top-level fields are rejected.
+- Email bodies must stay metadata-only and point recipients back to Vault for authenticated access decisions.
 
 ## Response Contract
 
