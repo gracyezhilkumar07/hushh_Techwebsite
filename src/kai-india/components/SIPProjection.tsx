@@ -44,7 +44,7 @@ const SIPProjection = () => {
             value = value.replace(/^0+/, "");
           }
 
-          // cap max ₹10,00,000
+          // cap max ₹10,00,000 and min 0
           if (Number(value) > 1000000) value = "1000000";
 
           setSipInput(value);
