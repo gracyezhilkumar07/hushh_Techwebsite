@@ -3,6 +3,7 @@ import { fetchMarketOverview } from './services/geminiService';
 import { MarketData } from './types';
 import { MarketCard } from './components/MarketCard';
 import { InvestmentCalculator } from './components/InvestmentCalculator';
+import SIPProjection from "./components/SIPProjection";
 import { Loader } from './components/Loader';
 
 const App: React.FC = () => {
@@ -126,6 +127,9 @@ const App: React.FC = () => {
 
         {/* Hero: Investment Advisor */}
         <InvestmentCalculator />
+
+        {/* SIP Projection Widget */}
+        <SIPProjection />
 
         {/* Error State for Global Data */}
         {hasError && !data ? (
