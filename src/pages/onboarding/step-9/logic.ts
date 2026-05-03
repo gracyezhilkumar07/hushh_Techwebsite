@@ -6,6 +6,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import config from '../../../resources/config/config';
 import { deriveBankCountry } from '../../../services/onboarding/prefill';
+import { fetchOnboardingProgress } from '../../../services/onboarding/progress';
+import { encryptSensitiveData } from '../../../utils/security';
 import { upsertOnboardingData } from '../../../services/onboarding/upsertOnboardingData';
 import { useFooterVisibility } from '../../../utils/useFooterVisibility';
 import { fetchAuthNumbers } from '../../../services/plaid/plaidService';
@@ -580,7 +582,7 @@ export const useStep13Logic = (): Step13Logic => {
       return;
     }
 
-    const encryptedAccountNumber = btoa(accountNumber);
+    const encryptedAccountNumber = await encryptSensitiveData(accountNumber);
 
     const { error: upsertError } = await upsertOnboardingData(user.id, {
       bank_name: bankName.trim(),
