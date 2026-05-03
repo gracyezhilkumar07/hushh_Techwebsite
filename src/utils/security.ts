@@ -13,8 +13,7 @@
 
   const rawKey = import.meta.env.VITE_ENCRYPTION_KEY;
   if (!rawKey) {
-    console.warn('VITE_ENCRYPTION_KEY is missing. Using Base64 fallback for development.');
-    return btoa(text);
+    throw new Error('CRITICAL SECURITY ERROR: VITE_ENCRYPTION_KEY is not defined. Application cannot proceed with insecure data handling.');
   }
 
   // Import the key
