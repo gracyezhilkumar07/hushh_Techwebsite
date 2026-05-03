@@ -12,14 +12,14 @@
   const data = encoder.encode(text);
 
   const rawKey = import.meta.env.VITE_ENCRYPTION_KEY;
-  if (!rawKey) {
-    throw new Error('CRITICAL SECURITY ERROR: VITE_ENCRYPTION_KEY is not defined. Application cannot proceed with insecure data handling.');
+  if (!rawKey || rawKey.length < 32) {
+    throw new Error('CRITICAL SECURITY ERROR: VITE_ENCRYPTION_KEY must be at least 32 characters long.');
   }
 
-  // Import the key
+  // Import the key using exactly 32 bytes
   const keyMaterial = await window.crypto.subtle.importKey(
     'raw',
-    encoder.encode(rawKey.padEnd(32, '0').slice(0, 32)),
+    encoder.encode(rawKey.slice(0, 32)),
     { name: 'AES-GCM' },
     false,
     ['encrypt']
@@ -35,12 +35,17 @@
     data
   );
 
-  // Combine IV and Ciphertext into a single Base64 string for storage
+  // Combine IV and Ciphertext into a single Uint8Array
   const combined = new Uint8Array(iv.length + ciphertext.byteLength);
   combined.set(iv);
   combined.set(new Uint8Array(ciphertext), iv.length);
 
-  return btoa(String.fromCharCode(...combined));
+  // Robust Base64 encoding (avoids stack overflow on large inputs)
+  let binary = '';
+  for (let i = 0; i < combined.byteLength; i++) {
+    binary += String.fromCharCode(combined[i]);
+  }
+  return btoa(binary);
 }
 
 export const DEFAULT_AUTH_REDIRECT = "/hushh-user-profile";
