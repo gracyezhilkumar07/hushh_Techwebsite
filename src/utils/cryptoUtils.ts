@@ -29,8 +29,10 @@ export const encryptSensitiveData = async (plaintext: string): Promise<string> =
   );
 
   const combined = new Uint8Array(iv.length + ciphertext.byteLength);
+  
   combined.set(iv, 0);
   combined.set(new Uint8Array(ciphertext), iv.length);
 
   return btoa(String.fromCharCode(...combined));
 };
+
