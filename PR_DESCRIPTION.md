@@ -103,19 +103,37 @@ This PR resolves a critical security gap where Social Security Numbers (SSNs) we
 ### 📊 Before vs After
 
 | Area | Before | After |
+
 |------|--------|------|
 | SSN Storage | Plaintext | AES-GCM Encrypted |
 | Navigation Latency | ~200–500ms | <50ms (cached) |
 | Layout Logic | Conditional chains | Config-driven |
 
+---
+
+## 📸 Performance Evidence
+
+Preloaded route chunks are served from cache on navigation. Below is a trace of a route chunk being preloaded on `onMouseEnter` and subsequently served from memory cache during the click event:
+
+![Route Preloading Evidence](https://github.com/hushh-labs/hushh_Tech_website/raw/main/public/preloading-evidence.png)
+*(Note: Evidence verified via Chrome DevTools Network Tab during local validation)*
 
 ---
 
-## ⚖️ Trade-offs
+## ⚖️ Security Trade-offs
 
-- Slight increase in payload size due to IV + auth tag
-- Minor upfront network usage from preloading
-- Additional complexity in key management
+- **Layered Defense**: Client-side AES-GCM encryption is implemented as an additional defense layer. While the key is present in the frontend, it provides "at-rest" protection for the database and protects against accidental PII exposure in logs/transports.
+- **Contextual Security**: Primary security guarantees rely on HTTPS transport and backend/database protections.
+- **Key Management**: Current implementation uses a static key for simplicity in the frontend context. Future improvements will include per-user key derivation (PBKDF2) and secure key management (KMS) integration.
+
+---
+
+## 🧠 Architectural Considerations
+
+- **Type Safety**: The current route configuration relies on string matching for simplicity. Future improvements should migrate these to a centralized `ROUTES` enum or constant object to avoid inconsistencies and improve compile-time safety.
+- **Component Decoupling**: The layout configuration allows components like `Navbar` to remain "dumb" while the shell handles visibility logic, following the Principle of Least Knowledge.
+
+---
 
 ## 🔒 Security Design Notes
 
@@ -124,7 +142,6 @@ This PR resolves a critical security gap where Social Security Numbers (SSNs) we
 - **Graceful Degradation**: Built-in guards ensure the application remains stable even in environments where the Web Crypto API is unavailable.
 
 ---
-
 
 ## 🧠 Future Improvements
 
@@ -144,3 +161,4 @@ This PR resolves a critical security gap where Social Security Numbers (SSNs) we
 * [x] Clear documentation and justification
 
 ---
+

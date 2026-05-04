@@ -23,6 +23,8 @@ export function preloadRoute(component: any) {
         // Status -1 means Uninitialized.
         // Accessing the result/loader will trigger the fetch.
         const loader = lazyComp._payload._result;
+
+
         if (typeof loader === 'function') {
           loader();
         }

@@ -6,6 +6,8 @@ import React from 'react';
 import { Box, Flex, Text, Icon } from '@chakra-ui/react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { FiHome, FiTrendingUp, FiUsers, FiUser } from 'react-icons/fi';
+import { preloadRoute } from '../utils/routePreloader';
+import { CommunityPage } from '../App';
 
 interface NavItem {
   id: string;
@@ -118,6 +120,12 @@ const MobileBottomNav: React.FC = () => {
               flex="1"
               h="100%"
               cursor="pointer"
+              onMouseEnter={() => {
+                if (item.id === 'community') preloadRoute(CommunityPage);
+              }}
+              onTouchStart={() => {
+                if (item.id === 'community') preloadRoute(CommunityPage);
+              }}
               onClick={() => navigate(item.path)}
               transition="all 0.2s ease"
               role="group"
