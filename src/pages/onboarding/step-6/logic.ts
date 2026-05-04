@@ -8,7 +8,9 @@ import { useNavigate } from 'react-router-dom';
 import config from '../../../resources/config/config';
 import { getOnboardingDisplayMeta } from '../../../services/onboarding/flow';
 import { upsertOnboardingData } from '../../../services/onboarding/upsertOnboardingData';
+import { encryptSensitiveData } from '../../../utils/security';
 import { useFooterVisibility } from '../../../utils/useFooterVisibility';
+
 
 /* ═══════════════════════════════════════════════
    CONSTANTS
@@ -255,9 +257,14 @@ export function useStep9Logic() {
     const isoDob = parseDobToIso(dob);
     if (!isoDob) { setError('Please enter a valid date (MM/DD/YYYY)'); setLoading(false); return; }
 
+    const encryptedSsn = ssn && ssn !== '999-99-9999' 
+      ? await encryptSensitiveData(ssn) 
+      : ssn;
+
     const { error: e } = await upsertOnboardingData(user.id, {
-      ssn_encrypted: ssn, date_of_birth: isoDob, current_step: 9,
+      ssn_encrypted: encryptedSsn, date_of_birth: isoDob, current_step: 9,
     });
+
     if (e) { setError('Failed to save data'); setLoading(false); return; }
     navigate('/onboarding/step-7');
   };

@@ -9,6 +9,9 @@ import DeleteAccountModal from "./DeleteAccountModal";
 import { useStockQuotes, StockQuote, STOCK_LOGOS } from "../hooks/useStockQuotes";
 import config from "../resources/config/config";
 import { useAuthSession } from "../auth/AuthSessionProvider";
+import { preloadRoute } from "../utils/routePreloader";
+import * as Pages from "../App";
+
 
 const WELCOME_TOAST_PENDING_KEY = "showWelcomeToast";
 const WELCOME_TOAST_USER_KEY = "showWelcomeToastUserId";
@@ -232,12 +235,21 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-1">
-            {primaryNavLinks.map(({ path, label }) => {
+            {[
+              { path: "/", label: t('nav.home'), component: Pages.HomePage },
+              { path: "/about/leadership", label: t('nav.ourPhilosophy'), component: Pages.Leadership },
+              { path: "/discover-fund-a", label: t('nav.fundA'), component: Pages.DiscoverFundA },
+              { path: "/community", label: t('nav.community'), component: Pages.CommunityPage },
+              { path: "/a2a-playground", label: t('nav.kycStudio'), component: Pages.A2APlaygroundPage },
+              { path: "/contact", label: t('nav.contact'), component: Pages.Contact },
+              { path: "/faq", label: t('nav.faq'), component: Pages.Faq },
+            ].map(({ path, label, component }) => {
               const active = isActive(path);
               return (
                 <button
                   key={path}
                   onClick={() => handleLinkClick(path)}
+                  onMouseEnter={() => preloadRoute(component)}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                     active
                       ? 'bg-[#2F80ED]/10 text-[#1f6cc7]'
@@ -249,6 +261,7 @@ export default function Navbar() {
               );
             })}
           </div>
+
 
           {/* Right: Utilities */}
           <div className="flex items-center gap-3">
@@ -368,17 +381,21 @@ export default function Navbar() {
               {/* Section 1: Primary Navigation */}
               <div className="bg-white rounded-[10px] overflow-hidden mb-5 shadow-sm">
                 {[
-                  { path: "/", label: t('nav.home'), icon: "home", bg: "#007AFF" },
-                  { path: "/about/leadership", label: t('nav.ourPhilosophy'), icon: "menu_book", bg: "#34C759" },
-                  { path: "/discover-fund-a", label: t('nav.fundA'), icon: "pie_chart", bg: "#5856D6" },
-                  { path: "/community", label: t('nav.community'), icon: "groups", bg: "#FF9500" },
-                  { path: "/a2a-playground", label: t('nav.kycStudio'), icon: "verified_user", bg: "#FF2D55" },
-                ].map(({ path, label, icon, bg }, idx, arr) => (
+                  { path: "/", label: t('nav.home'), icon: "home", bg: "#007AFF", component: Pages.HomePage },
+                  { path: "/about/leadership", label: t('nav.ourPhilosophy'), icon: "menu_book", bg: "#34C759", component: Pages.Leadership },
+                  { path: "/discover-fund-a", label: t('nav.fundA'), icon: "pie_chart", bg: "#5856D6", component: Pages.DiscoverFundA },
+                  { path: "/community", label: t('nav.community'), icon: "groups", bg: "#FF9500", component: Pages.CommunityPage },
+                  { path: "/a2a-playground", label: t('nav.kycStudio'), icon: "verified_user", bg: "#FF2D55", component: Pages.A2APlaygroundPage },
+                ].map(({ path, label, icon, bg, component }, idx, arr) => (
                   <button
                     key={path}
-                    onClick={() => handleLinkClick(path)}
+                    onClick={() => {
+                      preloadRoute(component);
+                      handleLinkClick(path);
+                    }}
                     className="flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 active:bg-[#E5E5EA] transition-colors relative"
                   >
+
                     <div
                       className="w-[29px] h-[29px] rounded-[7px] flex items-center justify-center mr-3 shrink-0"
                       style={{ backgroundColor: bg }}

@@ -352,8 +352,8 @@ export const useStep13Logic = (): Step13Logic => {
         return;
       }
 
-      const mappedAccounts: PlaidAccount[] = achNumbers.map((ach: any) => {
-        const matched = accounts.find((a: any) => a.account_id === ach.account_id) as any;
+      const mappedAccounts: PlaidAccount[] = achNumbers.map((ach: { account_id: string; account: string; routing: string }) => {
+        const matched = accounts.find((a: any) => a.account_id === ach.account_id);
         return {
           accountId: ach.account_id || '',
           name: matched?.name || matched?.official_name || 'Account',
@@ -363,6 +363,7 @@ export const useStep13Logic = (): Step13Logic => {
           achRouting: ach.routing || '',
         };
       });
+
 
       const hasAnySandboxData = mappedAccounts.some(
         (acct) =>

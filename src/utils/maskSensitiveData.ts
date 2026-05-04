@@ -39,7 +39,17 @@ export interface MaskedProfileData {
   slug: string;
 }
 
-export function maskProfileData(profileData: any): MaskedProfileData {
+export interface RawProfileData {
+  name: string;
+  email: string;
+  age: number;
+  phone_number: string;
+  phone_country_code: string;
+  organisation: string | null;
+  slug: string;
+}
+
+export function maskProfileData(profileData: RawProfileData): MaskedProfileData {
   return {
     name: profileData.name,
     email: maskEmail(profileData.email),
@@ -49,6 +59,7 @@ export function maskProfileData(profileData: any): MaskedProfileData {
     slug: profileData.slug,
   };
 }
+
 
 /**
  * Mask onboarding data for public profile display

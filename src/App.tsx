@@ -25,145 +25,157 @@ import LoginPage from './pages/login/ui';
 import SignupPage from './pages/signup/ui';
 import AuthCallback from './pages/AuthCallback';
 
+export { HomePage, LoginPage, SignupPage, AuthCallback };
+
+
+
 // ── Lazy-loaded pages ──
 // Sub-apps: each is a self-contained product surface with its own deps
-const HushhAIPage = React.lazy(() => import('./hushh-ai/pages'));
-const HushhAILoginPage = React.lazy(() => import('./hushh-ai/presentation/pages').then(m => ({ default: m.LoginPage })));
-const HushhAISignupPage = React.lazy(() => import('./hushh-ai/presentation/pages').then(m => ({ default: m.SignupPage })));
-const KaiApp = React.lazy(() => import('./kai/pages'));
-const KaiIndiaApp = React.lazy(() => import('./kai-india/pages'));
-const HushhStudioApp = React.lazy(() => import('./hushh-studio/pages'));
+export const HushhAIPage = React.lazy(() => import('./hushh-ai/pages'));
+export const HushhAILoginPage = React.lazy(() => import('./hushh-ai/presentation/pages').then(m => ({ default: m.LoginPage })));
+export const HushhAISignupPage = React.lazy(() => import('./hushh-ai/presentation/pages').then(m => ({ default: m.SignupPage })));
+export const KaiApp = React.lazy(() => import('./kai/pages'));
+export const KaiIndiaApp = React.lazy(() => import('./kai-india/pages'));
+export const HushhStudioApp = React.lazy(() => import('./hushh-studio/pages'));
 
 // Onboarding wizard (auth-gated, 13 steps — no visitor ever sees this on first load)
-const FinancialLinkPage = React.lazy(() => import('./pages/onboarding/financial-link/ui'));
-const OnboardingStep1 = React.lazy(() => import('./pages/onboarding/step-1/ui'));
-const OnboardingStep2 = React.lazy(() => import('./pages/onboarding/step-2/ui'));
-const OnboardingStep3 = React.lazy(() => import('./pages/onboarding/step-3/ui'));
-const OnboardingStep4 = React.lazy(() => import('./pages/onboarding/step-4/ui'));
-const OnboardingStep5 = React.lazy(() => import('./pages/onboarding/step-5/ui'));
-const OnboardingStep6 = React.lazy(() => import('./pages/onboarding/step-6/ui'));
-const OnboardingStep7 = React.lazy(() => import('./pages/onboarding/step-7/ui'));
-const OnboardingReviewStep = React.lazy(() => import('./pages/onboarding/step-8/ui'));
-const OnboardingBankDetailsStep = React.lazy(() => import('./pages/onboarding/step-9/ui'));
-const VerifyIdentityPage = React.lazy(() => import('./pages/onboarding/verify-identity/ui'));
-const VerifyCompletePage = React.lazy(() => import('./pages/onboarding/verify-complete/ui'));
-const MeetCeoPage = React.lazy(() => import('./pages/onboarding/meet-ceo/ui'));
-const InvestorGuidePage = React.lazy(() => import('./pages/onboarding/InvestorGuide'));
+export const FinancialLinkPage = React.lazy(() => import('./pages/onboarding/financial-link/ui'));
+export const OnboardingStep1 = React.lazy(() => import('./pages/onboarding/step-1/ui'));
+export const OnboardingStep2 = React.lazy(() => import('./pages/onboarding/step-2/ui'));
+export const OnboardingStep3 = React.lazy(() => import('./pages/onboarding/step-3/ui'));
+export const OnboardingStep4 = React.lazy(() => import('./pages/onboarding/step-4/ui'));
+export const OnboardingStep5 = React.lazy(() => import('./pages/onboarding/step-5/ui'));
+export const OnboardingStep6 = React.lazy(() => import('./pages/onboarding/step-6/ui'));
+export const OnboardingStep7 = React.lazy(() => import('./pages/onboarding/step-7/ui'));
+export const OnboardingReviewStep = React.lazy(() => import('./pages/onboarding/step-8/ui'));
+export const OnboardingBankDetailsStep = React.lazy(() => import('./pages/onboarding/step-9/ui'));
+export const VerifyIdentityPage = React.lazy(() => import('./pages/onboarding/verify-identity/ui'));
+export const VerifyCompletePage = React.lazy(() => import('./pages/onboarding/verify-complete/ui'));
+export const MeetCeoPage = React.lazy(() => import('./pages/onboarding/meet-ceo/ui'));
+export const InvestorGuidePage = React.lazy(() => import('./pages/onboarding/InvestorGuide'));
 
 // Auth-gated profile & investor pages
-const Profile = React.lazy(() => import('./pages/profile'));
-const HushhUserProfilePage = React.lazy(() => import('./pages/hushh-user-profile'));
-const ViewPreferencesPage = React.lazy(() => import('./pages/hushh-user-profile/view'));
-const PrivacyControlsPage = React.lazy(() => import('./pages/hushh-user-profile/privacy'));
-const UserProfilePage = React.lazy(() => import('./pages/user-profile/page'));
-const YourProfilePage = React.lazy(() => import('./pages/your-profile'));
-const InvestorProfilePage = React.lazy(() => import('./pages/investor-profile'));
-const UserRegistration = React.lazy(() => import('./pages/UserRegistration'));
-const DeleteAccountPage = React.lazy(() => import('./pages/delete-account'));
-const NDARequestModalComponent = React.lazy(() => import('./components/NDARequestModal'));
+export const Profile = React.lazy(() => import('./pages/profile'));
+export const HushhUserProfilePage = React.lazy(() => import('./pages/hushh-user-profile'));
+export const ViewPreferencesPage = React.lazy(() => import('./pages/hushh-user-profile/view'));
+export const PrivacyControlsPage = React.lazy(() => import('./pages/hushh-user-profile/privacy'));
+export const UserProfilePage = React.lazy(() => import('./pages/user-profile/page'));
+export const YourProfilePage = React.lazy(() => import('./pages/your-profile'));
+export const InvestorProfilePage = React.lazy(() => import('./pages/investor-profile'));
+export const UserRegistration = React.lazy(() => import('./pages/UserRegistration'));
+export const DeleteAccountPage = React.lazy(() => import('./pages/delete-account'));
+export const NDARequestModalComponent = React.lazy(() => import('./components/NDARequestModal'));
 
 // Secondary public pages (not on landing critical path)
-const Leadership = React.lazy(() => import('./components/Leadership'));
-const Philosophy = React.lazy(() => import('./components/Philosophy'));
-const Contact = React.lazy(() => import('./pages/Contact'));
-const Faq = React.lazy(() => import('./pages/faq'));
-const Career = React.lazy(() => import('./pages/career'));
-const BenefitsPage = React.lazy(() => import('./pages/benefits'));
-const Consumers = React.lazy(() => import('./pages/services/consumers'));
-const Business = React.lazy(() => import('./pages/services/business'));
-const CommunityPage = React.lazy(() => import('./pages/community/ui'));
-const CommunityPostPage = React.lazy(() => import('./pages/community/post-ui'));
-const ReportDetailPage = React.lazy(() => import('./pages/reports/reportDetail'));
-const PrivacyPolicy = React.lazy(() => import('./pages/privacy-policy'));
-const CareersPrivacyPolicy = React.lazy(() => import('./pages/career-privacy-policy'));
-const CaliforniaPrivacyPolicy = React.lazy(() => import('./pages/california-privacy-policy'));
-const EUUKPrivacyPolicy = React.lazy(() => import('./pages/eu-uk-privacy-policy'));
-const PublicHushhProfilePage = React.lazy(() => import('./pages/hushhid'));
-const PublicInvestorProfilePage = React.lazy(() => import('./pages/investor/PublicInvestorProfile'));
-const HushhIDHeroDemo = React.lazy(() => import('./pages/hushhid-hero-demo'));
-const DiscoverFundA = React.lazy(() => import('./pages/discover-fund-a'));
-const SellTheWallPage = React.lazy(() => import('./pages/sell-the-wall'));
-const AIPoweredBerkshirePage = React.lazy(() => import('./pages/ai-powered-berkshire'));
-const KYCVerificationPage = React.lazy(() => import('./pages/kyc-verification/page'));
-const KYCFormPage = React.lazy(() => import('./pages/kyc-form/page'));
-const KYCDemoPage = React.lazy(() => import('./pages/kyc-demo'));
-const KycFlowPage = React.lazy(() => import('./pages/kyc-flow'));
-const A2APlaygroundPage = React.lazy(() => import('./pages/a2a-playground'));
-const ReceiptGeneratorPage = React.lazy(() => import('./pages/receipt-generator'));
-const DeveloperDocsPage = React.lazy(() => import('./pages/developer-docs'));
-const SignNDAPage = React.lazy(() => import('./pages/sign-nda'));
-const DocumentViewerPage = React.lazy(() => import('./pages/document-viewer'));
-const NDAAdminPage = React.lazy(() => import('./pages/nda-admin'));
+export const Leadership = React.lazy(() => import('./components/Leadership'));
+export const Philosophy = React.lazy(() => import('./components/Philosophy'));
+export const Contact = React.lazy(() => import('./pages/Contact'));
+export const Faq = React.lazy(() => import('./pages/faq'));
+export const Career = React.lazy(() => import('./pages/career'));
+export const BenefitsPage = React.lazy(() => import('./pages/benefits'));
+export const Consumers = React.lazy(() => import('./pages/services/consumers'));
+export const Business = React.lazy(() => import('./pages/services/business'));
+export const CommunityPage = React.lazy(() => import('./pages/community/ui'));
+export const CommunityPostPage = React.lazy(() => import('./pages/community/post-ui'));
+export const ReportDetailPage = React.lazy(() => import('./pages/reports/reportDetail'));
+export const PrivacyPolicy = React.lazy(() => import('./pages/privacy-policy'));
+export const CareersPrivacyPolicy = React.lazy(() => import('./pages/career-privacy-policy'));
+export const CaliforniaPrivacyPolicy = React.lazy(() => import('./pages/california-privacy-policy'));
+export const EUUKPrivacyPolicy = React.lazy(() => import('./pages/eu-uk-privacy-policy'));
+export const PublicHushhProfilePage = React.lazy(() => import('./pages/hushhid'));
+export const PublicInvestorProfilePage = React.lazy(() => import('./pages/investor/PublicInvestorProfile'));
+export const HushhIDHeroDemo = React.lazy(() => import('./pages/hushhid-hero-demo'));
+export const DiscoverFundA = React.lazy(() => import('./pages/discover-fund-a'));
+export const SellTheWallPage = React.lazy(() => import('./pages/sell-the-wall'));
+export const AIPoweredBerkshirePage = React.lazy(() => import('./pages/ai-powered-berkshire'));
+export const KYCVerificationPage = React.lazy(() => import('./pages/kyc-verification/page'));
+export const KYCFormPage = React.lazy(() => import('./pages/kyc-form/page'));
+export const KYCDemoPage = React.lazy(() => import('./pages/kyc-demo'));
+export const KycFlowPage = React.lazy(() => import('./pages/kyc-flow'));
+export const A2APlaygroundPage = React.lazy(() => import('./pages/a2a-playground'));
+export const ReceiptGeneratorPage = React.lazy(() => import('./pages/receipt-generator'));
+export const DeveloperDocsPage = React.lazy(() => import('./pages/developer-docs'));
+export const SignNDAPage = React.lazy(() => import('./pages/sign-nda'));
+export const DocumentViewerPage = React.lazy(() => import('./pages/document-viewer'));
+export const NDAAdminPage = React.lazy(() => import('./pages/nda-admin'));
 // const HushhHackathonPage = React.lazy(() => import('./pages/hushh-hackathon/ui'));
-const MetricsPage = React.lazy(() => import('./pages/metrics'));
+export const MetricsPage = React.lazy(() => import('./pages/metrics'));
+const NotFound = React.lazy(() => import('./pages/NotFound'));
 
-// Content wrapper component that applies conditional margin
+
+// ── Route Layout Configuration ──
+interface RouteConfig {
+  path: string;
+  showNavbar?: boolean;
+  showFooter?: boolean;
+  showMobileNav?: boolean;
+  noMarginTop?: boolean;
+}
+
+const ROUTE_LAYOUTS: RouteConfig[] = [
+  { path: '/', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/Login', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/Signup', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/profile', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/discover-fund-a', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/delete-account', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/hushh-ai', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/kai', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/studio', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/onboarding', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/kyc-flow', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/kyc-demo', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/a2a-playground', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/investor/', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/community', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/metrics', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/metric', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/sign-nda', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/document-viewer', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/hushh-user-profile', showNavbar: false, showFooter: false, showMobileNav: false, noMarginTop: true },
+  { path: '/auth/callback', noMarginTop: true },
+  { path: '/user-registration', noMarginTop: true },
+  { path: '/investor-guide', noMarginTop: true },
+  { path: '/signUp', noMarginTop: true },
+  { path: '/solutions', noMarginTop: true },
+];
+
+const getActiveLayout = (pathname: string): RouteConfig | undefined => {
+  const normalizedPath = pathname.toLowerCase();
+  
+  // Sort by length descending to ensure the most specific match wins
+  return ROUTE_LAYOUTS
+    .sort((a, b) => b.path.length - a.path.length)
+    .find(cfg => {
+      if (cfg.path === '/') return normalizedPath === '/';
+      return normalizedPath === cfg.path || normalizedPath.startsWith(cfg.path + '/');
+    });
+};
+
+
 const ContentWrapper = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
-  const isHomePage = location.pathname === '/' || location.pathname === '/signUp' || location.pathname === '/solutions';
-  const isAuthCallback = location.pathname.startsWith('/auth/callback');
-  const isUserRegistration = location.pathname === '/user-registration';
-  const isOnboarding = location.pathname.startsWith('/onboarding');
-  const isKycFlow = location.pathname.startsWith('/kyc-flow');
-  const isKycDemo = location.pathname.startsWith('/kyc-demo');
-  const isA2APlayground = location.pathname.startsWith('/a2a-playground');
-  const isInvestorGuide = location.pathname === '/investor-guide';
-  const isHushhAI = location.pathname.startsWith('/hushh-ai');
-  const isKai = location.pathname.startsWith('/kai');
-  const isStudio = location.pathname.startsWith('/studio');
-  const isHushhUserProfile = location.pathname.startsWith('/hushh-user-profile');
-  const isSignNda = location.pathname.startsWith('/sign-nda');
-  const isDocumentViewer = location.pathname.startsWith('/document-viewer');
-  const isInvestorProfile = location.pathname.startsWith('/investor-profile');
-  const isPublicInvestorProfile = location.pathname.startsWith('/investor/');
-  const isDiscoverFundA = location.pathname === '/discover-fund-a';
-  const isCommunity = location.pathname.startsWith('/community');
-  const isDeleteAccount = location.pathname === '/delete-account';
-  const isLogin = location.pathname.toLowerCase() === '/login';
-  const isSignup = location.pathname.toLowerCase() === '/signup';
-  const isProfile = location.pathname === '/profile';
-  // const isHushhHackathon = location.pathname === '/hushh-hackathon';
-  const isMetrics = location.pathname === '/metrics' || location.pathname === '/metric';
+  const activeLayout = getActiveLayout(location.pathname.toLowerCase());
+  const noMargin = activeLayout?.noMarginTop ?? false;
 
   return (
-    <div className={`${isHomePage || isAuthCallback || isUserRegistration || isOnboarding || isKycFlow || isKycDemo || isA2APlayground || isInvestorGuide || isHushhAI || isKai || isStudio || isHushhUserProfile || isSignNda || isDocumentViewer || isInvestorProfile || isPublicInvestorProfile || isDiscoverFundA || isCommunity || isDeleteAccount || isLogin || isSignup || isProfile || isMetrics ? '' : 'mt-20'}`}>
+    <div className={noMargin ? '' : 'mt-20'}>
       {children}
     </div>
   );
 };
 
-// Layout visibility hook - determines which components to show based on route
 const useLayoutVisibility = () => {
   const location = useLocation();
-  const isHomePage = location.pathname === '/';
-  const isHushhAI = location.pathname.startsWith('/hushh-ai');
-  const isKai = location.pathname.startsWith('/kai');
-  const isStudio = location.pathname.startsWith('/studio');
-  const isOnboarding = location.pathname.startsWith('/onboarding');
-  const isProfile = location.pathname === '/profile';
-  const isFundA = location.pathname === '/discover-fund-a';
-  const isCommunity = location.pathname.startsWith('/community');
-  const isDeleteAccount = location.pathname === '/delete-account';
-  const isLogin = location.pathname.toLowerCase() === '/login';
-  const isSignup = location.pathname.toLowerCase() === '/signup';
-  const isSignNda = location.pathname.startsWith('/sign-nda');
-  const isDocumentViewer = location.pathname.startsWith('/document-viewer');
-  const isHushhUserProfile = location.pathname.startsWith('/hushh-user-profile');
-
-  // All pages using HushhTechHeader — hide old global Navbar/Footer
-  const isKycFlow = location.pathname.startsWith('/kyc-flow');
-  const isKycDemo = location.pathname.startsWith('/kyc-demo');
-  const isA2APlayground = location.pathname.startsWith('/a2a-playground');
-  const isPublicInvestorProfile = location.pathname.startsWith('/investor/');
-  // const isHushhHackathon = location.pathname === '/hushh-hackathon';
-  const isMetrics = location.pathname === '/metrics' || location.pathname === '/metric';
-  const hideOld = isHushhAI || isKai || isStudio || isHomePage || isOnboarding || isProfile || isFundA || isCommunity || isDeleteAccount || isLogin || isSignup || isSignNda || isDocumentViewer || isHushhUserProfile || isKycFlow || isKycDemo || isA2APlayground || isPublicInvestorProfile || isMetrics;
+  const activeLayout = getActiveLayout(location.pathname);
+  
   return {
-    showNavbar: !hideOld,
-    showFooter: !hideOld,
-    showMobileNav: !hideOld,
+    showNavbar: activeLayout?.showNavbar ?? true,
+    showFooter: activeLayout?.showFooter ?? true,
+    showMobileNav: activeLayout?.showMobileNav ?? true,
   };
 };
+
 
 function App() {
   // Inner layout component that uses hooks for conditional rendering
@@ -393,7 +405,10 @@ function App() {
             <Route path='/document-viewer' element={<DocumentViewerPage />} />
             {/* NDA Admin Page - Password protected view of all NDA agreements */}
             <Route path='/nda-admin' element={<NDAAdminPage />} />
+            {/* Catch-all 404 Route */}
+            <Route path="*" element={<NotFound />} />
           </Routes>
+
           </Suspense>
           </LazyLoadErrorBoundary>
         </ContentWrapper>

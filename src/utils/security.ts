@@ -1,51 +1,117 @@
 /**
  * Security utilities for Hushh Tech Website.
- * Implements AES-GCM encryption using the Web Crypto API.
+ * Hardened AES-GCM implementation with key caching and payload versioning.
  */
+
+const IV_LENGTH = 12; // Standard for AES-GCM
+const KEY_LENGTH = 32; // AES-256
+const PAYLOAD_VERSION = 0x01; // Allows future key rotation
+
+// Cache the imported key to avoid expensive re-importing on every call
+let cachedKey: CryptoKey | null = null;
 
 /**
- * Encrypts sensitive string data using AES-GCM.
- * Returns a Base64 string containing the IV and the ciphertext.
+ * Retrieves and caches the encryption key from environment variables.
  */
- export async function encryptSensitiveData(text: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(text);
+async function getEncryptionKey(): Promise<CryptoKey> {
+  if (cachedKey) return cachedKey;
 
   const rawKey = import.meta.env.VITE_ENCRYPTION_KEY;
-  if (!rawKey || rawKey.length < 32) {
+  if (!rawKey || rawKey.length < KEY_LENGTH) {
     throw new Error('CRITICAL SECURITY ERROR: VITE_ENCRYPTION_KEY must be at least 32 characters long.');
   }
 
-  // Import the key using exactly 32 bytes
-  const keyMaterial = await window.crypto.subtle.importKey(
+  const encoder = new TextEncoder();
+  cachedKey = await globalThis.crypto.subtle.importKey(
     'raw',
-    encoder.encode(rawKey.slice(0, 32)),
+    encoder.encode(rawKey.slice(0, KEY_LENGTH)),
     { name: 'AES-GCM' },
     false,
-    ['encrypt']
+    ['encrypt', 'decrypt']
   );
+  return cachedKey;
+}
 
-  // Generate a random IV
-  const iv = window.crypto.getRandomValues(new Uint8Array(12));
+/**
+ * Clears the cached encryption key. Used for testing key rotation.
+ */
+export function __clearKeyCache() {
+  cachedKey = null;
+}
 
-  // Encrypt the data
-  const ciphertext = await window.crypto.subtle.encrypt(
+/**
+ * Encrypts sensitive string data using AES-GCM.
+ * Returns a Base64 string containing the version, IV and the ciphertext.
+ */
+export async function encryptSensitiveData(text: string): Promise<string> {
+  if (!text) return '';
+
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text);
+  const keyMaterial = await getEncryptionKey();
+
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(IV_LENGTH));
+  const ciphertext = await globalThis.crypto.subtle.encrypt(
     { name: 'AES-GCM', iv },
     keyMaterial,
     data
   );
 
-  // Combine IV and Ciphertext into a single Uint8Array
-  const combined = new Uint8Array(iv.length + ciphertext.byteLength);
-  combined.set(iv);
-  combined.set(new Uint8Array(ciphertext), iv.length);
+  // Payload structure: [1 byte version] [12 bytes IV] [n bytes ciphertext]
+  const combined = new Uint8Array(1 + iv.length + ciphertext.byteLength);
+  combined[0] = PAYLOAD_VERSION;
+  combined.set(iv, 1);
+  combined.set(new Uint8Array(ciphertext), 1 + iv.length);
 
-  // Robust Base64 encoding (avoids stack overflow on large inputs)
-  let binary = '';
-  for (let i = 0; i < combined.byteLength; i++) {
-    binary += String.fromCharCode(combined[i]);
+  // Optimized Base64 encoding
+  return btoa(String.fromCharCode(...combined));
+}
+
+/**
+ * Decrypts data previously encrypted with AES-GCM.
+ * Expects a Base64 string containing the version, IV and the ciphertext.
+ */
+export async function decryptSensitiveData(encryptedBase64: string): Promise<string> {
+  if (!encryptedBase64) {
+    throw new Error('Decryption failed: No input provided.');
   }
-  return btoa(binary);
+
+
+  try {
+    const combined = new Uint8Array(
+      atob(encryptedBase64)
+        .split('')
+        .map((char) => char.charCodeAt(0))
+    );
+
+    if (combined.length < 1 + IV_LENGTH) {
+      throw new Error('Invalid payload size');
+    }
+
+    const version = combined[0];
+    if (version !== PAYLOAD_VERSION) {
+      throw new Error(`Unsupported payload version: ${version}`);
+    }
+
+    const iv = combined.slice(1, 1 + IV_LENGTH);
+    const ciphertext = combined.slice(1 + IV_LENGTH);
+    const keyMaterial = await getEncryptionKey();
+
+    const decrypted = await globalThis.crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      keyMaterial,
+      ciphertext
+    );
+
+    return new TextDecoder().decode(decrypted);
+  } catch (error: any) {
+    const isConfigError = error.message?.includes('CRITICAL SECURITY ERROR');
+    if (isConfigError) throw error;
+
+    // SECURITY: Only log the error message, never the full error object or raw input
+    console.error('[Security] Decryption failed:', error.message || 'Unknown error');
+    throw new Error('Failed to decrypt sensitive data. Ensure the encryption key is correct and data is untampered.');
+  }
 }
 
 export const DEFAULT_AUTH_REDIRECT = "/hushh-user-profile";
