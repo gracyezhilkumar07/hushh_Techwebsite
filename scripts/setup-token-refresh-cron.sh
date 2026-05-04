@@ -15,7 +15,7 @@ PLIST_PATH="$HOME/Library/LaunchAgents/${PLIST_NAME}.plist"
 REFRESH_SCRIPT="$SCRIPT_DIR/refresh-vertex-ai-token.sh"
 LOG_DIR="$HOME/Library/Logs/hushh"
 
-echo "🔧 Setting up Vertex AI Token Refresh Cron Job"
+echo "???? Setting up Vertex AI Token Refresh Cron Job"
 echo "================================================"
 echo ""
 
@@ -24,7 +24,7 @@ mkdir -p "$LOG_DIR"
 
 # Check if refresh script exists
 if [ ! -f "$REFRESH_SCRIPT" ]; then
-    echo "❌ Refresh script not found at: $REFRESH_SCRIPT"
+    echo "??? Refresh script not found at: $REFRESH_SCRIPT"
     exit 1
 fi
 
@@ -33,19 +33,19 @@ chmod +x "$REFRESH_SCRIPT"
 
 # Check for gcloud and supabase CLI
 if ! command -v gcloud &> /dev/null; then
-    echo "❌ gcloud CLI not found. Please install Google Cloud SDK first."
+    echo "??? gcloud CLI not found. Please install Google Cloud SDK first."
     echo "   brew install google-cloud-sdk"
     exit 1
 fi
 
 if ! command -v supabase &> /dev/null; then
-    echo "❌ supabase CLI not found. Please install Supabase CLI first."
+    echo "??? supabase CLI not found. Please install Supabase CLI first."
     echo "   npm install -g supabase"
     exit 1
 fi
 
 # Create launchd plist for macOS
-echo "📝 Creating launchd plist at: $PLIST_PATH"
+echo "???? Creating launchd plist at: $PLIST_PATH"
 
 cat > "$PLIST_PATH" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -96,39 +96,39 @@ cat > "$PLIST_PATH" << EOF
 </plist>
 EOF
 
-echo "✅ Plist created successfully!"
+echo "??? Plist created successfully!"
 
 # Unload if already loaded (to apply changes)
 if launchctl list | grep -q "$PLIST_NAME"; then
-    echo "🔄 Unloading existing job..."
+    echo "???? Unloading existing job..."
     launchctl unload "$PLIST_PATH" 2>/dev/null || true
 fi
 
 # Load the new plist
-echo "🚀 Loading launchd job..."
+echo "???? Loading launchd job..."
 launchctl load "$PLIST_PATH"
 
 # Verify it's running
 if launchctl list | grep -q "$PLIST_NAME"; then
-    echo "✅ Cron job installed and running!"
+    echo "??? Cron job installed and running!"
 else
-    echo "❌ Failed to load cron job"
+    echo "??? Failed to load cron job"
     exit 1
 fi
 
 # Run once immediately to verify
 echo ""
-echo "🧪 Running initial token refresh..."
+echo "???? Running initial token refresh..."
 bash "$REFRESH_SCRIPT"
 
 echo ""
 echo "================================================"
-echo "✅ SETUP COMPLETE!"
+echo "??? SETUP COMPLETE!"
 echo ""
-echo "📌 Token will be refreshed automatically every 50 minutes"
-echo "📋 View logs: tail -f $LOG_DIR/vertex-ai-token-refresh.log"
-echo "🛑 To stop: launchctl unload $PLIST_PATH"
-echo "▶️  To restart: launchctl load $PLIST_PATH"
+echo "???? Token will be refreshed automatically every 50 minutes"
+echo "???? View logs: tail -f $LOG_DIR/vertex-ai-token-refresh.log"
+echo "???? To stop: launchctl unload $PLIST_PATH"
+echo "??????  To restart: launchctl load $PLIST_PATH"
 echo ""
-echo "🔗 For production, use Google Cloud Scheduler instead:"
+echo "???? For production, use Google Cloud Scheduler instead:"
 echo "   ./scripts/setup-cloud-scheduler-token-refresh.sh"

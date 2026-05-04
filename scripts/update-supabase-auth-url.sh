@@ -27,7 +27,7 @@ if ! npx supabase projects list &>/dev/null; then
     exit 1
 fi
 
-echo -e "${GREEN}✓ Supabase CLI is logged in${NC}"
+echo -e "${GREEN}??? Supabase CLI is logged in${NC}"
 
 # Get access token from supabase CLI
 echo ""
@@ -37,7 +37,7 @@ echo -e "${YELLOW}Getting access token...${NC}"
 ACCESS_TOKEN_FILE="$HOME/.supabase/access-token"
 if [ -f "$ACCESS_TOKEN_FILE" ]; then
     ACCESS_TOKEN=$(cat "$ACCESS_TOKEN_FILE")
-    echo -e "${GREEN}✓ Access token found${NC}"
+    echo -e "${GREEN}??? Access token found${NC}"
 else
     echo -e "${RED}Error: Access token not found at ${ACCESS_TOKEN_FILE}${NC}"
     echo "Please run: npx supabase login"
@@ -59,7 +59,7 @@ RESPONSE=$(curl -s -X PATCH \
 
 # Check if the update was successful
 if echo "$RESPONSE" | grep -q "site_url"; then
-    echo -e "${GREEN}✓ Auth configuration updated successfully!${NC}"
+    echo -e "${GREEN}??? Auth configuration updated successfully!${NC}"
     echo ""
     echo -e "${GREEN}New Configuration:${NC}"
     echo "$RESPONSE" | jq '.site_url, .uri_allow_list' 2>/dev/null || echo "$RESPONSE"

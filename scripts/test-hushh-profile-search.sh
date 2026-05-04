@@ -6,11 +6,11 @@ SUPABASE_URL="${SUPABASE_URL:-${VITE_SUPABASE_URL:-}}"
 ANON_KEY="${SUPABASE_ANON_KEY:-${VITE_SUPABASE_ANON_KEY:-}}"
 
 if [ -z "$SUPABASE_URL" ] || [ -z "$ANON_KEY" ]; then
-  echo "❌ Set SUPABASE_URL/SUPABASE_ANON_KEY or VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY before running this script."
+  echo "??? Set SUPABASE_URL/SUPABASE_ANON_KEY or VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY before running this script."
   exit 1
 fi
 
-echo "🔍 Testing Hushh Profile Search API..."
+echo "???? Testing Hushh Profile Search API..."
 echo ""
 
 # Test with sample data
@@ -25,7 +25,7 @@ curl -X POST "${SUPABASE_URL}/functions/v1/hushh-profile-search" \
   }' | jq .
 
 echo ""
-echo "✅ Test complete!"
+echo "??? Test complete!"
 echo ""
 echo "API Endpoint: ${SUPABASE_URL}/functions/v1/hushh-profile-search"
 echo "Method: POST"

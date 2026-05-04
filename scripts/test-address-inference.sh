@@ -3,7 +3,7 @@
 # Test script for hushh-address-inference Edge Function
 # This tests the lightweight address inference API
 
-echo "🧪 Testing hushh-address-inference Edge Function"
+echo "???? Testing hushh-address-inference Edge Function"
 echo "================================================"
 echo ""
 
@@ -11,7 +11,7 @@ SUPABASE_URL="https://ibsisfnjxeowvdtvgzff.supabase.co"
 FUNCTION_URL="${SUPABASE_URL}/functions/v1/hushh-address-inference"
 
 # Test 1: Indian name
-echo "📍 Test 1: Indian name pattern detection"
+echo "???? Test 1: Indian name pattern detection"
 echo "Name: Ankit Kumar Singh"
 echo ""
 
@@ -27,7 +27,7 @@ echo "---"
 echo ""
 
 # Test 2: American name with corporate email
-echo "📍 Test 2: American name with corporate email"
+echo "???? Test 2: American name with corporate email"
 echo "Name: John Smith"
 echo "Email: john.smith@google.com"
 echo ""
@@ -44,7 +44,7 @@ echo "---"
 echo ""
 
 # Test 3: Chinese name pattern
-echo "📍 Test 3: Chinese name pattern detection"
+echo "???? Test 3: Chinese name pattern detection"
 echo "Name: Wei Chen"
 echo ""
 
@@ -60,7 +60,7 @@ echo "---"
 echo ""
 
 # Test 4: Famous person (should find via Google Search grounding)
-echo "📍 Test 4: Famous person (Elon Musk - should use Google Search)"
+echo "???? Test 4: Famous person (Elon Musk - should use Google Search)"
 echo ""
 
 curl -s -X POST "${FUNCTION_URL}" \
@@ -72,7 +72,7 @@ curl -s -X POST "${FUNCTION_URL}" \
 
 echo ""
 echo "================================================"
-echo "✅ Tests completed!"
+echo "??? Tests completed!"
 echo ""
 echo "Expected response time: 5-10 seconds per request"
 echo "Compare to hushh-profile-search: 30-60 seconds"

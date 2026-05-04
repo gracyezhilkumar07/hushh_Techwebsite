@@ -10,7 +10,7 @@ RED='\033[0;31m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-echo -e "${YELLOW}🧪 Testing NDA Signed Notification Function${NC}"
+echo -e "${YELLOW}???? Testing NDA Signed Notification Function${NC}"
 echo "================================================"
 
 # Supabase project settings
@@ -20,7 +20,7 @@ FUNCTION_URL="${SUPABASE_URL}/functions/v1/nda-signed-notification"
 SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-${VITE_SUPABASE_ANON_KEY:-}}"
 
 if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-  echo -e "${RED}❌ Set SUPABASE_URL/SUPABASE_ANON_KEY or VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY before running this script.${NC}"
+  echo -e "${RED}??? Set SUPABASE_URL/SUPABASE_ANON_KEY or VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY before running this script.${NC}"
   exit 1
 fi
 
@@ -35,9 +35,9 @@ PREFLIGHT_RESPONSE=$(curl -s -X OPTIONS "$FUNCTION_URL" \
 
 PREFLIGHT_CODE=$(echo "$PREFLIGHT_RESPONSE" | tail -1)
 if [ "$PREFLIGHT_CODE" = "200" ]; then
-  echo -e "${GREEN}✅ CORS Preflight: PASSED (Status: $PREFLIGHT_CODE)${NC}"
+  echo -e "${GREEN}??? CORS Preflight: PASSED (Status: $PREFLIGHT_CODE)${NC}"
 else
-  echo -e "${RED}❌ CORS Preflight: FAILED (Status: $PREFLIGHT_CODE)${NC}"
+  echo -e "${RED}??? CORS Preflight: FAILED (Status: $PREFLIGHT_CODE)${NC}"
 fi
 
 echo ""
@@ -52,10 +52,10 @@ MISSING_FIELDS_RESPONSE=$(curl -s -X POST "$FUNCTION_URL" \
 MISSING_CODE=$(echo "$MISSING_FIELDS_RESPONSE" | tail -1)
 MISSING_BODY=$(echo "$MISSING_FIELDS_RESPONSE" | head -n -1)
 if [ "$MISSING_CODE" = "400" ]; then
-  echo -e "${GREEN}✅ Missing Fields Validation: PASSED (Status: $MISSING_CODE)${NC}"
+  echo -e "${GREEN}??? Missing Fields Validation: PASSED (Status: $MISSING_CODE)${NC}"
   echo "   Response: $MISSING_BODY"
 else
-  echo -e "${RED}❌ Missing Fields Validation: FAILED (Status: $MISSING_CODE)${NC}"
+  echo -e "${RED}??? Missing Fields Validation: FAILED (Status: $MISSING_CODE)${NC}"
   echo "   Response: $MISSING_BODY"
 fi
 
@@ -79,12 +79,12 @@ VALID_RESPONSE=$(curl -s -X POST "$FUNCTION_URL" \
 VALID_CODE=$(echo "$VALID_RESPONSE" | tail -1)
 VALID_BODY=$(echo "$VALID_RESPONSE" | head -n -1)
 if [ "$VALID_CODE" = "200" ]; then
-  echo -e "${GREEN}✅ Valid Notification: PASSED (Status: $VALID_CODE)${NC}"
+  echo -e "${GREEN}??? Valid Notification: PASSED (Status: $VALID_CODE)${NC}"
   echo "   Response: $VALID_BODY"
   echo ""
-  echo -e "${GREEN}📧 Email should be sent to manish@hushh.ai and ankit@hushh.ai${NC}"
+  echo -e "${GREEN}???? Email should be sent to manish@hushh.ai and ankit@hushh.ai${NC}"
 else
-  echo -e "${RED}❌ Valid Notification: FAILED (Status: $VALID_CODE)${NC}"
+  echo -e "${RED}??? Valid Notification: FAILED (Status: $VALID_CODE)${NC}"
   echo "   Response: $VALID_BODY"
 fi
 
@@ -108,16 +108,16 @@ PDF_URL_RESPONSE=$(curl -s -X POST "$FUNCTION_URL" \
 PDF_CODE=$(echo "$PDF_URL_RESPONSE" | tail -1)
 PDF_BODY=$(echo "$PDF_URL_RESPONSE" | head -n -1)
 if [ "$PDF_CODE" = "200" ]; then
-  echo -e "${GREEN}✅ PDF URL Notification: PASSED (Status: $PDF_CODE)${NC}"
+  echo -e "${GREEN}??? PDF URL Notification: PASSED (Status: $PDF_CODE)${NC}"
   echo "   Response: $PDF_BODY"
 else
-  echo -e "${RED}❌ PDF URL Notification: FAILED (Status: $PDF_CODE)${NC}"
+  echo -e "${RED}??? PDF URL Notification: FAILED (Status: $PDF_CODE)${NC}"
   echo "   Response: $PDF_BODY"
 fi
 
 echo ""
 echo "================================================"
-echo -e "${YELLOW}📊 Test Summary${NC}"
+echo -e "${YELLOW}???? Test Summary${NC}"
 echo "================================================"
 echo "Function URL: $FUNCTION_URL"
 echo "Tests completed at: $(date)"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Security Audit Issues Creator — Hushh Fund Platform
+# Security Audit Issues Creator ??? Hushh Fund Platform
 # Creates issues, assigns them, adds to project #73 with roadmap dates
 
 REPO="hushh-labs/hushh_Tech_website"
@@ -17,7 +17,7 @@ create_issue_and_add_to_project() {
   local start="$4"
   local target="$5"
 
-  echo "📝 Creating: $title"
+  echo "???? Creating: $title"
   
   # Create issue
   ISSUE_URL=$(gh issue create \
@@ -27,7 +27,7 @@ create_issue_and_add_to_project() {
     --assignee "$ASSIGNEE" \
     --label "$labels" 2>&1 | tail -1)
   
-  echo "   ✅ Issue created: $ISSUE_URL"
+  echo "   ??? Issue created: $ISSUE_URL"
   
   # Add to project
   ITEM_ID=$(gh project item-add "$PROJECT_NUM" \
@@ -35,7 +35,7 @@ create_issue_and_add_to_project() {
     --url "$ISSUE_URL" \
     --format json 2>&1 | jq -r '.id')
   
-  echo "   📋 Added to project, item: $ITEM_ID"
+  echo "   ???? Added to project, item: $ITEM_ID"
   
   # Set start date
   if [ -n "$start" ] && [ "$ITEM_ID" != "null" ] && [ -n "$ITEM_ID" ]; then
@@ -44,7 +44,7 @@ create_issue_and_add_to_project() {
       --id "$ITEM_ID" \
       --field-id "$START_DATE_FIELD" \
       --date "$start" 2>&1 > /dev/null
-    echo "   📅 Start: $start"
+    echo "   ???? Start: $start"
   fi
   
   # Set target date
@@ -54,26 +54,26 @@ create_issue_and_add_to_project() {
       --id "$ITEM_ID" \
       --field-id "$TARGET_DATE_FIELD" \
       --date "$target" 2>&1 > /dev/null
-    echo "   🎯 Target: $target"
+    echo "   ???? Target: $target"
   fi
   
   echo ""
   sleep 1
 }
 
-echo "🔒 HUSHH SECURITY AUDIT — Creating 20 Issues"
+echo "???? HUSHH SECURITY AUDIT ??? Creating 20 Issues"
 echo "================================================"
 echo ""
 
 # ====== DAY 1: Mar 13 ======
 
 create_issue_and_add_to_project \
-  "[CRITICAL] Fix Wildcard CORS — Restrict to hushh.ai domain only" \
-  "## 🔴 CRITICAL — CVSS 8.1/10
+  "[CRITICAL] Fix Wildcard CORS ??? Restrict to hushh.ai domain only" \
+  "## ???? CRITICAL ??? CVSS 8.1/10
 ### VULN-004: Wildcard CORS on ALL Endpoints
 
 **Problem:**
-Every endpoint has \`Access-Control-Allow-Origin: *\` — any website can make API requests to our endpoints from a user's browser.
+Every endpoint has \`Access-Control-Allow-Origin: *\` ??? any website can make API requests to our endpoints from a user's browser.
 
 **Files to fix:**
 - \`vercel.json\` (headers configuration)
@@ -96,13 +96,13 @@ export const corsHeaders = {
 };
 \`\`\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 4, VULN-004" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 4, VULN-004" \
   "security,bug" \
   "2026-03-13" "2026-03-14"
 
 create_issue_and_add_to_project \
   "[CRITICAL] Add JWT Auth to ALL Supabase Edge Functions" \
-  "## 🔴 CRITICAL — CVSS 9.8/10
+  "## ???? CRITICAL ??? CVSS 9.8/10
 ### VULN-003: No Authentication on Plaid Edge Functions
 
 **Problem:**
@@ -115,7 +115,7 @@ create_issue_and_add_to_project \
 - \`supabase/functions/signal-evaluate/index.ts\`
 - \`supabase/functions/signal-prepare/index.ts\`
 
-**Fix — Add to ALL Edge Functions:**
+**Fix ??? Add to ALL Edge Functions:**
 \`\`\`typescript
 const authHeader = req.headers.get('Authorization');
 if (!authHeader?.startsWith('Bearer ')) {
@@ -128,7 +128,7 @@ if (error || !user) {
 }
 \`\`\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 4, VULN-003" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 4, VULN-003" \
   "security,bug" \
   "2026-03-13" "2026-03-15"
 
@@ -136,7 +136,7 @@ if (error || !user) {
 
 create_issue_and_add_to_project \
   "[CRITICAL] Add Auth to ALL Vercel API Routes" \
-  "## 🔴 CRITICAL — CVSS 8.6/10
+  "## ???? CRITICAL ??? CVSS 8.6/10
 ### VULN-005: No Authentication on Vercel API Routes
 
 **Problem:**
@@ -150,7 +150,7 @@ ALL 6 Vercel API routes have ZERO authentication. Anyone can burn OpenAI/Gemini 
 - \`api/enrich-preferences.js\`
 - \`api/wallet-pass.js\`
 
-**Fix — Add to every route:**
+**Fix ??? Add to every route:**
 \`\`\`javascript
 const token = req.headers.authorization?.replace('Bearer ', '');
 if (!token) return res.status(401).json({ error: 'Unauthorized' });
@@ -158,13 +158,13 @@ const { data: { user }, error } = await supabase.auth.getUser(token);
 if (error || !user) return res.status(401).json({ error: 'Invalid token' });
 \`\`\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 4, VULN-005" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 4, VULN-005" \
   "security,bug" \
   "2026-03-14" "2026-03-15"
 
 create_issue_and_add_to_project \
   "[CRITICAL] Fix Open Redirect Vulnerability in Login/Signup" \
-  "## 🔴 CRITICAL — CVSS 7.4/10
+  "## ???? CRITICAL ??? CVSS 7.4/10
 ### VULN-006: Open Redirect via redirect Query Parameter
 
 **Problem:**
@@ -188,7 +188,7 @@ function validateRedirect(redirect: string): string {
 }
 \`\`\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 4, VULN-006" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 4, VULN-006" \
   "security,bug" \
   "2026-03-14" "2026-03-15"
 
@@ -196,7 +196,7 @@ function validateRedirect(redirect: string): string {
 
 create_issue_and_add_to_project \
   "[CRITICAL] Move Plaid Access Token to Server-Side Only Storage" \
-  "## 🔴 CRITICAL — CVSS 9.8/10
+  "## ???? CRITICAL ??? CVSS 9.8/10
 ### VULN-001: Plaid Access Token Exposed to Client-Side Code
 
 **Problem:**
@@ -215,17 +215,17 @@ Any XSS = ALL users' bank tokens stolen. Permanent access to bank accounts.
 3. All Plaid API calls through Edge Functions only
 4. Rotate all existing tokens after fix
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 4, VULN-001" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 4, VULN-001" \
   "security,bug" \
   "2026-03-15" "2026-03-16"
 
 create_issue_and_add_to_project \
   "[CRITICAL] Replace Base64 Encoding with AES-256 Encryption for Bank Data" \
-  "## 🔴 CRITICAL — CVSS 9.1/10
+  "## ???? CRITICAL ??? CVSS 9.1/10
 ### VULN-002: Bank Account Numbers Fake-Encrypted with btoa()
 
 **Problem:**
-\`const encryptedAccountNumber = btoa(accountNumber);\` — btoa() is Base64 ENCODING, NOT encryption. Anyone decodes with atob().
+\`const encryptedAccountNumber = btoa(accountNumber);\` ??? btoa() is Base64 ENCODING, NOT encryption. Anyone decodes with atob().
 
 **Files:**
 - \`src/pages/onboarding/step-13/logic.ts\` (line ~350)
@@ -237,15 +237,15 @@ create_issue_and_add_to_project \
 3. Client never handles raw bank numbers
 4. Implement tokenization
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 4, VULN-002" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 4, VULN-002" \
   "security,bug" \
   "2026-03-15" "2026-03-16"
 
 # ====== DAY 4: Mar 16 ======
 
 create_issue_and_add_to_project \
-  "[CRITICAL] Add Security Headers — HSTS, CSP, X-Frame-Options" \
-  "## 🔴 HIGH — Security Headers Missing
+  "[CRITICAL] Add Security Headers ??? HSTS, CSP, X-Frame-Options" \
+  "## ???? HIGH ??? Security Headers Missing
 
 **Problem:**
 No Content Security Policy, no HSTS, no X-Frame-Options, no Referrer-Policy configured.
@@ -263,13 +263,13 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com; ...
 \`\`\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 6, MED-005 & MED-006" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 6, MED-005 & MED-006" \
   "security,enhancement" \
   "2026-03-16" "2026-03-17"
 
 create_issue_and_add_to_project \
   "[HIGH] Implement Audit Logs Table for SEC/FINRA Compliance" \
-  "## 🟠 HIGH — No Audit Trail / Activity Logging
+  "## ???? HIGH ??? No Audit Trail / Activity Logging
 ### HIGH-006
 
 **Problem:**
@@ -294,15 +294,15 @@ ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
 
 Log events: auth.login, nda.signed, kyc.step_completed, plaid.account_linked, fund.viewed, profile.updated
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 5, HIGH-006" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 5, HIGH-006" \
   "security,enhancement" \
   "2026-03-16" "2026-03-17"
 
 # ====== DAY 5: Mar 17 ======
 
 create_issue_and_add_to_project \
-  "[HIGH] Enforce NDA at API Level — Not Just Client-Side" \
-  "## 🟠 HIGH — NDA Enforcement is Client-Side Only
+  "[HIGH] Enforce NDA at API Level ??? Not Just Client-Side" \
+  "## ???? HIGH ??? NDA Enforcement is Client-Side Only
 ### HIGH-003
 
 **Problem:**
@@ -323,26 +323,26 @@ async function checkNDA(userId, supabase) {
 }
 \`\`\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 5, HIGH-003" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 5, HIGH-003" \
   "security,bug" \
   "2026-03-17" "2026-03-18"
 
 create_issue_and_add_to_project \
   "[HIGH] Implement Server-Side Onboarding Step Validation" \
-  "## 🟠 HIGH — Onboarding Steps Can Be Skipped
+  "## ???? HIGH ??? Onboarding Steps Can Be Skipped
 ### HIGH-002
 
 **Problem:**
 13-step KYC onboarding enforced by client-side routing only. Users can navigate directly to /onboarding/step-13 skipping identity verification.
 
-**Impact:** SEC Regulation D non-compliance — unverified investors can access fund.
+**Impact:** SEC Regulation D non-compliance ??? unverified investors can access fund.
 
 **Fix:**
 1. Create \`onboarding_progress\` table tracking each step completion
 2. Edge Function validates step order before allowing progress
 3. Fund access APIs check onboarding_completed_at IS NOT NULL
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 5, HIGH-002" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 5, HIGH-002" \
   "security,bug" \
   "2026-03-17" "2026-03-18"
 
@@ -350,11 +350,11 @@ create_issue_and_add_to_project \
 
 create_issue_and_add_to_project \
   "[HIGH] Implement SSN Tokenization with Server-Side Encryption" \
-  "## 🟠 HIGH — SSN Storage Without Proper Encryption
+  "## ???? HIGH ??? SSN Storage Without Proper Encryption
 ### HIGH-001
 
 **Problem:**
-SSN collected in Step 9 — encryption level at database layer unclear. SSN is the most sensitive PII.
+SSN collected in Step 9 ??? encryption level at database layer unclear. SSN is the most sensitive PII.
 
 **Requirements:**
 - AES-256 encryption at rest
@@ -365,13 +365,13 @@ SSN collected in Step 9 — encryption level at database layer unclear. SSN is t
 
 **Files:** \`src/pages/onboarding/step-9/logic.ts\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 5, HIGH-001" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 5, HIGH-001" \
   "security,bug" \
   "2026-03-18" "2026-03-19"
 
 create_issue_and_add_to_project \
   "[HIGH] Implement Rate Limiting on All Endpoints" \
-  "## 🟠 HIGH — No Rate Limiting Anywhere
+  "## ???? HIGH ??? No Rate Limiting Anywhere
 ### HIGH-004
 
 **Problem:**
@@ -392,7 +392,7 @@ const ratelimit = new Ratelimit({
 - AI chat: 20/hour per user
 - Financial APIs: 10/hour per user
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 5, HIGH-004" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 5, HIGH-004" \
   "security,enhancement" \
   "2026-03-18" "2026-03-19"
 
@@ -400,7 +400,7 @@ const ratelimit = new Ratelimit({
 
 create_issue_and_add_to_project \
   "[HIGH] Remove Sensitive Data from Console Logs" \
-  "## 🟠 HIGH — Sensitive Data in Console Logs
+  "## ???? HIGH ??? Sensitive Data in Console Logs
 ### HIGH-005
 
 **Problem:**
@@ -412,13 +412,13 @@ console.log statements throughout financial services may expose user IDs, Plaid 
 3. Replace with structured logging (Sentry)
 4. Never log: tokens, passwords, SSN, account numbers
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 5, HIGH-005" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 5, HIGH-005" \
   "security,bug" \
   "2026-03-19" "2026-03-20"
 
 create_issue_and_add_to_project \
   "[MEDIUM] Add Session Timeout for Financial Platform" \
-  "## 🟡 MEDIUM — No Session Timeout
+  "## ???? MEDIUM ??? No Session Timeout
 
 **Problem:**
 No idle timeout configured. Unattended sessions on shared/public computers remain active indefinitely.
@@ -431,15 +431,15 @@ No idle timeout configured. Unattended sessions on shared/public computers remai
 - Force re-auth after 8 hours regardless
 - Clear all tokens on logout
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 7, LOW-010" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 7, LOW-010" \
   "security,enhancement" \
   "2026-03-19" "2026-03-20"
 
 # ====== DAY 8: Mar 20 ======
 
 create_issue_and_add_to_project \
-  "[MEDIUM] Fix Data Masking Defaults — maskSensitiveData.ts" \
-  "## 🟡 MEDIUM — Data Masking Has Dangerous Defaults
+  "[MEDIUM] Fix Data Masking Defaults ??? maskSensitiveData.ts" \
+  "## ???? MEDIUM ??? Data Masking Has Dangerous Defaults
 ### MED-002
 
 **Problem:**
@@ -450,18 +450,18 @@ create_issue_and_add_to_project \
 **Fix:**
 \`\`\`typescript
 default:
-  return typeof value === 'string' ? '●●●●●●' : value;
+  return typeof value === 'string' ? '??????????????????' : value;
 \`\`\`
 
 Also fix: maskEmail exposes full domain (company identity leak).
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 6, MED-002" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 6, MED-002" \
   "security,bug" \
   "2026-03-20" "2026-03-21"
 
 create_issue_and_add_to_project \
-  "[MEDIUM] Remove DevTools Guard — Security Theater" \
-  "## 🟡 MEDIUM — DevTools Guard Provides Zero Security
+  "[MEDIUM] Remove DevTools Guard ??? Security Theater" \
+  "## ???? MEDIUM ??? DevTools Guard Provides Zero Security
 ### MED-001
 
 **Problem:**
@@ -471,7 +471,7 @@ create_issue_and_add_to_project \
 
 **File:** \`src/utils/devtools-guard.ts\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 6, MED-001" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 6, MED-001" \
   "security,enhancement" \
   "2026-03-20" "2026-03-21"
 
@@ -479,7 +479,7 @@ create_issue_and_add_to_project \
 
 create_issue_and_add_to_project \
   "[MEDIUM] Remove Hardcoded Supabase Credentials from Source" \
-  "## 🟡 MEDIUM — Hardcoded Supabase Fallback Credentials
+  "## ???? MEDIUM ??? Hardcoded Supabase Fallback Credentials
 ### MED-004
 
 **Problem:**
@@ -494,13 +494,13 @@ Supabase URL and anon key hardcoded as fallbacks in config. Committed to public 
 if (!import.meta.env.VITE_SUPABASE_URL) throw new Error('SUPABASE_URL not configured');
 \`\`\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 6, MED-004" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 6, MED-004" \
   "security,bug" \
   "2026-03-21" "2026-03-22"
 
 create_issue_and_add_to_project \
-  "[MEDIUM] Remove Firebase — Consolidate to Supabase Only" \
-  "## 🟡 MEDIUM — Dual Auth Systems
+  "[MEDIUM] Remove Firebase ??? Consolidate to Supabase Only" \
+  "## ???? MEDIUM ??? Dual Auth Systems
 ### MED-003
 
 **Problem:**
@@ -514,7 +514,7 @@ Both Firebase and Supabase in package.json. Dual auth systems = confusion, poten
 
 **File:** \`package.json\`
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 6, MED-003" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 6, MED-003" \
   "security,enhancement" \
   "2026-03-21" "2026-03-22"
 
@@ -522,25 +522,25 @@ Both Firebase and Supabase in package.json. Dual auth systems = confusion, poten
 
 create_issue_and_add_to_project \
   "[LOW] Protect KYC Demo Page and Clean Up Root SQL Files" \
-  "## 🟢 LOW — Production Cleanup Required
+  "## ???? LOW ??? Production Cleanup Required
 
 **Issues:**
 1. \`/kyc-demo\` page accessible in production with hardcoded test users
 2. One-off SQL scripts need to stay grouped under \`supabase/manual-sql/\`
 
 **Fix:**
-1. Add environment check to /kyc-demo — disable in production
+1. Add environment check to /kyc-demo ??? disable in production
 2. Convert reusable SQL into \`supabase/migrations/\` and keep manual scripts in \`supabase/manual-sql/\`
 3. Archive or remove legacy Step*.tsx files that co-exist with the new step-*/logic.ts pattern
 
-**Ref:** docs/SECURITY_AUDIT_REPORT.txt — Section 7, LOW-007 & LOW-012" \
+**Ref:** docs/SECURITY_AUDIT_REPORT.txt ??? Section 7, LOW-007 & LOW-012" \
   "security,enhancement" \
   "2026-03-22" "2026-03-23"
 
 echo ""
 echo "================================================"
-echo "✅ All 20 issues created successfully!"
-echo "📋 Project: Hussh Engineering Core (#73)"
-echo "👤 Assigned: ankitkumarsingh1702"
-echo "📅 Roadmap: Mar 13 - Mar 23, 2026"
+echo "??? All 20 issues created successfully!"
+echo "???? Project: Hussh Engineering Core (#73)"
+echo "???? Assigned: ankitkumarsingh1702"
+echo "???? Roadmap: Mar 13 - Mar 23, 2026"
 echo "================================================"

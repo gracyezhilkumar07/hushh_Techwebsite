@@ -50,14 +50,14 @@ done
 if [ -z "$PROJECT_ID" ]; then
   PROJECT_ID=$(gcloud config get-value project 2>/dev/null || true)
   if [ -z "$PROJECT_ID" ]; then
-    echo "❌ No GCP project set. Use: gcloud config set project YOUR_PROJECT_ID"
+    echo "??? No GCP project set. Use: gcloud config set project YOUR_PROJECT_ID"
     echo "   Or run: $0 --project YOUR_PROJECT_ID"
     exit 1
   fi
 fi
 
 echo "=============================================="
-echo "🚀 Deploying Hushh Tech Website to GCP Cloud Run"
+echo "???? Deploying Hushh Tech Website to GCP Cloud Run"
 echo "=============================================="
 echo "  Project:  $PROJECT_ID"
 echo "  Service:  $SERVICE_NAME"
@@ -70,7 +70,7 @@ echo "=============================================="
 # Load .env.local if it exists (for local deploys)
 # ---------------------------------------------------------------------------
 if [ -f ".env.local" ]; then
-  echo "📋 Loading environment variables from .env.local"
+  echo "???? Loading environment variables from .env.local"
   set -a
   source .env.local
   set +a
@@ -80,30 +80,30 @@ fi
 # Step 1: Build the Vite frontend locally
 # ---------------------------------------------------------------------------
 echo ""
-echo "📦 Step 1: Building frontend..."
+echo "???? Step 1: Building frontend..."
 npm run build 2>&1 || {
-  echo "❌ Build failed. Fix errors and try again."
+  echo "??? Build failed. Fix errors and try again."
   exit 1
 }
-echo "✅ Frontend built successfully (dist/)"
+echo "??? Frontend built successfully (dist/)"
 
 # ---------------------------------------------------------------------------
 # Step 2: Enable required GCP APIs (first-time only)
 # ---------------------------------------------------------------------------
 echo ""
-echo "🔧 Step 2: Ensuring GCP APIs are enabled..."
+echo "???? Step 2: Ensuring GCP APIs are enabled..."
 gcloud services enable run.googleapis.com \
   cloudbuild.googleapis.com \
   containerregistry.googleapis.com \
   searchconsole.googleapis.com \
   --project="$PROJECT_ID" 2>/dev/null || true
-echo "✅ APIs enabled"
+echo "??? APIs enabled"
 
 # ---------------------------------------------------------------------------
-# Step 3: Deploy to Cloud Run (source-based deploy — no Docker needed locally)
+# Step 3: Deploy to Cloud Run (source-based deploy ??? no Docker needed locally)
 # ---------------------------------------------------------------------------
 echo ""
-echo "🚀 Step 3: Deploying to Cloud Run..."
+echo "???? Step 3: Deploying to Cloud Run..."
 
 # Collect server-side env vars to pass to Cloud Run
 ENV_VARS="NODE_ENV=production"
@@ -183,13 +183,13 @@ SERVICE_URL=$(gcloud run services describe "$SERVICE_NAME" \
   --project "$PROJECT_ID" \
   --format='value(status.url)' 2>/dev/null)
 
-echo "✅ Deployment complete!"
+echo "??? Deployment complete!"
 echo ""
-echo "🌐 Service URL: $SERVICE_URL"
+echo "???? Service URL: $SERVICE_URL"
 echo ""
 echo "=============================================="
 echo ""
-echo "📌 Next steps:"
+echo "???? Next steps:"
 echo "   1. Test: curl $SERVICE_URL"
 echo "   2. Map custom domain:"
 echo "      gcloud run domain-mappings create \\"

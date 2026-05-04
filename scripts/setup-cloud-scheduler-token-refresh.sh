@@ -23,10 +23,10 @@ SERVICE_ACCOUNT="vertex-ai-token-refresher@${PROJECT_ID}.iam.gserviceaccount.com
 SUPABASE_PROJECT_REF="${SUPABASE_PROJECT_REF:-ibsisfnjxeowvdtvgzff}"
 SUPABASE_ACCESS_TOKEN="${SUPABASE_ACCESS_TOKEN:-}"
 
-echo "🔧 Setting up Google Cloud Scheduler for Vertex AI Token Refresh"
+echo "???? Setting up Google Cloud Scheduler for Vertex AI Token Refresh"
 echo "=================================================================="
 echo ""
-echo "📌 Configuration:"
+echo "???? Configuration:"
 echo "   Project ID: $PROJECT_ID"
 echo "   Region: $REGION"
 echo "   Scheduler: $SCHEDULER_NAME"
@@ -35,7 +35,7 @@ echo ""
 
 # Check prerequisites
 if ! command -v gcloud &> /dev/null; then
-    echo "❌ gcloud CLI not found. Please install Google Cloud SDK."
+    echo "??? gcloud CLI not found. Please install Google Cloud SDK."
     exit 1
 fi
 
@@ -43,14 +43,14 @@ fi
 gcloud config set project "$PROJECT_ID"
 
 # Enable required APIs
-echo "🔌 Enabling required APIs..."
+echo "???? Enabling required APIs..."
 gcloud services enable cloudfunctions.googleapis.com
 gcloud services enable cloudscheduler.googleapis.com
 gcloud services enable secretmanager.googleapis.com
 gcloud services enable iamcredentials.googleapis.com
 
 # Create service account if it doesn't exist
-echo "👤 Setting up service account..."
+echo "???? Setting up service account..."
 if ! gcloud iam service-accounts describe "$SERVICE_ACCOUNT" &>/dev/null; then
     gcloud iam service-accounts create vertex-ai-token-refresher \
         --display-name="Vertex AI Token Refresher" \
@@ -58,7 +58,7 @@ if ! gcloud iam service-accounts describe "$SERVICE_ACCOUNT" &>/dev/null; then
 fi
 
 # Grant required permissions
-echo "🔑 Granting permissions..."
+echo "???? Granting permissions..."
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
     --member="serviceAccount:$SERVICE_ACCOUNT" \
     --role="roles/aiplatform.user" \
@@ -70,7 +70,7 @@ gcloud projects add-iam-policy-binding "$PROJECT_ID" \
     --quiet
 
 # Create the Cloud Function code
-echo "📝 Creating Cloud Function code..."
+echo "???? Creating Cloud Function code..."
 FUNCTION_DIR="/tmp/vertex-ai-token-refresh-function"
 rm -rf "$FUNCTION_DIR"
 mkdir -p "$FUNCTION_DIR"
@@ -99,7 +99,7 @@ const fetch = require('node-fetch');
  * Triggered by Cloud Scheduler every 50 minutes
  */
 exports.refreshVertexAIToken = async (req, res) => {
-  console.log('🔄 Starting Vertex AI token refresh...');
+  console.log('???? Starting Vertex AI token refresh...');
   
   try {
     // Get a fresh access token using Application Default Credentials
@@ -115,7 +115,7 @@ exports.refreshVertexAIToken = async (req, res) => {
       throw new Error('Failed to get access token from GCP');
     }
     
-    console.log('✅ Got fresh access token from GCP');
+    console.log('??? Got fresh access token from GCP');
     
     // Get Supabase credentials from environment or Secret Manager
     const supabaseAccessToken = process.env.SUPABASE_ACCESS_TOKEN;
@@ -147,7 +147,7 @@ exports.refreshVertexAIToken = async (req, res) => {
       throw new Error(`Failed to update Supabase secret: ${updateResponse.status} - ${errorText}`);
     }
     
-    console.log('✅ Successfully updated Supabase GCP_ACCESS_TOKEN secret');
+    console.log('??? Successfully updated Supabase GCP_ACCESS_TOKEN secret');
     
     res.status(200).json({
       success: true,
@@ -156,7 +156,7 @@ exports.refreshVertexAIToken = async (req, res) => {
     });
     
   } catch (error) {
-    console.error('❌ Token refresh failed:', error.message);
+    console.error('??? Token refresh failed:', error.message);
     res.status(500).json({
       success: false,
       error: error.message,
@@ -166,10 +166,10 @@ exports.refreshVertexAIToken = async (req, res) => {
 };
 EOF
 
-echo "✅ Cloud Function code created"
+echo "??? Cloud Function code created"
 
 # Store Supabase access token in Secret Manager
-echo "🔐 Setting up Secret Manager..."
+echo "???? Setting up Secret Manager..."
 if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
     echo -n "$SUPABASE_ACCESS_TOKEN" | gcloud secrets create supabase-access-token --data-file=- 2>/dev/null || \
     echo -n "$SUPABASE_ACCESS_TOKEN" | gcloud secrets versions add supabase-access-token --data-file=-
@@ -179,13 +179,13 @@ if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
         --member="serviceAccount:$SERVICE_ACCOUNT" \
         --role="roles/secretmanager.secretAccessor"
 else
-    echo "⚠️  SUPABASE_ACCESS_TOKEN not set. You need to set it manually:"
+    echo "??????  SUPABASE_ACCESS_TOKEN not set. You need to set it manually:"
     echo "   1. Get your Supabase access token from https://supabase.com/dashboard/account/tokens"
     echo "   2. Run: echo 'YOUR_TOKEN' | gcloud secrets create supabase-access-token --data-file=-"
 fi
 
 # Deploy the Cloud Function
-echo "🚀 Deploying Cloud Function..."
+echo "???? Deploying Cloud Function..."
 cd "$FUNCTION_DIR"
 
 gcloud functions deploy "$FUNCTION_NAME" \
@@ -203,10 +203,10 @@ gcloud functions deploy "$FUNCTION_NAME" \
     --set-secrets="SUPABASE_ACCESS_TOKEN=supabase-access-token:latest"
 
 FUNCTION_URL=$(gcloud functions describe "$FUNCTION_NAME" --region="$REGION" --gen2 --format="value(serviceConfig.uri)")
-echo "✅ Cloud Function deployed at: $FUNCTION_URL"
+echo "??? Cloud Function deployed at: $FUNCTION_URL"
 
 # Create Cloud Scheduler job
-echo "⏰ Creating Cloud Scheduler job..."
+echo "??? Creating Cloud Scheduler job..."
 
 # Delete existing job if it exists
 gcloud scheduler jobs delete "$SCHEDULER_NAME" --location="$REGION" --quiet 2>/dev/null || true
@@ -221,27 +221,27 @@ gcloud scheduler jobs create http "$SCHEDULER_NAME" \
     --time-zone="UTC" \
     --description="Refreshes Vertex AI OAuth token every 50 minutes to prevent expiry"
 
-echo "✅ Cloud Scheduler job created"
+echo "??? Cloud Scheduler job created"
 
 # Run the job immediately to verify
 echo ""
-echo "🧪 Running initial token refresh..."
+echo "???? Running initial token refresh..."
 gcloud scheduler jobs run "$SCHEDULER_NAME" --location="$REGION"
 
 echo ""
 echo "=================================================================="
-echo "✅ PRODUCTION SETUP COMPLETE!"
+echo "??? PRODUCTION SETUP COMPLETE!"
 echo ""
-echo "📌 Summary:"
+echo "???? Summary:"
 echo "   Cloud Function: $FUNCTION_URL"
 echo "   Scheduler: Every 50 minutes"
 echo "   Service Account: $SERVICE_ACCOUNT"
 echo ""
-echo "📋 View logs:"
+echo "???? View logs:"
 echo "   gcloud functions logs read $FUNCTION_NAME --region=$REGION --gen2"
 echo ""
-echo "🛑 To disable:"
+echo "???? To disable:"
 echo "   gcloud scheduler jobs pause $SCHEDULER_NAME --location=$REGION"
 echo ""
-echo "▶️  To re-enable:"
+echo "??????  To re-enable:"
 echo "   gcloud scheduler jobs resume $SCHEDULER_NAME --location=$REGION"
