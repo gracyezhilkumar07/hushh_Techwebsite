@@ -19,6 +19,7 @@ const reasonOptions = [
 
 const inputClass =
   'w-full h-12 px-4 rounded-2xl border border-gray-200 bg-white text-[13px] text-black placeholder:text-gray-400 font-light focus:outline-none focus:border-hushh-blue transition-colors';
+const maxMessageLength = 2000;
 
 emailjs.init("_TMzDc8Bfy6riSfzq");
 
@@ -200,10 +201,14 @@ export default function Contact() {
                   placeholder="Tell us how we can help you..."
                   value={formData.message}
                   onChange={handleChange}
+                  maxLength={maxMessageLength}
                   required
                   rows={4}
                   className={`${inputClass} min-h-[120px] py-3 resize-y`}
                 />
+                <p className="text-[11px] text-gray-500 font-light mt-2 text-right">
+                  {maxMessageLength - formData.message.length} characters remaining
+                </p>
               </div>
               <div>
                 <label className="block text-[11px] text-gray-500 font-medium mb-2">What is the sum of {num1} and {num2}?</label>
