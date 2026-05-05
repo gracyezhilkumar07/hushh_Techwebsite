@@ -33,6 +33,7 @@ export default function CommunityPage() {
     session,
     onCategoryChange,
     handleBackClick,
+    handlePostClick,
     setNdaApproved,
     getPostDescription,
     formatDisplayDate,
@@ -127,6 +128,7 @@ export default function CommunityPage() {
                 key={post.id}
                 to={getPostUrl(post)}
                 className="block group"
+                onClick={() => handlePostClick(post)}
               >
                 <article
                   className={`py-6 lg:py-5 lg:px-5 lg:rounded-2xl lg:border lg:border-gray-200/80 lg:bg-white lg:hover:bg-ios-gray-bg/40 lg:hover:border-hushh-blue/25 lg:transition-all lg:border-b-0 ${
