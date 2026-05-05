@@ -73,8 +73,12 @@ export default async function handler(req, res) {
       },
     });
 
-    // Test mode: Send test email
+    // Test mode: Send test email (development only)
     if (testEmail) {
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(403).json({ error: 'Test email mode is disabled in production' });
+      }
+
       await transporter.sendMail({
         from: `"Hushh Notifications" <${process.env.GMAIL_USER}>`,
         to: testEmail,
