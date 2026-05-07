@@ -248,6 +248,8 @@ const FundA = () => {
                 </p>
               </div>
             </div>
+          </div>
+        </section>
 
         {/* ── Investment Philosophy ── */}
         <SectionLabel>{philosophySectionTitle}</SectionLabel>
@@ -358,11 +360,8 @@ const FundA = () => {
                   className="relative z-10 text-xl font-medium text-ios-green"
                   style={{ fontFamily: "'Playfair Display', serif" }}
                 >
-                  {joinSectionTitle}
-                </h2>
-                <p className="text-[13px] text-gray-400 font-light leading-relaxed max-w-xs sm:max-w-md">
-                  {joinSectionDescription}
-                </p>
+                  {row.value}
+                </span>
               </div>
             ) : (
               <FieldRow key={row.label} label={row.label}>
@@ -522,15 +521,18 @@ const FundA = () => {
                 </div>
               </div>
             </div>
-          </section>
+          ))}
+        </div>
 
-          <p
-            className="text-[9px] text-gray-400 text-center leading-relaxed italic max-w-xs sm:max-w-lg lg:max-w-3xl mx-auto pb-4"
+        <section className="py-4 lg:py-6">
+          <h2
+            className="text-[1.9rem] sm:text-[2.2rem] leading-tight font-normal text-black tracking-tight mb-2"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
-            Investing involves risk, including possible loss of principal. Past
-            performance does not guarantee future results. Hushh Technologies is an
-            SEC registered investment advisor.
+            {joinSectionTitle}
+          </h2>
+          <p className="text-[13px] text-gray-400 font-light leading-relaxed max-w-xs sm:max-w-md mb-6">
+            {joinSectionDescription}
           </p>
 
           <div className="space-y-3 lg:space-y-0 lg:flex lg:items-center lg:gap-3">
