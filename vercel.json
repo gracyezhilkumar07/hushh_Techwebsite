@@ -131,7 +131,19 @@
       "config": { "distDir": "dist" }
     },
     {
-      "src": "api/**/*.js",
+      "src": "api/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/analytics/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/email-templates/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/metrics/*.js",
       "use": "@vercel/node"
     }
   ]
