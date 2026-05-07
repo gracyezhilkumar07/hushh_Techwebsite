@@ -3,10 +3,11 @@
  * Apple iOS colors, proper English capitalization, hushh-blue accents.
  * Slides in from right, covers entire viewport.
  */
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import hushhLogo from "../images/Hushhogo.png";
 import { useAuthSession } from "../../auth/AuthSessionProvider";
+import { useModalKeyboardNavigation } from "../../hooks/useModalKeyboardNavigation";
 
 interface NavItem {
   icon: string;
@@ -50,6 +51,15 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
   const navigate = useNavigate();
   const { status, signOut } = useAuthSession();
   const isAuthenticated = status === "authenticated";
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useModalKeyboardNavigation({
+    isOpen,
+    containerRef: drawerRef,
+    initialFocusRef: closeButtonRef,
+    onClose,
+  });
 
   /* Lock body scroll when drawer is open */
   useEffect(() => {
@@ -89,6 +99,7 @@ const HushhTechNavDrawer: React.FC<HushhTechNavDrawerProps> = ({
           </span>
         </div>
         <button
+          ref={closeButtonRef}
           onClick={onClose}
           className="w-10 h-10 rounded-full border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors"
           aria-label="Close menu"
