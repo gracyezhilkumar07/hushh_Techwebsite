@@ -63,14 +63,29 @@ const LEGACY_AUTH_STORAGE_KEYS = [
   "showWelcomeToastUserId",
 ];
 
+function removeStorageItemSafely(
+  storage: Storage | undefined,
+  key: string
+): void {
+  if (!storage || typeof storage.removeItem !== "function") {
+    return;
+  }
+
+  try {
+    storage.removeItem(key);
+  } catch (error) {
+    console.warn("[AuthSession] Failed to remove legacy storage key:", error);
+  }
+}
+
 export function clearLegacyAuthStorage() {
   if (typeof window === "undefined") {
     return;
   }
 
   LEGACY_AUTH_STORAGE_KEYS.forEach((key) => {
-    window.localStorage.removeItem(key);
-    window.sessionStorage.removeItem(key);
+    removeStorageItemSafely(window.localStorage, key);
+    removeStorageItemSafely(window.sessionStorage, key);
   });
 }
 
