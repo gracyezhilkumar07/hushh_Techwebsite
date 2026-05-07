@@ -1,11 +1,3 @@
-/**
- * Fund A — Discover Page (Revamped 3.0)
- * Pixel-perfect alignment with hushh-user-profile + step 1-8 design.
- * Uses same wrapper, header, CTA, FieldRow, SectionLabel patterns.
- * All content from logic.ts — zero data here.
- *
- * Changes from original: Apple iOS colors, capitalization, hero subheading.
- */
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useDiscoverFundALogic } from "./logic";
@@ -17,7 +9,6 @@ import HushhTechFooter, {
   HushhFooterTab,
 } from "../../components/hushh-tech-footer/HushhTechFooter";
 
-/* ── settings-style row (same as profile page) ── */
 const FieldRow = ({
   label,
   children,
@@ -25,20 +16,18 @@ const FieldRow = ({
   label: string;
   children: React.ReactNode;
 }) => (
-  <div className="group flex items-center justify-between border-b border-gray-200 py-4 hover:bg-gray-50/50 transition-colors -mx-6 px-6">
+  <div className="group flex items-center justify-between gap-4 border-b border-gray-200 py-4 hover:bg-gray-50/50 transition-colors -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
     <span className="text-sm text-gray-500 font-light">{label}</span>
     <div className="flex items-center gap-2 text-right">{children}</div>
   </div>
 );
 
-/* ── section label (same as profile page) ── */
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-medium mt-10 mb-2">
+  <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-medium mb-2">
     {children}
   </p>
 );
 
-/* ── card with icon (same as step-2 cards) ── */
 const FeatureCard = ({
   icon,
   title,
@@ -50,7 +39,7 @@ const FeatureCard = ({
   description: string;
   iconColor?: string;
 }) => (
-  <div className="flex items-start gap-4 border border-gray-200 rounded-2xl p-5 hover:border-gray-300 hover:bg-gray-50/50 transition-all">
+  <div className="h-full flex items-start gap-4 border border-gray-200 rounded-2xl p-5 hover:border-gray-300 hover:bg-gray-50/50 transition-all">
     <div className="w-11 h-11 rounded-full border border-gray-200 flex items-center justify-center shrink-0 bg-white">
       <span className={`material-symbols-outlined ${iconColor} !text-[1.15rem]`}>
         {icon}
@@ -103,6 +92,7 @@ const PHILOSOPHY_ICONS: Record<string, string> = {
   "Risk-First Architecture": "shield",
   "Concentrated Conviction": "target",
 };
+
 const PHILOSOPHY_COLORS: Record<string, string> = {
   "Options Intelligence": "text-hushh-blue",
   "AI-Enhanced Research": "text-hushh-blue",
@@ -116,6 +106,7 @@ const EDGE_ICONS: Record<string, string> = {
   "Income Generation": "payments",
   "Downside Protection": "security",
 };
+
 const EDGE_COLORS: Record<string, string> = {
   "Volatility Harvesting": "text-hushh-blue",
   "Asymmetric Returns": "text-hushh-blue",
@@ -128,6 +119,7 @@ const ASSET_ICONS: Record<string, string> = {
   "Strategic Options Overlay": "tune",
   "Cash & Equivalents": "savings",
 };
+
 const ASSET_COLORS: Record<string, string> = {
   "U.S. Large-Cap Equities": "text-hushh-blue",
   "Strategic Options Overlay": "text-ios-yellow",
@@ -140,6 +132,7 @@ const RISK_ICONS: Record<string, string> = {
   "Drawdown Protocols": "trending_down",
   "Liquidity Management": "water_drop",
 };
+
 const RISK_COLORS: Record<string, string> = {
   "Position Limits": "text-ios-yellow",
   "Hedging Framework": "text-ios-green",
@@ -160,7 +153,6 @@ const FundA = () => {
     targetIRRDisclaimer,
     philosophySectionTitle,
     philosophyCards,
-    edgeSectionTitle,
     sellTheWallHref,
     edgeCards,
     assetFocusSectionTitle,
@@ -203,7 +195,6 @@ const FundA = () => {
 
   return (
     <div className="bg-white text-gray-900 min-h-screen antialiased flex flex-col selection:bg-hushh-blue selection:text-white">
-      {/* ═══ Header ═══ */}
       <HushhTechBackHeader
         onBackClick={() => navigate("/")}
         rightType="hamburger"
@@ -257,8 +248,6 @@ const FundA = () => {
                 </p>
               </div>
             </div>
-          </div>
-        </section>
 
         {/* ── Investment Philosophy ── */}
         <SectionLabel>{philosophySectionTitle}</SectionLabel>
@@ -369,8 +358,11 @@ const FundA = () => {
                   className="relative z-10 text-xl font-medium text-ios-green"
                   style={{ fontFamily: "'Playfair Display', serif" }}
                 >
-                  {row.value}
-                </span>
+                  {joinSectionTitle}
+                </h2>
+                <p className="text-[13px] text-gray-400 font-light leading-relaxed max-w-xs sm:max-w-md">
+                  {joinSectionDescription}
+                </p>
               </div>
             ) : (
               <FieldRow key={row.label} label={row.label}>
@@ -530,30 +522,15 @@ const FundA = () => {
                 </div>
               </div>
             </div>
-          ))}
-        </div>
+          </section>
 
-        {/* Remaining terms */}
-        <div className="mb-6">
-          {keyTerms.slice(2).map((term) => (
-            <FieldRow key={term.title} label={term.title}>
-              <span className="text-[12px] font-medium text-black max-w-[180px] text-right leading-snug">
-                {term.content}
-              </span>
-            </FieldRow>
-          ))}
-        </div>
-
-        {/* ── Join / CTA ── */}
-        <section className="border-t border-gray-200 pt-8 mb-8">
-          <h2
-            className="text-[22px] font-medium text-black tracking-tight mb-2"
+          <p
+            className="text-[9px] text-gray-400 text-center leading-relaxed italic max-w-xs sm:max-w-lg lg:max-w-3xl mx-auto pb-4"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
-            {joinSectionTitle}
-          </h2>
-          <p className="text-[13px] text-gray-400 font-light leading-relaxed mb-8 max-w-xs">
-            {joinSectionDescription}
+            Investing involves risk, including possible loss of principal. Past
+            performance does not guarantee future results. Hushh Technologies is an
+            SEC registered investment advisor.
           </p>
 
           <div className="space-y-3 lg:space-y-0 lg:flex lg:items-center lg:gap-3">
@@ -590,8 +567,9 @@ const FundA = () => {
         </p>
       </main>
 
-      {/* ═══ Footer Nav ═══ */}
-      <HushhTechFooter activeTab={HushhFooterTab.FUND_A} />
+      <div className="lg:hidden">
+        <HushhTechFooter activeTab={HushhFooterTab.FUND_A} />
+      </div>
     </div>
   );
 };

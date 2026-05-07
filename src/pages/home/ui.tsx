@@ -1,18 +1,3 @@
-/**
- * Home Page — UI / Presentation
- * Follows the same design language as onboarding steps 1-8,
- * profile page, login/signup — Playfair Display headings,
- * font-medium weight, max-w-md centered layout.
- *
- * Apple iOS Core App Colors:
- * - System Blue (#0066CC) for interactive elements
- * - System Green (#34C759) for success/verified
- * - Athens Gray (#F5F5F7) for card backgrounds
- * - Shark (#1D1D1F) for dark surfaces
- *
- * Typography: Proper English capitalization (sentence/title case).
- * Logic stays in logic.ts — zero changes there.
- */
 import { useHomeLogic } from "./logic";
 import HushhTechHeader from "../../components/hushh-tech-header/HushhTechHeader";
 import HushhTechFooter, {
@@ -23,7 +8,6 @@ import HushhTechCta, {
 } from "../../components/hushh-tech-cta/HushhTechCta";
 import { useEffect, useState } from "react";
 
-/* ── Consistent heading style (same as onboarding/profile) ── */
 const playfair = { fontFamily: "'Playfair Display', serif" };
 const rotatingFrames = [
   {
@@ -64,7 +48,6 @@ export default function HomePage() {
       data-page="home"
       className="bg-white antialiased text-gray-900 min-h-screen flex flex-col relative selection:bg-hushh-blue selection:text-white"
     >
-      {/* ═══ Header (fixed to top with ticker) ═══ */}
       <HushhTechHeader />
 
       {/* ═══ Main Content — desktop hero + frame, rest below ═══ */}
@@ -346,8 +329,9 @@ export default function HomePage() {
         </div>
       </main>
 
-      {/* ═══ Footer Nav ═══ */}
-      <HushhTechFooter activeTab={HushhFooterTab.HOME} />
+      <div className="lg:hidden">
+        <HushhTechFooter activeTab={HushhFooterTab.HOME} />
+      </div>
     </div>
   );
 }
