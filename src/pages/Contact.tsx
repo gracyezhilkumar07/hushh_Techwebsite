@@ -75,6 +75,10 @@ export default function Contact() {
       ...formData,
       [e.target.name]: e.target.value
     });
+    setErrors({
+  ...errors,
+  [e.target.name]: ""
+});
   };
   const validate = () => {
     const newErrors: any = {};
