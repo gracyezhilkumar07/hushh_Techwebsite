@@ -21,7 +21,7 @@ This document maps the current Hushhtech API contract surfaces that matter durin
 
 ### Shared runtime helpers
 
-1. `api/shared/walletPassModel.js`
+1. `shared/walletPassModel.js`
 2. `api/metrics/service.js`
 3. `server.js`
 

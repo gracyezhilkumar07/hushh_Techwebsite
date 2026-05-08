@@ -1,10 +1,12 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { MotionConfig } from 'framer-motion'
+import { ColorModeScript } from '@chakra-ui/react'
 import App from './App.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
 import './index.css'
 import config from './resources/config/config.ts'
+import theme from './theme'
 
 // Initialize i18n for multi-language support
 import './i18n'
@@ -45,6 +47,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <MotionConfig reducedMotion="user">
       <ErrorBoundary>
+        <ColorModeScript initialColorMode={theme.config.initialColorMode} />
         <App />
       </ErrorBoundary>
     </MotionConfig>

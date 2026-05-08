@@ -2,7 +2,8 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { FiMenu, FiX, FiChevronDown, FiUser, FiTrash2, FiChevronDown as FiArrowDown } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
-import { Image, useToast, useBreakpointValue, useDisclosure } from "@chakra-ui/react";
+import { MoonIcon, SunIcon } from "@chakra-ui/icons";
+import { IconButton, Image, useToast, useBreakpointValue, useDisclosure, useColorMode } from "@chakra-ui/react";
 import hushhLogo from "../components/images/Hushhogo.png";
 import LanguageSwitcher from "./LanguageSwitcher";
 import DeleteAccountModal from "./DeleteAccountModal";
@@ -47,6 +48,7 @@ const TickerChip = ({ quote, isLoading }: { quote: StockQuote; isLoading?: boole
 
 export default function Navbar() {
   const { t, i18n } = useTranslation();
+  const { colorMode, toggleColorMode } = useColorMode();
   const [isOpen, setIsOpen] = useState(false);
   const [toastShown, setToastShown] = useState(false);
   const previousUserIdRef = useRef<string | null>(null);
@@ -66,6 +68,24 @@ export default function Navbar() {
   const isMobile = useBreakpointValue({ base: true, lg: false });
   const isDesktop = isMobile === false;
   const { session, user, status, signOut } = useAuthSession();
+  const isDarkMode = colorMode === "dark";
+  const navBackground = isDarkMode ? "bg-slate-950/95" : "bg-[#F8F9FA]";
+  const navBorder = isDarkMode ? "border-slate-800" : "border-gray-200";
+  const brandPrimaryText = isDarkMode ? "text-white" : "text-gray-900";
+  const brandSecondaryText = isDarkMode ? "text-slate-400" : "text-gray-500";
+  const desktopNavDefault = isDarkMode ? "text-slate-200 hover:bg-slate-800 hover:text-white" : "text-gray-700 hover:bg-gray-100 hover:text-gray-900";
+  const desktopNavActive = isDarkMode ? "bg-blue-500/15 text-blue-200" : "bg-[#2F80ED]/10 text-[#1f6cc7]";
+  const desktopGhostButton = isDarkMode ? "border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-100";
+  const tickerBackground = isDarkMode ? "bg-slate-950/95" : "bg-[#F8F9FA]";
+  const tickerLiveText = isDarkMode ? "text-slate-300" : "text-gray-700";
+  const mobileMenuButton = isDarkMode ? "bg-slate-900 text-white hover:bg-slate-800" : "bg-[#2F80ED] text-white hover:bg-blue-600";
+  const drawerBackground = isDarkMode ? "bg-slate-950" : "bg-[#F2F2F7]";
+  const mobileSectionBackground = isDarkMode ? "bg-slate-900" : "bg-white";
+  const mobileSectionDivider = isDarkMode ? "bg-slate-700" : "bg-[#C6C6C8]";
+  const mobilePrimaryText = isDarkMode ? "text-white" : "text-black";
+  const mobileSecondaryText = isDarkMode ? "text-slate-400" : "text-[#8E8E93]";
+  const mobilePressedBackground = isDarkMode ? "active:bg-slate-800" : "active:bg-[#E5E5EA]";
+  const themeToggleLabel = isDarkMode ? "Switch to light mode" : "Switch to dark mode";
 
   // Hide ticker strip on onboarding & profile pages to keep UX clean
   const isOnboarding = location.pathname.startsWith('/onboarding');
@@ -207,12 +227,33 @@ export default function Navbar() {
     }
   }, [isOpen]);
 
+  const themeToggle = (
+    <IconButton
+      aria-label={themeToggleLabel}
+      icon={isDarkMode ? <SunIcon /> : <MoonIcon />}
+      onClick={toggleColorMode}
+      variant="ghost"
+      size="md"
+      borderRadius="full"
+      color={isDarkMode ? "white" : "gray.700"}
+      bg={isDarkMode ? "whiteAlpha.100" : "white"}
+      borderWidth="1px"
+      borderColor={isDarkMode ? "whiteAlpha.200" : "gray.200"}
+      _hover={{
+        bg: isDarkMode ? "whiteAlpha.200" : "gray.100",
+      }}
+      _active={{
+        bg: isDarkMode ? "whiteAlpha.300" : "gray.200",
+      }}
+    />
+  );
+
   return (
     <>
       {/* Fixed Header with Navigation + Ticker - Light Theme */}
       <header className="fixed w-full z-[999] top-0">
         {/* Main Navigation Bar - Soft Light Background */}
-        <nav className="flex w-full items-center justify-between bg-[#F8F9FA] px-4 lg:px-8 h-16 border-b border-gray-200 transition-colors duration-300">
+        <nav className={`flex w-full items-center justify-between px-4 lg:px-8 h-16 border-b transition-colors duration-300 ${navBackground} ${navBorder}`}>
           {/* Left: Brand Lockup */}
           <Link to="/" className="flex items-center gap-3">
             {/* Hushh Logo Image in Circle with subtle gradient */}
@@ -225,8 +266,8 @@ export default function Navbar() {
             </div>
             {/* Brand Text - Stacked Layout */}
             <div className="flex flex-col">
-              <span className="text-[18px] font-bold leading-none tracking-tight text-gray-900">Hushh</span>
-              <span className="text-[13px] text-gray-500 font-medium mt-0.5">Technologies</span>
+              <span className={`text-[18px] font-bold leading-none tracking-tight ${brandPrimaryText}`}>Hushh</span>
+              <span className={`text-[13px] font-medium mt-0.5 ${brandSecondaryText}`}>Technologies</span>
             </div>
           </Link>
 
@@ -238,11 +279,7 @@ export default function Navbar() {
                 <button
                   key={path}
                   onClick={() => handleLinkClick(path)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    active
-                      ? 'bg-[#2F80ED]/10 text-[#1f6cc7]'
-                      : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
-                  }`}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${active ? desktopNavActive : desktopNavDefault}`}
                 >
                   {label}
                 </button>
@@ -254,6 +291,7 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             {/* Language Selector */}
             <LanguageSwitcher variant="light" />
+            {themeToggle}
 
             {/* Desktop Utility Actions */}
             {isDesktop && (
@@ -262,7 +300,7 @@ export default function Navbar() {
                   <>
                     <button
                       onClick={() => navigate('/hushh-user-profile')}
-                      className="hidden xl:inline-flex items-center justify-center rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+                      className={`hidden xl:inline-flex items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${desktopGhostButton}`}
                     >
                       {t('nav.viewProfile')}
                     </button>
@@ -288,7 +326,7 @@ export default function Navbar() {
             {!isDesktop && (
               <button
                 onClick={toggleDrawer}
-                className="flex items-center justify-center w-11 h-11 rounded-full bg-[#2F80ED] text-white active:scale-95 transition-transform shadow-lg shadow-blue-500/30 hover:bg-blue-600"
+                className={`flex items-center justify-center w-11 h-11 rounded-full active:scale-95 transition-transform shadow-lg shadow-blue-500/30 ${mobileMenuButton}`}
                 aria-label="Toggle menu"
               >
                 <FiMenu className="w-5 h-5" />
@@ -299,7 +337,7 @@ export default function Navbar() {
 
         {/* Chip-based Ticker Strip - BELOW Navigation (hidden on onboarding & profile pages) */}
         {!hideTicker && (
-        <section className="relative w-full bg-[#F8F9FA] py-2.5 border-b border-gray-200">
+        <section className={`relative w-full py-2.5 border-b ${tickerBackground} ${navBorder}`}>
           {/* Ticker Marquee with Fade Mask */}
           <div className="ticker-mask relative flex w-full overflow-hidden">
             <div className="ticker-track flex items-center gap-3 px-4">
@@ -326,7 +364,7 @@ export default function Navbar() {
           {lastUpdated && (
             <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-              <span className="text-[9px] font-medium text-gray-700">
+              <span className={`text-[9px] font-medium ${tickerLiveText}`}>
                 {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
@@ -347,26 +385,29 @@ export default function Navbar() {
         >
           <div
             ref={drawerRef}
-            className="fixed inset-0 bg-[#F2F2F7] overflow-y-auto"
+            className={`fixed inset-0 overflow-y-auto ${drawerBackground}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col min-h-full max-w-md mx-auto w-full px-4 pb-10">
               {/* Header: Menu title + Close button */}
               <div className="flex items-center justify-between pt-14 pb-4 px-0">
-                <h2 className="text-[34px] font-bold text-black tracking-tight leading-none">
+                <h2 className={`text-[34px] font-bold tracking-tight leading-none ${mobilePrimaryText}`}>
                   {t('nav.menu', 'Menu')}
                 </h2>
-                <button
-                  onClick={toggleDrawer}
-                  className="w-[30px] h-[30px] flex items-center justify-center rounded-full bg-[#E3E3E8] text-[#8E8E93] active:bg-[#D1D1D6] transition-colors"
-                  aria-label="Close menu"
-                >
-                  <FiX size={18} strokeWidth={3} />
-                </button>
+                <div className="flex items-center gap-2">
+                  {themeToggle}
+                  <button
+                    onClick={toggleDrawer}
+                    className={`w-[30px] h-[30px] flex items-center justify-center rounded-full transition-colors ${isDarkMode ? "bg-slate-800 text-slate-300 active:bg-slate-700" : "bg-[#E3E3E8] text-[#8E8E93] active:bg-[#D1D1D6]"}`}
+                    aria-label="Close menu"
+                  >
+                    <FiX size={18} strokeWidth={3} />
+                  </button>
+                </div>
               </div>
 
               {/* Section 1: Primary Navigation */}
-              <div className="bg-white rounded-[10px] overflow-hidden mb-5 shadow-sm">
+              <div className={`rounded-[10px] overflow-hidden mb-5 shadow-sm ${mobileSectionBackground}`}>
                 {[
                   { path: "/", label: t('nav.home'), icon: "home", bg: "#007AFF" },
                   { path: "/about/leadership", label: t('nav.ourPhilosophy'), icon: "menu_book", bg: "#34C759" },
@@ -377,7 +418,7 @@ export default function Navbar() {
                   <button
                     key={path}
                     onClick={() => handleLinkClick(path)}
-                    className="flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 active:bg-[#E5E5EA] transition-colors relative"
+                    className={`flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 transition-colors relative ${mobilePressedBackground}`}
                   >
                     <div
                       className="w-[29px] h-[29px] rounded-[7px] flex items-center justify-center mr-3 shrink-0"
@@ -385,7 +426,7 @@ export default function Navbar() {
                     >
                       <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 500" }}>{icon}</span>
                     </div>
-                    <span className={`text-[17px] flex-grow text-left leading-none ${isActive(path) ? 'font-semibold text-[#007AFF]' : 'text-black'}`}>
+                    <span className={`text-[17px] flex-grow text-left leading-none ${isActive(path) ? 'font-semibold text-[#007AFF]' : mobilePrimaryText}`}>
                       {label}
                     </span>
                     <svg className="w-[7px] h-[12px] text-[#C7C7CC] shrink-0" viewBox="0 0 7 12" fill="none">
@@ -393,14 +434,14 @@ export default function Navbar() {
                     </svg>
                     {/* Separator line (skip last item) */}
                     {idx < arr.length - 1 && (
-                      <div className="absolute bottom-0 right-0 h-[0.5px] bg-[#C6C6C8]" style={{ width: 'calc(100% - 56px)', marginLeft: '56px' }} />
+                      <div className={`absolute bottom-0 right-0 h-[0.5px] ${mobileSectionDivider}`} style={{ width: 'calc(100% - 56px)', marginLeft: '56px' }} />
                     )}
                   </button>
                 ))}
               </div>
 
               {/* Section 2: Contact & FAQ */}
-              <div className="bg-white rounded-[10px] overflow-hidden mb-5 shadow-sm">
+              <div className={`rounded-[10px] overflow-hidden mb-5 shadow-sm ${mobileSectionBackground}`}>
                 {[
                   { path: "/contact", label: t('nav.contact'), icon: "mail", bg: "#8E8E93" },
                   { path: "/faq", label: t('nav.faq'), icon: "help", bg: "#FF9500" },
@@ -408,7 +449,7 @@ export default function Navbar() {
                   <button
                     key={path}
                     onClick={() => handleLinkClick(path)}
-                    className="flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 active:bg-[#E5E5EA] transition-colors relative"
+                    className={`flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 transition-colors relative ${mobilePressedBackground}`}
                   >
                     <div
                       className="w-[29px] h-[29px] rounded-[7px] flex items-center justify-center mr-3 shrink-0"
@@ -416,14 +457,14 @@ export default function Navbar() {
                     >
                       <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 500" }}>{icon}</span>
                     </div>
-                    <span className={`text-[17px] flex-grow text-left leading-none ${isActive(path) ? 'font-semibold text-[#007AFF]' : 'text-black'}`}>
+                    <span className={`text-[17px] flex-grow text-left leading-none ${isActive(path) ? 'font-semibold text-[#007AFF]' : mobilePrimaryText}`}>
                       {label}
                     </span>
                     <svg className="w-[7px] h-[12px] text-[#C7C7CC] shrink-0" viewBox="0 0 7 12" fill="none">
                       <path d="M1 1L6 6L1 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                     {idx < arr.length - 1 && (
-                      <div className="absolute bottom-0 right-0 h-[0.5px] bg-[#C6C6C8]" style={{ width: 'calc(100% - 56px)', marginLeft: '56px' }} />
+                      <div className={`absolute bottom-0 right-0 h-[0.5px] ${mobileSectionDivider}`} style={{ width: 'calc(100% - 56px)', marginLeft: '56px' }} />
                     )}
                   </button>
                 ))}
@@ -431,17 +472,17 @@ export default function Navbar() {
 
               {/* Section 3: Hushh Coins — unlock CTA when 0, full card when > 0 */}
               {isAuthenticated && hushhCoins !== null && hushhCoins === 0 && (
-                <div className="bg-white rounded-[10px] overflow-hidden mb-5 shadow-sm">
+                <div className={`rounded-[10px] overflow-hidden mb-5 shadow-sm ${mobileSectionBackground}`}>
                   <button
                     onClick={() => handleLinkClick("/onboarding/meet-ceo")}
-                    className="flex items-center w-full min-h-[52px] py-3 pr-4 pl-4 active:bg-[#E5E5EA] transition-colors"
+                    className={`flex items-center w-full min-h-[52px] py-3 pr-4 pl-4 transition-colors ${mobilePressedBackground}`}
                   >
                     <div className="w-[29px] h-[29px] rounded-[7px] bg-[#FF9F0A] flex items-center justify-center mr-3 shrink-0">
                       <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 500" }}>lock</span>
                     </div>
                     <div className="flex flex-col flex-grow text-left">
-                      <span className="text-[17px] text-black font-medium leading-tight">Unlock 300K Coins</span>
-                      <span className="text-[13px] text-[#8E8E93] leading-tight mt-0.5">$1 or use coupon code</span>
+                      <span className={`text-[17px] font-medium leading-tight ${mobilePrimaryText}`}>Unlock 300K Coins</span>
+                      <span className={`text-[13px] leading-tight mt-0.5 ${mobileSecondaryText}`}>$1 or use coupon code</span>
                     </div>
                     <svg className="w-[7px] h-[12px] text-[#C7C7CC] shrink-0" viewBox="0 0 7 12" fill="none">
                       <path d="M1 1L6 6L1 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -473,28 +514,28 @@ export default function Navbar() {
                     )}
                   </div>
                   {/* Coins Actions — iOS grouped list style */}
-                  <div className="bg-white rounded-b-[10px]">
+                  <div className={`rounded-b-[10px] ${mobileSectionBackground}`}>
                     <button
                       onClick={() => handleLinkClick("/onboarding/meet-ceo")}
-                      className="flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 active:bg-[#E5E5EA] transition-colors relative"
+                      className={`flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 transition-colors relative ${mobilePressedBackground}`}
                     >
                       <div className="w-[29px] h-[29px] rounded-[7px] bg-[#34C759] flex items-center justify-center mr-3 shrink-0">
                         <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 500" }}>calendar_month</span>
                       </div>
-                      <span className="text-[17px] text-black flex-grow text-left leading-none">Book Consultation</span>
+                      <span className={`text-[17px] flex-grow text-left leading-none ${mobilePrimaryText}`}>Book Consultation</span>
                       <svg className="w-[7px] h-[12px] text-[#C7C7CC] shrink-0" viewBox="0 0 7 12" fill="none">
                         <path d="M1 1L6 6L1 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
-                      <div className="absolute bottom-0 right-0 h-[0.5px] bg-[#C6C6C8]" style={{ width: 'calc(100% - 56px)', marginLeft: '56px' }} />
+                      <div className={`absolute bottom-0 right-0 h-[0.5px] ${mobileSectionDivider}`} style={{ width: 'calc(100% - 56px)', marginLeft: '56px' }} />
                     </button>
                     <button
                       onClick={() => handleLinkClick("/hushh-user-profile")}
-                      className="flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 active:bg-[#E5E5EA] transition-colors"
+                      className={`flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 transition-colors ${mobilePressedBackground}`}
                     >
                       <div className="w-[29px] h-[29px] rounded-[7px] bg-[#5856D6] flex items-center justify-center mr-3 shrink-0">
                         <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 500" }}>receipt_long</span>
                       </div>
-                      <span className="text-[17px] text-black flex-grow text-left leading-none">Transaction History</span>
+                      <span className={`text-[17px] flex-grow text-left leading-none ${mobilePrimaryText}`}>Transaction History</span>
                       <svg className="w-[7px] h-[12px] text-[#C7C7CC] shrink-0" viewBox="0 0 7 12" fill="none">
                         <path d="M1 1L6 6L1 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
@@ -505,28 +546,28 @@ export default function Navbar() {
 
               {/* Section 4: Profile & Account (only when authenticated) */}
               {isAuthenticated && (
-                <div className="bg-white rounded-[10px] overflow-hidden mb-5 shadow-sm">
+                <div className={`rounded-[10px] overflow-hidden mb-5 shadow-sm ${mobileSectionBackground}`}>
                   <button
                     onClick={() => handleLinkClick("/hushh-user-profile")}
-                    className="flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 active:bg-[#E5E5EA] transition-colors relative"
+                    className={`flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 transition-colors relative ${mobilePressedBackground}`}
                   >
                     <div className="w-[29px] h-[29px] rounded-[7px] bg-[#007AFF] flex items-center justify-center mr-3 shrink-0">
                       <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 500" }}>person</span>
                     </div>
-                    <span className="text-[17px] text-black flex-grow text-left leading-none">
+                    <span className={`text-[17px] flex-grow text-left leading-none ${mobilePrimaryText}`}>
                       {t('nav.viewProfile')}
                     </span>
                     <svg className="w-[7px] h-[12px] text-[#C7C7CC] shrink-0" viewBox="0 0 7 12" fill="none">
                       <path d="M1 1L6 6L1 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
-                    <div className="absolute bottom-0 right-0 h-[0.5px] bg-[#C6C6C8]" style={{ width: 'calc(100% - 56px)', marginLeft: '56px' }} />
+                    <div className={`absolute bottom-0 right-0 h-[0.5px] ${mobileSectionDivider}`} style={{ width: 'calc(100% - 56px)', marginLeft: '56px' }} />
                   </button>
                   <button
                     onClick={() => {
                       setIsOpen(false);
                       onDeleteModalOpen();
                     }}
-                    className="flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 active:bg-[#E5E5EA] transition-colors"
+                    className={`flex items-center w-full min-h-[44px] py-2.5 pr-4 pl-4 transition-colors ${mobilePressedBackground}`}
                   >
                     <span className="text-[17px] text-[#FF3B30] flex-grow text-left leading-none pl-0">
                       {t('nav.deleteAccount')}
@@ -543,7 +584,7 @@ export default function Navbar() {
                 {isAuthenticated ? (
                   <button
                     onClick={handleLogout}
-                    className="w-full h-[50px] rounded-[12px] bg-white text-[#007AFF] font-semibold text-[17px] active:scale-[0.98] active:opacity-90 transition-all flex items-center justify-center shadow-sm"
+                    className={`w-full h-[50px] rounded-[12px] font-semibold text-[17px] active:scale-[0.98] active:opacity-90 transition-all flex items-center justify-center shadow-sm ${isDarkMode ? "bg-slate-900 text-blue-300" : "bg-white text-[#007AFF]"}`}
                   >
                     {t('nav.logout')}
                   </button>
@@ -555,7 +596,7 @@ export default function Navbar() {
                     {t('nav.login')}
                   </button>
                 )}
-                <p className="text-center text-[13px] text-[#8E8E93] font-normal mt-4">
+                <p className={`text-center text-[13px] font-normal mt-4 ${mobileSecondaryText}`}>
                   Version 2.4.0 (Build 302)
                 </p>
               </div>
