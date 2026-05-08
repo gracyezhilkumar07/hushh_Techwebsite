@@ -1,22 +1,8 @@
-// import {
-//   buildGoldPassPayload as buildSharedGoldPassPayload,
-//   buildWalletCardContent,
-// } from "../../api/shared/walletPassModel.js";
-const buildSharedGoldPassPayload = (data: any) => {
-  console.warn("Using fallback payload builder");
-  return {
-    id: "mock-id",
-    ...data,
-  };
-};
+import {
+  buildGoldPassPayload as buildSharedGoldPassPayload,
+  buildWalletCardContent,
+} from "../api/shared/walletPassModel.js";
 
-const buildWalletCardContent = (data: any) => {
-  console.warn("Using fallback wallet content");
-  return {
-    title: "Demo Card",
-    ...data,
-  };
-};
 
 const HUSHH_WALLET_ENDPOINT = "/api/wallet-pass";
 const HUSHH_GOOGLE_WALLET_ENDPOINT = "/api/google-wallet-pass";
