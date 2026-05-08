@@ -54,7 +54,7 @@ const PermissionHelpModal = ({ isOpen, onClose }: PermissionHelpModalProps) => {
             <button
               ref={closeButtonRef}
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-600 transition-colors"
+              className="text-slate-400 hover:text-slate-600 focus:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 rounded transition-colors"
               aria-label="Close modal"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
