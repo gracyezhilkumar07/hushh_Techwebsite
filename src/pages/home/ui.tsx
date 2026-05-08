@@ -6,6 +6,7 @@ import HushhTechFooter, {
 import HushhTechCta, {
   HushhTechCtaVariant,
 } from "../../components/hushh-tech-cta/HushhTechCta";
+import { activateOnKeyboard } from "../../utils/keyboardNavigation";
 
 const playfair = { fontFamily: "'Playfair Display', serif" };
 
@@ -48,12 +49,12 @@ export default function HomePage() {
                   neurology
                 </span>
                 <div>
-                  <h3
+                  <h2
                     className="text-lg font-medium mb-1 font-serif"
                     style={playfair}
                   >
                     AI-Powered
-                  </h3>
+                  </h2>
                   <p className="text-xs text-gray-500 font-light leading-relaxed sm:text-sm">
                     Institutional analytics processing millions of signals.
                   </p>
@@ -64,12 +65,12 @@ export default function HomePage() {
                   supervised_user_circle
                 </span>
                 <div>
-                  <h3
+                  <h2
                     className="text-lg font-medium mb-1 font-serif"
                     style={playfair}
                   >
                     Human-Led
-                  </h3>
+                  </h2>
                   <p className="text-xs text-gray-500 font-light leading-relaxed sm:text-sm">
                     Seasoned oversight ensuring long-term strategic vision.
                   </p>
@@ -175,7 +176,7 @@ export default function HomePage() {
                     tabIndex={0}
                     aria-label="View performance details"
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") onNavigate("/discover-fund-a");
+                      activateOnKeyboard(e, () => onNavigate("/discover-fund-a"));
                     }}
                   >
                     <span className="text-xs font-medium tracking-wide uppercase text-hushh-blue">
@@ -246,7 +247,7 @@ export default function HomePage() {
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-medium text-sm mb-1">{item.title}</h4>
+                      <h3 className="font-medium text-sm mb-1">{item.title}</h3>
                       <p className="text-[11px] text-gray-500 font-light max-w-[180px] mx-auto">
                         {item.desc}
                       </p>
@@ -293,7 +294,7 @@ export default function HomePage() {
                     >
                       {item.icon}
                     </span>
-                    <h5 className="font-medium text-sm">{item.title}</h5>
+                    <h2 className="font-medium text-sm">{item.title}</h2>
                     <p className="text-[10px] text-gray-500 font-light">
                       {item.desc}
                     </p>
