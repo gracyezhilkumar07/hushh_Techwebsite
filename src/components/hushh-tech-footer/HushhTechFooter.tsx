@@ -126,6 +126,7 @@ const HushhTechFooter: React.FC<HushhTechFooterProps> = ({
         onClick={() => handleTabClick(tab)}
         className="flex flex-col items-center gap-1 group cursor-pointer bg-transparent border-none outline-none"
         aria-label={tab.label}
+        aria-current={isActive ? "page" : undefined}
         tabIndex={0}
       >
         {tab.id === HushhFooterTab.FUND_A ? (
