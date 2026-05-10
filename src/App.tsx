@@ -10,6 +10,7 @@ import LoginPage from './pages/login/ui'
 import Contact from './pages/Contact';
 import ScrollToTop from './components/ScrollToTop';
 import OnboardingShellAutoPadding from './components/OnboardingShellAutoPadding';
+import RouteTransition from './components/RouteTransition';
 import { ChakraProvider } from '@chakra-ui/react';
 import theme from './theme';
 import Consumers from './pages/services/consumers';
@@ -156,239 +157,243 @@ function App() {
   const AppLayout = () => {
     const { showNavbar, showFooter, showMobileNav } = useLayoutVisibility();
     const { session } = useAuthSession();
+    const location = useLocation();
+    const transitionKey = `${location.pathname}${location.search}${location.hash}`;
     
     return (
       <div className="min-h-screen flex flex-col">
         {showNavbar && <Navbar />}
         <ContentWrapper>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about/leadership" element={<Leadership />} />
-            <Route path="/about/philosophy" element={<Philosophy />} />
-            <Route path="/Login" element={<LoginPage />} />
-            <Route path="/Contact" element={<Contact />} />
-            <Route path="/benefits" element={<BenefitsPage />} />
-            <Route path='/services/consumers' element={<Consumers />} />
-            <Route path='/services/business' element={<Business />} />
-            <Route path='/Signup' element={<SignupPage />} />
-            <Route path='/faq' element={<Faq />} />
-            <Route path='/profile' element={
-              <AuthRequiredRoute>
-                <Profile />
-              </AuthRequiredRoute>
-            } />
-            <Route path="/career" element={<Career />} />
-            <Route path="/career/*" element={<Career />} />
-            <Route path='/privacy-policy' element={<PrivacyPolicy />} />
-            <Route path='/carrer-privacy-policy' element={<CareersPrivacyPolicy />} />
-            <Route path="/community" element={
-              <CommunityPage />
-            } />
-            <Route path='/california-privacy-policy' element={<CaliforniaPrivacyPolicy />} />
-            <Route path='/eu-uk-jobs-privacy-policy' element={<EUUKPrivacyPolicy />} />
-            <Route path='/terms' element={<TermsOfService />} />
-            <Route path='/terms-of-service' element={<TermsOfService />} />
-            <Route path='/delete-account' element={
-              <AuthRequiredRoute>
-                <DeleteAccountPage />
-              </AuthRequiredRoute>
-            } />
-            <Route path="/community/*" element={
-              <CommunityPostPage />
-            } />
-            <Route path="/reports/:id" element={
+          <RouteTransition transitionKey={transitionKey}>
+            <Routes location={location}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about/leadership" element={<Leadership />} />
+              <Route path="/about/philosophy" element={<Philosophy />} />
+              <Route path="/Login" element={<LoginPage />} />
+              <Route path="/Contact" element={<Contact />} />
+              <Route path="/benefits" element={<BenefitsPage />} />
+              <Route path='/services/consumers' element={<Consumers />} />
+              <Route path='/services/business' element={<Business />} />
+              <Route path='/Signup' element={<SignupPage />} />
+              <Route path='/faq' element={<Faq />} />
+              <Route path='/profile' element={
+                <AuthRequiredRoute>
+                  <Profile />
+                </AuthRequiredRoute>
+              } />
+              <Route path="/career" element={<Career />} />
+              <Route path="/career/*" element={<Career />} />
+              <Route path='/privacy-policy' element={<PrivacyPolicy />} />
+              <Route path='/carrer-privacy-policy' element={<CareersPrivacyPolicy />} />
+              <Route path="/community" element={
+                <CommunityPage />
+              } />
+              <Route path='/california-privacy-policy' element={<CaliforniaPrivacyPolicy />} />
+              <Route path='/eu-uk-jobs-privacy-policy' element={<EUUKPrivacyPolicy />} />
+              <Route path='/terms' element={<TermsOfService />} />
+              <Route path='/terms-of-service' element={<TermsOfService />} />
+              <Route path='/delete-account' element={
+                <AuthRequiredRoute>
+                  <DeleteAccountPage />
+                </AuthRequiredRoute>
+              } />
+              <Route path="/community/*" element={
+                <CommunityPostPage />
+              } />
+              <Route path="/reports/:id" element={
 
-              <ReportDetailPage />
+                <ReportDetailPage />
 
-            } />
-            <Route path="/auth/callback" element={<AuthCallback />} />
-            {/* Investor Onboarding Guide - Public landing page */}
-            <Route path="/investor-guide" element={<InvestorGuidePage />} />
-            {/* Financial Link — mandatory pre-step before onboarding */}
-            <Route path="/onboarding/financial-link" element={
-              <ProtectedRoute>
-                <FinancialLinkPage />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-1" element={
-              <ProtectedRoute>
-                <OnboardingStep1 />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-2" element={
-              <ProtectedRoute>
-                <OnboardingStep2 />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-3" element={
-              <ProtectedRoute>
-                <OnboardingStep3 />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-4" element={
-              <ProtectedRoute>
-                <OnboardingStep4 />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-5" element={
-              <ProtectedRoute>
-                <OnboardingStep5 />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-6" element={
-              <ProtectedRoute>
-                <OnboardingStep6 />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-7" element={
-              <ProtectedRoute>
-                <OnboardingStep7 />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-8" element={
-              <ProtectedRoute>
-                <OnboardingReviewStep />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/step-9" element={
-              <ProtectedRoute>
-                <OnboardingBankDetailsStep />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/verify" element={
-              <ProtectedRoute>
-                <VerifyIdentityPage />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/verify-complete" element={
-              <ProtectedRoute>
-                <VerifyCompletePage />
-              </ProtectedRoute>
-            } />
-            <Route path="/onboarding/meet-ceo" element={
-              <ProtectedRoute>
-                <MeetCeoPage />
-              </ProtectedRoute>
-            } />
-            <Route path="/hushh-user-profile" element={
-              <ProtectedRoute>
-                <HushhUserProfilePage />
-              </ProtectedRoute>
-            } />
-            <Route path="/hushh-user-profile/view" element={
-              <ProtectedRoute>
-                <ViewPreferencesPage />
-              </ProtectedRoute>
-            } />
-            <Route path="/hushh-user-profile/privacy" element={
-              <ProtectedRoute>
-                <PrivacyControlsPage />
-              </ProtectedRoute>
-            } />
-            <Route path="/profile/:id" element={
-              <AuthRequiredRoute>
-                <ViewPreferencesPage />
-              </AuthRequiredRoute>
-            } />
-            <Route path="/hushhid/:id" element={<PublicHushhProfilePage />} />
-            <Route path="/hushhid-hero-demo" element={<HushhIDHeroDemo />} />
-            {/* <Route path="/solutions" element={<SolutionsPage />} /> */}
-            <Route path='/kyc-verification' element={
+              } />
+              <Route path="/auth/callback" element={<AuthCallback />} />
+              {/* Investor Onboarding Guide - Public landing page */}
+              <Route path="/investor-guide" element={<InvestorGuidePage />} />
+              {/* Financial Link — mandatory pre-step before onboarding */}
+              <Route path="/onboarding/financial-link" element={
+                <ProtectedRoute>
+                  <FinancialLinkPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-1" element={
+                <ProtectedRoute>
+                  <OnboardingStep1 />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-2" element={
+                <ProtectedRoute>
+                  <OnboardingStep2 />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-3" element={
+                <ProtectedRoute>
+                  <OnboardingStep3 />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-4" element={
+                <ProtectedRoute>
+                  <OnboardingStep4 />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-5" element={
+                <ProtectedRoute>
+                  <OnboardingStep5 />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-6" element={
+                <ProtectedRoute>
+                  <OnboardingStep6 />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-7" element={
+                <ProtectedRoute>
+                  <OnboardingStep7 />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-8" element={
+                <ProtectedRoute>
+                  <OnboardingReviewStep />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/step-9" element={
+                <ProtectedRoute>
+                  <OnboardingBankDetailsStep />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/verify" element={
+                <ProtectedRoute>
+                  <VerifyIdentityPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/verify-complete" element={
+                <ProtectedRoute>
+                  <VerifyCompletePage />
+                </ProtectedRoute>
+              } />
+              <Route path="/onboarding/meet-ceo" element={
+                <ProtectedRoute>
+                  <MeetCeoPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/hushh-user-profile" element={
+                <ProtectedRoute>
+                  <HushhUserProfilePage />
+                </ProtectedRoute>
+              } />
+              <Route path="/hushh-user-profile/view" element={
+                <ProtectedRoute>
+                  <ViewPreferencesPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/hushh-user-profile/privacy" element={
+                <ProtectedRoute>
+                  <PrivacyControlsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/profile/:id" element={
+                <AuthRequiredRoute>
+                  <ViewPreferencesPage />
+                </AuthRequiredRoute>
+              } />
+              <Route path="/hushhid/:id" element={<PublicHushhProfilePage />} />
+              <Route path="/hushhid-hero-demo" element={<HushhIDHeroDemo />} />
+              {/* <Route path="/solutions" element={<SolutionsPage />} /> */}
+              <Route path='/kyc-verification' element={
 
-              <KYCVerificationPage />
+                <KYCVerificationPage />
 
-            } />
-            <Route path='/kyc-form' element={
+              } />
+              <Route path='/kyc-form' element={
 
-              <KYCFormPage />
+                <KYCFormPage />
 
-            } />
-            <Route path='/discover-fund-a' element={
+              } />
+              <Route path='/discover-fund-a' element={
 
-              <DiscoverFundA />
+                <DiscoverFundA />
 
-            } />
-            <Route path='/sell-the-wall' element={
+              } />
+              <Route path='/sell-the-wall' element={
 
-              <SellTheWallPage />
+                <SellTheWallPage />
 
-            } />
-            <Route path='/ai-powered-berkshire' element={
+              } />
+              <Route path='/ai-powered-berkshire' element={
 
-              <AIPoweredBerkshirePage />
+                <AIPoweredBerkshirePage />
 
-            } />
-            <Route path='/user-registration' element={
-              <ProtectedRoute>
-                <UserRegistration />
-              </ProtectedRoute>
-            } />
-            <Route path='/nda-form' element={
-              <AuthRequiredRoute>
-                <NDARequestModalComponent
-                  session={session}
-                  onSubmit={(result: string) => {
-                    console.log("NDA submission result:", result);
-                    // Handle post-submission actions here
-                    if (result === "Approved" || result === "Pending" || result === "Requested permission") {
-                      // Redirect to appropriate page on success
-                      window.location.href = "/";
-                    }
-                  }}
-                />
-              </AuthRequiredRoute>
+              } />
+              <Route path='/user-registration' element={
+                <ProtectedRoute>
+                  <UserRegistration />
+                </ProtectedRoute>
+              } />
+              <Route path='/nda-form' element={
+                <AuthRequiredRoute>
+                  <NDARequestModalComponent
+                    session={session}
+                    onSubmit={(result: string) => {
+                      console.log("NDA submission result:", result);
+                      // Handle post-submission actions here
+                      if (result === "Approved" || result === "Pending" || result === "Requested permission") {
+                        // Redirect to appropriate page on success
+                        window.location.href = "/";
+                      }
+                    }}
+                  />
+                </AuthRequiredRoute>
 
-            } />
-            <Route path='/investor-profile' element={
-              <ProtectedRoute>
-                <InvestorProfilePage />
-              </ProtectedRoute>
-            } />
-            <Route path='/investor/:slug' element={<PublicInvestorProfilePage />} />
-            <Route path='/user-profile' element={
-              <AuthRequiredRoute>
-                <UserProfilePage />
-              </AuthRequiredRoute>
-            } />
-            <Route path='/your-profile' element={
-              <AuthRequiredRoute>
-                <YourProfilePage />
-              </AuthRequiredRoute>
-            } />
-            <Route path='/kyc-demo' element={<KYCDemoPage />} />
-            <Route path='/kyc-flow' element={<KycFlowPage />} />
-            <Route path='/a2a-playground' element={<A2APlaygroundPage />} />
-            <Route path='/receipt-generator' element={<ReceiptGeneratorPage />} />
-            <Route path='/developer-docs' element={<DeveloperDocsPage />} />
-            <Route path='/metrics' element={<MetricsPage />} />
-            <Route path='/metric' element={<Navigate to='/metrics' replace />} />
-            <Route path='/hushh-ai' element={<HushhAIPage />} />
-            <Route path='/hushh-ai/login' element={<HushhAILoginPage />} />
-            <Route path='/hushh-ai/signup' element={<HushhAISignupPage />} />
-            {/* Kai - Financial Intelligence Agent */}
-            {/* Real-time AI voice/video financial advisor powered by Gemini 2.0 Flash */}
-            <Route path='/kai' element={<KaiApp />} />
-            {/* Kai India - Indian Market Intelligence Dashboard */}
-            {/* Real-time NSE/BSE market data powered by Gemini 2.5 Flash with Google Search */}
-            <Route
-              path='/kai-india'
-              element={
-                <Suspense fallback={<div className="min-h-screen bg-black" />}>
-                  <KaiIndiaApp />
-                </Suspense>
-              }
-            />
-            {/* Hushh Studio - FREE AI Video Generation */}
-            {/* Powered by Google Veo 3.1 - No login required, free for Indian audience */}
-            <Route path='/studio' element={<HushhStudioApp />} />
-            {/* Global NDA Signing Page */}
-            <Route path='/sign-nda' element={<SignNDAPage />} />
-            <Route path='/document-viewer' element={<DocumentViewerPage />} />
-            {/* NDA Admin Page - Password protected view of all NDA agreements */}
-            <Route path='/nda-admin' element={<NDAAdminPage />} />
-            {/* 404 Not Found - Must be last route */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+              } />
+              <Route path='/investor-profile' element={
+                <ProtectedRoute>
+                  <InvestorProfilePage />
+                </ProtectedRoute>
+              } />
+              <Route path='/investor/:slug' element={<PublicInvestorProfilePage />} />
+              <Route path='/user-profile' element={
+                <AuthRequiredRoute>
+                  <UserProfilePage />
+                </AuthRequiredRoute>
+              } />
+              <Route path='/your-profile' element={
+                <AuthRequiredRoute>
+                  <YourProfilePage />
+                </AuthRequiredRoute>
+              } />
+              <Route path='/kyc-demo' element={<KYCDemoPage />} />
+              <Route path='/kyc-flow' element={<KycFlowPage />} />
+              <Route path='/a2a-playground' element={<A2APlaygroundPage />} />
+              <Route path='/receipt-generator' element={<ReceiptGeneratorPage />} />
+              <Route path='/developer-docs' element={<DeveloperDocsPage />} />
+              <Route path='/metrics' element={<MetricsPage />} />
+              <Route path='/metric' element={<Navigate to='/metrics' replace />} />
+              <Route path='/hushh-ai' element={<HushhAIPage />} />
+              <Route path='/hushh-ai/login' element={<HushhAILoginPage />} />
+              <Route path='/hushh-ai/signup' element={<HushhAISignupPage />} />
+              {/* Kai - Financial Intelligence Agent */}
+              {/* Real-time AI voice/video financial advisor powered by Gemini 2.0 Flash */}
+              <Route path='/kai' element={<KaiApp />} />
+              {/* Kai India - Indian Market Intelligence Dashboard */}
+              {/* Real-time NSE/BSE market data powered by Gemini 2.5 Flash with Google Search */}
+              <Route
+                path='/kai-india'
+                element={
+                  <Suspense fallback={<div className="min-h-screen bg-black" />}>
+                    <KaiIndiaApp />
+                  </Suspense>
+                }
+              />
+              {/* Hushh Studio - FREE AI Video Generation */}
+              {/* Powered by Google Veo 3.1 - No login required, free for Indian audience */}
+              <Route path='/studio' element={<HushhStudioApp />} />
+              {/* Global NDA Signing Page */}
+              <Route path='/sign-nda' element={<SignNDAPage />} />
+              <Route path='/document-viewer' element={<DocumentViewerPage />} />
+              {/* NDA Admin Page - Password protected view of all NDA agreements */}
+              <Route path='/nda-admin' element={<NDAAdminPage />} />
+              {/* 404 Not Found - Must be last route */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </RouteTransition>
         </ContentWrapper>
         {showFooter && <Footer />}
         {showMobileNav && <MobileBottomNav />}
