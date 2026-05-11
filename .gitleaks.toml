@@ -5,7 +5,6 @@ description = "Ignore docs, examples, and generated assets that may contain plac
 paths = [
   '''^\.git/''',
   '''^\.pre-commit-cache/''',
-  '''^docs/''',
   '''^dist/''',
   '''^public/''',
   '''^files/''',
