@@ -55,6 +55,7 @@ export default function Contact() {
   
 
   const [captchaError, setCaptchaError] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const form = useRef<HTMLFormElement>(null);
 
@@ -102,6 +103,10 @@ export default function Contact() {
       message: formData.message,
     };
 
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+
     emailjs.send(serviceId, templateId, templateParams, userId)
       .then((result) => {
         console.log('Email sent successfully:', result.text);
@@ -110,6 +115,9 @@ export default function Contact() {
       }, (error) => {
         console.error('Failed to send email:', error.text);
         toast.error('Failed to send email. Please try again later');
+      })
+      .finally(() => {
+        setIsSubmitting(false);
       });
   };
 
@@ -301,6 +309,9 @@ export default function Contact() {
                   px={8}
                   _hover={{ bg: "cyan.500" }}
                   width="full"
+                  isLoading={isSubmitting}
+                  isDisabled={isSubmitting}
+                  loadingText="Sending..."
                 >
                   Submit Message
                 </Button>
