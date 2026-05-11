@@ -194,7 +194,7 @@ const DocumentViewerPage: React.FC = () => {
         <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)]">
           {isLoading ? (
             <div className="flex min-h-[240px] items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900" />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900" role="status" aria-label="Loading document" />
             </div>
           ) : error ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
