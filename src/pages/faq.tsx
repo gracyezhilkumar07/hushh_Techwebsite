@@ -117,12 +117,20 @@ const FaqPage: React.FC = () => {
             borderWidth="1px"
             borderColor="gray.200"
           >
-            <Flex 
+            <Flex
+              as="button"
+              type="button"
+              w="full"
+              textAlign="left"
               p={6}
               cursor="pointer"
               onClick={() => toggleAccordion(index)}
               justify="space-between"
               align="center"
+              aria-expanded={openIndex === index}
+              aria-controls={`faq-panel-${index}`}
+              id={`faq-btn-${index}`}
+              _focusVisible={{ outline: "2px solid", outlineColor: "blue.400", outlineOffset: "2px" }}
             >
               <Heading 
                 as="h3" 
@@ -142,9 +150,12 @@ const FaqPage: React.FC = () => {
             </Flex>
             
             {openIndex === index && (
-              <Box 
-                px={6} 
-                pb={6} 
+              <Box
+                id={`faq-panel-${index}`}
+                role="region"
+                aria-labelledby={`faq-btn-${index}`}
+                px={6}
+                pb={6}
                 pt={0}
                 color="gray.600"
                 fontSize={{ base: "md", md: "lg" }}
