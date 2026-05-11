@@ -145,7 +145,7 @@ export default function Navbar() {
 
   const primaryNavLinks = [
     { path: "/", label: t('nav.home') },
-    { path: "/about/leadership", label: t('nav.ourPhilosophy') },
+    { path: "/about/philosophy", label: t('nav.ourPhilosophy') },
     { path: "/discover-fund-a", label: t('nav.fundA') },
     { path: "/community", label: t('nav.community') },
     { path: "/a2a-playground", label: t('nav.kycStudio') },
