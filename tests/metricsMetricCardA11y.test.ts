@@ -4,7 +4,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { MetricCard } from "../src/pages/metrics";
+import { EmbeddedChartFrame, MetricCard } from "../src/pages/metrics";
 
 describe("metrics MetricCard accessibility", () => {
   let container: HTMLDivElement;
@@ -45,5 +45,31 @@ describe("metrics MetricCard accessibility", () => {
     expect(valueHeading?.getAttribute("aria-label")).toBe("Total users: 1,234");
     expect(visibleLabel?.textContent).toBe("Total users");
     expect(visibleLabel?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("contains embedded charts in a horizontal scroll frame", async () => {
+    await act(async () => {
+      root.render(
+        React.createElement(
+          EmbeddedChartFrame,
+          {
+            minWidth: 620,
+            height: 340,
+            className: "mt-6",
+          },
+          React.createElement("div", { "data-testid": "chart" })
+        )
+      );
+    });
+
+    const chart = container.querySelector('[data-testid="chart"]');
+    const frameInner = chart?.parentElement;
+    const frame = frameInner?.parentElement;
+
+    expect(frame?.className).toContain("overflow-x-auto");
+    expect(frame?.className).toContain("max-w-full");
+    expect(frame?.className).toContain("overscroll-x-contain");
+    expect(frameInner?.style.minWidth).toBe("620px");
+    expect(frameInner?.style.height).toBe("340px");
   });
 });
