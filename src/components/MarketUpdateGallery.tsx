@@ -146,13 +146,13 @@ const MarketUpdateGallery: React.FC<MarketUpdateGalleryProps> = ({
   };
 
   return (
-    <Box mt={8}>
+    <Box mt={8} w="100%" maxW="100%" overflowX="hidden">
       <Heading as="h3" fontSize="lg" color="black" mb={4}>
         {title}
       </Heading>
       
       {/* Gallery of images */}
-      <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+      <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6} w="100%">
         {isLoading ? (
           // Show skeletons while loading
           renderSkeletons()
@@ -163,6 +163,9 @@ const MarketUpdateGallery: React.FC<MarketUpdateGalleryProps> = ({
               as="button"
               type="button"
               key={image.name} 
+              w="100%"
+              maxW="100%"
+              minW={0}
               borderRadius="lg" 
               overflow="hidden"
               boxShadow="md"
@@ -190,8 +193,10 @@ const MarketUpdateGallery: React.FC<MarketUpdateGalleryProps> = ({
                   src={image.url}
                   alt={`Market Analysis Chart ${image.name.match(/^\d+/)?.[0] || ''}`}
                   borderRadius="md"
+                  display="block"
                   objectFit="contain"
                   w="100%"
+                  maxW="100%"
                   minH="300px"
                   maxH="400px"
                   loading="lazy"
